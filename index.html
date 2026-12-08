@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ツヅキン</title>
+<meta name="description" content="筋トレを続けるための習慣化アプリ。今日のメニュー、AIトレーナーのフォームチェック、トレに合わせた献立まで無料で使えます。">
+<meta name="theme-color" content="#e0301e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ツヅキン">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:title" content="ツヅキン｜筋トレ記録・習慣化アプリ">
+<meta property="og:description" content="動画を撮るとAIがフォームをチェック。休む日も責めない、続けるための筋トレアプリ。">
+<meta property="og:image" content="icon-512.png">
+<meta name="claude:search" content="ツヅキンは筋トレを続けるための習慣化アプリの試作版です。最初にできること3つの紹介と、目的・経験・場所・週の日数・体格の質問から週のメニューと栄養目安と3か月目標を作り、毎日「今日のメニュー」と前回を超える目標重量、休憩タイマーを出します。画面下の4つのタブ（ホーム・ごはん・AIトレーナー・記録）で切り替え、今日のメニューの「やり方」から、各種目の手順・コツ・NGを確認できます。部位ごとの鍛えどき、休んでも途切れない週単位の連続記録、セット記録と自己ベスト、冷蔵庫の食材から今日のごはんと1週間の献立・買い物リストを作る機能、動画でフォームを判定し、トレーニングや食事・睡眠の相談にも答えるAIトレーナー、ベンチプレス・スクワット・デッドリフトの推定MAXと合計を伸ばすBIG3記録があります。赤と白の力強いジム風デザインです。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 熱いけど押し付けない、ジムの相棒。休む日を責めない。
+   IDEA: バーベルのプレート。週の目標回数ぶん区切られたプレートを1枚ずつ埋めていく。
+   PICTURE: ホーム上部のプレート型リング（中央に今週の回数）と部位別コンディション。
+   COLOUR and TYPE: プロテインレッド #e0301e が主役、インク黒、白地。Dela Gothic One + Noto Sans JP。
+   LAYOUT: スマホ1カラム、下に4タブ。1画面1目的でスクロールを減らす。 */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#141110);--card:light-dark(#fff,#1f1b19);--ink:light-dark(#1a1614,#f3efea);--mute:light-dark(#6d645e,#a89f98);--line:light-dark(#e7e1db,#342d29);--red:#e0301e;--red2:light-dark(#fde3df,#3a1a15);--iron:light-dark(#2a2422,#4a403b);--blue:light-dark(#2f6fd6,#7aa7f0);--amber:light-dark(#b86e00,#f0a640)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 0 4px}
+.logo{font:28px/1.05 "Dela Gothic One",sans-serif;color:var(--red)}
+.sub{color:var(--mute);font-size:13px}
+.view[hidden]{display:none}
+.hero{background:var(--red);color:#fff;border-radius:22px;padding:14px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;margin-top:8px}
+.plate{position:relative;aspect-ratio:1}
+.plate svg{width:100%;height:100%;display:block}
+.plate .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.plate b{font:44px/1 "Dela Gothic One",sans-serif}
+.plate small{font-size:13px;opacity:.92}
+.stat{display:grid;gap:8px}
+.stat div{background:rgba(255,255,255,.15);border-radius:14px;padding:8px 12px}
+.stat b{font:24px/1.1 "Dela Gothic One",sans-serif;display:block}
+.stat span{font-size:13px}
+h2{font:20px/1.2 "Dela Gothic One",sans-serif;margin:22px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 15px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font:700 15px "Noto Sans JP";cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips.s .chip{min-height:40px;padding:0 12px;font-size:14px}
+.big{width:100%;min-height:54px;margin-top:12px;border:0;border-radius:16px;background:var(--red);color:#fff;font:19px "Dela Gothic One",sans-serif;cursor:pointer}
+.big.done{background:var(--iron)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+form.sets{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end}
+label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+input,select,textarea{font:16px "Noto Sans JP";min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.add{min-height:44px;min-width:56px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:900;font-size:20px;cursor:pointer}
+ul.log{list-style:none;margin:10px 0 0;padding:0}
+ul.log li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+ul.log .n{flex:1}
+ul.log .w{font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pr{background:var(--red);color:#fff;font-size:12px;font-weight:900;border-radius:6px;padding:1px 6px;margin-left:6px}
+.x{border:0;background:none;color:var(--mute);font-size:20px;min-width:44px;min-height:44px;cursor:pointer}
+.empty{color:var(--mute);font-size:14px;margin:10px 0 0}
+.cond{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mu{border-radius:14px;padding:8px 10px;border:2px solid var(--line);background:var(--card)}
+.mu b{display:block;font-size:14px}.mu .d{font:20px/1.1 "Dela Gothic One",sans-serif;font-variant-numeric:tabular-nums}
+.mu .s{font-size:12px;font-weight:700}.mu .bar{height:5px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}.mu .bar i{display:block;height:100%;background:currentColor}
+.mu.rec{color:var(--blue)}.mu.go{color:var(--red);border-color:var(--red)}.mu.soon{color:var(--amber)}.mu.risk{color:#fff;background:var(--iron);border-color:var(--iron)}.mu.none{color:var(--mute)}
+.mu b,.mu .d{color:var(--ink)}.mu.risk b,.mu.risk .d{color:#fff}
+.back{background:var(--red2);border-radius:16px;padding:12px 14px;margin-top:12px;font-size:15px}
+.back b{font:18px/1.2 "Dela Gothic One",sans-serif;display:block;margin-bottom:2px}
+.heat{display:grid;grid-template-columns:auto repeat(12,minmax(0,1fr));gap:4px;font-size:12px;color:var(--mute)}
+.heat i{aspect-ratio:1;border-radius:4px;background:var(--line)}
+.heat i.on{background:var(--red)}.heat i.today{outline:2px solid var(--ink)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.goal button{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:900;font-size:20px;cursor:pointer}
+.goal b{display:inline-block;min-width:3em;text-align:center;font:22px "Dela Gothic One",sans-serif}
+.pro{background:var(--iron);color:#fff;border:0}
+.pro ul{padding-left:1.2em;margin:8px 0}
+.pro .price{font:26px "Dela Gothic One",sans-serif}
+.pro button{background:#fff;color:#2a2422}
+.seg{display:flex;gap:4px}.seg button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px "Noto Sans JP";cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.subtabs{margin-top:10px}
+.body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px;margin-bottom:12px}
+.tg{display:grid;gap:6px}.tg .row span{font-size:14px}.tg .row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--red)}
+.tip{font-size:14px;background:var(--red2);border-radius:12px;padding:8px 12px;margin:10px 0}
+.sm{font-size:14px;font-weight:700;margin:14px 0 8px}
+.rc{border-top:1px solid var(--line);padding:12px 0}
+.rc h3{margin:0;font-size:17px}.rc .m{font-size:13px;color:var(--mute)}.rc .need{font-size:13px;color:var(--amber);font-weight:700}
+.nut{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:14px;font-variant-numeric:tabular-nums;margin:4px 0}
+.rc ol,.pd ol{margin:6px 0;padding-left:1.3em;font-size:14px}
+.eat{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--red);background:transparent;color:var(--red);font-weight:900;cursor:pointer}
+.eat.on{background:var(--red);color:#fff}
+.pd{border-top:1px solid var(--line);padding:10px 0}
+.pd>.row b{font-size:16px}.tag{font-size:12px;font-weight:900;border-radius:6px;padding:1px 6px;background:var(--red);color:#fff;margin-left:6px}.tag.off{background:var(--line);color:var(--ink)}
+.pd .tot{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}.pd .tot.ok{color:var(--ink);font-weight:700}
+.pd details{padding:4px 0 4px 10px;border-left:3px solid var(--line);margin-top:6px}
+.pd summary{cursor:pointer;font-size:15px;min-height:32px;display:flex;align-items:center;gap:8px;list-style:none}
+.pd summary::-webkit-details-marker{display:none}
+.pd summary .sl{font-size:12px;color:var(--mute);width:2.6em;flex:none}.pd summary .pp{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap}
+.shop li{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.shop input{width:22px;min-height:22px;accent-color:var(--red)}
+.shop .q{margin-left:auto;font-variant-numeric:tabular-nums;font-size:14px;color:var(--mute);text-align:right}
+.shop li.got span:first-of-type{text-decoration:line-through;color:var(--mute)}
+.ghost{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px "Noto Sans JP";cursor:pointer}
+.coachhead{display:flex;gap:12px;align-items:center;background:var(--iron);color:#fff;border-radius:18px;padding:12px 14px;margin-top:8px}
+.coachhead svg{flex:none}
+.coachhead p{margin:0;font-size:14px}
+.msgs{display:grid;gap:10px;margin:12px 0}
+.msg{max-width:88%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;font-size:15px;overflow-wrap:anywhere}
+.msg.me{justify-self:end;background:var(--ink);color:var(--bg);border-bottom-right-radius:4px}
+.msg.ai{justify-self:start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));background:var(--bg);padding:8px 0}
+.ask textarea{padding:10px;resize:none;height:48px}
+.ask button{min-width:64px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:900;cursor:pointer}
+.ask button:disabled{opacity:.5}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav.tabs button{min-height:62px;background:none;border:0;color:var(--mute);font:700 12px "Noto Sans JP";display:grid;place-items:center;align-content:center;gap:2px;cursor:pointer}
+nav.tabs button[aria-current=page]{color:var(--red)}
+nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));z-index:6;transform:translateX(-50%) translateY(200px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;width:max-content;max-width:90vw;transition:transform .3s}
+.toast.show{transform:translateX(-50%)}
+.gl{font-size:12px;color:var(--mute);font-weight:700;margin:10px 0 6px}
+.pan summary{cursor:pointer;font-weight:700;font-size:14px;min-height:40px;display:flex;align-items:center}
+.other{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.chip.cu{border-style:dashed}
+.ai-out{white-space:pre-wrap;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
+.b3top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;padding-bottom:8px}
+.b3top b{font:40px/1 "Dela Gothic One",sans-serif;color:var(--red);font-variant-numeric:tabular-nums}
+.lbl{display:block;font-size:13px;color:var(--mute)}
+.club{font-size:13px;font-weight:700;text-align:right}
+.lift{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:4px 12px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.lift h3{margin:0;font-size:15px}.lift .e{font:24px/1.1 "Dela Gothic One",sans-serif;font-variant-numeric:tabular-nums}
+.lift .sm2{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.lift svg{width:96px;height:40px;grid-row:1/3;grid-column:2}
+.lift .nx{grid-column:1/-1}
+.b3in summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;display:flex;align-items:center;color:var(--red)}
+.note{font-size:13px;color:var(--mute);margin-top:16px}
+/* ---- オンボーディング ---- */
+.ob{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.ob[hidden]{display:none}
+.obtop{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;max-width:560px;width:100%;margin:0 auto;padding:10px 16px}
+.obb,.obs{min-height:44px;min-width:44px;border:0;background:none;color:var(--mute);font:700 14px "Noto Sans JP";cursor:pointer}
+.obb{font-size:28px;line-height:1}.obb[disabled]{visibility:hidden}.obs[hidden]{visibility:hidden;display:block}
+.obbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.obbar i{display:block;height:100%;width:0;background:var(--red);transition:width .4s ease}
+.obbody{overflow-y:auto;max-width:560px;width:100%;margin:0 auto;padding:8px 20px 20px}
+.obfoot{max-width:560px;width:100%;margin:0 auto;padding:8px 20px 16px}
+.obfoot .big{margin:0}.obfoot .big:disabled{opacity:.35}
+.step{animation:stepin .35s cubic-bezier(.2,.8,.2,1)}
+.step.back-dir{animation-name:stepback}
+@keyframes stepin{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes stepback{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+.ob h1{font:30px/1.2 "Dela Gothic One",sans-serif;margin:8px 0 10px;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+.rest{position:fixed;left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100vw - 24px);bottom:calc(74px + env(safe-area-inset-bottom));z-index:7;display:flex;align-items:center;gap:10px;background:var(--iron);color:#fff;border-radius:999px;padding:6px 8px 6px 6px;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:rise .3s both}
+.rest[hidden]{display:none}body.resting .toast{bottom:calc(140px + env(safe-area-inset-bottom))}.rest svg{width:44px;height:44px;flex:none}
+.rest b{font:20px "Dela Gothic One",sans-serif;font-variant-numeric:tabular-nums;min-width:3.2em}
+.rest button{min-height:40px;min-width:44px;border-radius:999px;border:0;background:rgba(255,255,255,.15);color:#fff;font-weight:900;cursor:pointer}
+.rest.end{background:var(--red)}
+.menu .tgt{color:var(--red);font-weight:700}
+.share{background:var(--red);color:#fff;border-radius:22px;padding:18px;position:relative;overflow:hidden}
+.share .logo{color:#fff;font-size:22px}
+.share .sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 8px}
+.share .sg div{background:rgba(255,255,255,.15);border-radius:12px;padding:8px}
+.share .sg b{display:block;font:clamp(15px,4.6vw,22px)/1.1 "Dela Gothic One",sans-serif;white-space:nowrap}
+.share .sg span{font-size:12px}
+.share .dots{display:flex;gap:6px;margin-top:6px}.share .dots i{flex:1;height:26px;border-radius:6px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900}.share .dots i.on{background:#fff;color:#e0301e}
+.share .tagline{font-size:12px;opacity:.85;margin-top:10px;display:flex;justify-content:space-between;gap:8px}
+.share::after{content:"";position:absolute;right:-50px;top:-50px;width:160px;height:160px;border-radius:50%;border:22px solid rgba(255,255,255,.12)}
+.wform{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+.wchart{position:relative;height:140px;margin-top:10px}.wchart svg{position:absolute;inset:0;width:100%;height:100%}
+.ob .lead{color:var(--mute);margin:0 0 18px}
+.art{display:grid;place-items:center;margin:4px 0 16px}
+.art svg{width:min(78vw,300px);height:auto}
+.welcome{min-height:100%;display:grid;align-content:center;justify-items:center;text-align:center;gap:6px}
+.welcome .logo{font-size:56px;animation:pop .7s cubic-bezier(.2,1.6,.4,1) both .15s}
+.welcome .plate-spin{animation:spin 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes spin{from{transform:rotate(-200deg) scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.feat{display:inline-block;font-size:13px;font-weight:900;color:var(--red);background:var(--red2);border-radius:999px;padding:2px 12px}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) 28px;align-items:center;gap:10px;text-align:left;width:100%;min-height:64px;padding:12px 16px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit;transition:transform .15s,border-color .15s}
+.opt b{display:block;font-size:17px}.opt small{color:var(--mute);font-size:13px}
+.opt .ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:#fff;font-weight:900}
+.opt[aria-pressed=true]{border-color:var(--red)}.opt[aria-pressed=true] .ck{background:var(--red);border-color:var(--red)}
+.opt:active{transform:scale(.98)}
+.opts.row4{grid-template-columns:repeat(4,minmax(0,1fr))}.opts.row4 .opt{grid-template-columns:1fr;text-align:center;justify-items:center;min-height:84px}.opts.row4 .ck{display:none}.opts.row4 b{font:28px "Dela Gothic One",sans-serif}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.building{display:grid;gap:12px;margin-top:20px}
+.building div{display:flex;gap:10px;align-items:center;opacity:.3;transition:opacity .3s}
+.building div.on{opacity:1}.building div.on i{background:var(--red);color:#fff}
+.building i{width:28px;height:28px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-style:normal;font-weight:900;flex:none}
+.res{display:grid;gap:10px}
+.res .card{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.res .card:nth-child(2){animation-delay:.08s}.res .card:nth-child(3){animation-delay:.16s}.res .card:nth-child(4){animation-delay:.24s}.res .card:nth-child(5){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.res .k{font-size:13px;color:var(--mute)}.res .v{font:24px/1.2 "Dela Gothic One",sans-serif}
+.sched{list-style:none;margin:6px 0 0;padding:0;font-size:14px}.sched li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.sched li b{color:var(--red)}.sched .off{color:var(--mute)}
+/* ---- 今日のメニュー ---- */
+.menu{list-style:none;margin:10px 0 0;padding:0}
+.menu button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:left;min-height:52px;padding:8px 2px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer}
+.menu b{font-size:15px}.menu small{font-size:12px;color:var(--mute);grid-column:1}.menu .sr{grid-row:1/3;grid-column:2;align-self:center;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.menu button.did b{color:var(--mute);text-decoration:line-through}
+.mhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mhead b{font:20px "Dela Gothic One",sans-serif}
+/* ---- 動き ---- */
+.view:not([hidden]){animation:fadein .25s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.plate.pop{animation:platepop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes platepop{0%{transform:scale(1)}40%{transform:scale(1.12) rotate(12deg)}100%{transform:none}}
+.big:active,.add:active,.chip:active,.eat:active{transform:scale(.97)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:fall 1.4s cubic-bezier(.3,.6,.5,1) forwards}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--r));opacity:.9}}
+.danger{color:var(--red);border-color:var(--red)}
+@media(max-width:420px){.ob h1{font-size:26px}.opts.row4 b{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.step,.view:not([hidden]),.res .card,.plate.pop,.welcome .logo,.welcome .plate-spin{animation:none}.obbar i{transition:none}}
+.trhead{display:flex;gap:12px;align-items:center}.trhead p{margin:0;font-size:14px}
+.trbadge{flex:none;width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#ff5a2b,#e0301e);color:#fff;display:grid;place-items:center;font:20px "Dela Gothic One",sans-serif;box-shadow:0 0 18px rgba(255,90,43,.45)}
+.lbl{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+.trbtns{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:10px}.trbtns .big{margin:0;display:grid;place-items:center}.trpick2{display:grid;place-items:center;min-height:54px;border-radius:16px}
+#trvid{width:100%;max-height:44vh;background:#000;border-radius:14px;margin-top:6px}
+.trframes{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px}.trframes img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px;background:#000}
+.trres{margin-top:14px}.trtop{display:flex;gap:14px;align-items:center}
+.trring{flex:none;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--v)*1%),var(--line) 0)}
+.trring span{width:70px;height:70px;border-radius:50%;background:var(--card);display:grid;place-items:center;font:26px "Dela Gothic One",sans-serif;color:var(--ink)}
+.trres h3{margin:14px 0 6px;font-size:15px}.trres ul{margin:0;padding-left:20px}.trres li{margin:4px 0;font-size:14px}
+.trfix li b{display:block}.trfix li small{color:var(--mute);font-size:13px}
+.trcue{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--ink);color:var(--card);font-weight:700}
+.trhist{margin-top:14px}.trhist li{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.trh2{margin:24px 0 8px;font-size:18px}
+nav.tabs button.tmid{white-space:nowrap}
+.tsub{margin:12px 0 0}.tsub button{flex:1}
+/* ---- 種目ガイド ---- */
+.glist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gcard{display:grid;grid-template-rows:auto 1fr;gap:4px;text-align:left;padding:8px 10px 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;transition:transform .15s}
+.gcard:active{transform:scale(.97)}.gcard svg{width:100%;height:auto;aspect-ratio:188/214;border-radius:10px;display:block}
+.gcard b{display:block;font-size:15px;line-height:1.3}.gcard small{color:var(--mute);font-size:12px;line-height:1.3;display:block}
+.gsearch{margin:10px 0}
+.gd{position:fixed;inset:0;z-index:15;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);animation:sheetup .3s cubic-bezier(.2,.8,.2,1)}
+.gd[hidden]{display:none}
+@keyframes sheetup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.gdtop{max-width:560px;width:100%;margin:0 auto;padding:8px 12px;display:flex;justify-content:flex-end}
+.gdbody{overflow-y:auto;max-width:560px;width:100%;margin:0 auto;padding:0 20px 20px}
+.gdbody h1{font:28px/1.2 "Dela Gothic One",sans-serif;margin:0 0 8px}
+.gm{display:flex;flex-wrap:wrap;gap:6px}.gm span{font-size:13px;font-weight:700;color:var(--red);background:var(--red2);border-radius:999px;padding:2px 10px}
+.ganim{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;margin-top:12px;padding:8px}
+.ganim svg{display:block;width:100%;max-height:50vh;height:auto;border-radius:14px}
+#gfig{touch-action:pan-y;cursor:grab;user-select:none}#gfig:active{cursor:grabbing}
+.ghint{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:12px;color:#c9ced6;pointer-events:none;animation:ghint 2.4s ease-in-out infinite}
+@keyframes ghint{50%{transform:translateX(6px)}}@media (prefers-reduced-motion:reduce){.ghint{animation:none}}
+.gview{margin:8px 0 2px}.gview button{flex:1}
+.gph{position:absolute;left:18px;top:16px;font:16px "Dela Gothic One",sans-serif;color:#ff7a52;text-shadow:0 0 8px rgba(255,90,43,.6)}
+.gst,.gok,.gng{padding-left:1.4em;margin:0}.gst li,.gok li,.gng li{margin:4px 0}
+.gok li::marker{content:"○  ";color:#2f8f4e;font-weight:900}.gng li::marker{content:"×  ";color:var(--red);font-weight:900}
+.gdfoot{max-width:560px;width:100%;margin:0 auto;padding:8px 20px 14px}.gdfoot .big{margin:0}
+.menu li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;border-top:1px solid var(--line)}
+.menu li>button[data-ex]{border-top:0}
+.how{min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 13px "Noto Sans JP";cursor:pointer;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}.gd{animation:none}}
+@media(max-width:420px){.hero{grid-template-columns:120px minmax(0,1fr)}.plate b{font-size:36px}form.sets{grid-template-columns:1fr 1fr}form.sets label:first-child{grid-column:1/-1}.add{grid-column:1/-1}.body{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">ツヅキン</div><div class="sub" id="hsub">休む日も、続いてる。</div></header>
+
+<!-- ホーム -->
+<section class="view" id="v-home">
+  <div class="hero" aria-label="今週の進み具合">
+    <div class="plate"><svg id="ring" viewBox="0 0 200 200" aria-hidden="true"></svg><div class="c"><b id="wk">0</b><small id="wkl">/ 3 回</small></div></div>
+    <div class="stat">
+      <div><b id="streak">0週</b><span>連続で目標達成</span></div>
+      <div><b id="total">0日</b><span id="totall">これまでのトレ日数</span></div>
+    </div>
+  </div>
+  <div class="back" id="back" hidden></div>
+  <div class="card" id="menu" style="margin-top:12px"></div>
+  <h2>筋肉コンディション</h2>
+  <div class="cond" id="cond"></div>
+  <h2>今日のトレ</h2>
+  <div class="card">
+    <div class="chips" id="parts"></div>
+    <button class="big" id="check">今日やった！</button>
+    <form class="sets" id="setf" style="margin-top:14px">
+      <label>種目<input id="ex" list="exl" required placeholder="ベンチプレス" autocomplete="off"></label>
+      <label>重量 kg<input id="kg" type="number" inputmode="decimal" step="0.5" min="0" required></label>
+      <label>回数<input id="reps" type="number" inputmode="numeric" min="1" required></label>
+      <button class="add" aria-label="セットを追加">＋</button>
+    </form>
+    <datalist id="exl"></datalist>
+    <ul class="log" id="sets"></ul>
+  </div>
+  <p class="note">コンディションは「回復48〜72時間・2週間以上空くと落ち始める」という一般的な目安です。痛みや体調不良があるときは休んでください。</p>
+</section>
+
+<!-- 種目 -->
+<section class="view" id="v-trainer" hidden>
+  <div class="card trhead"><div class="trbadge" aria-hidden="true">AI</div><p><b>あなた専用のAIトレーナー</b><br>動画でフォームをチェックして、トレーニングも食事も睡眠も、なんでも相談できます。</p></div>
+  <div class="seg tsub" id="tsub" role="tablist"><button data-ts="form" role="tab">フォームチェック</button><button data-ts="chat" role="tab">相談する</button></div>
+  <div id="tr-form">
+  <label class="lbl" for="trex">チェックする種目</label>
+  <input class="gsearch" id="trex" list="trlist" placeholder="例：スクワット" autocomplete="off"><datalist id="trlist"></datalist>
+  <div class="trbtns"><label class="big trpick" for="trcam">動画を撮る</label><label class="ghost trpick2" for="trlib">アルバムから選ぶ</label></div>
+  <input type="file" id="trcam" accept="video/*" capture="environment" hidden><input type="file" id="trlib" accept="video/*" hidden>
+  <p class="tip">撮り方：スマホを固定して<b>横から全身</b>が入るように、2〜3回。明るい場所で、10〜30秒が目安。</p>
+  <div id="trprev" hidden><video id="trvid" playsinline muted controls></video><div class="trframes" id="trframes"></div><button class="big" id="trgo">AIにフォームを見てもらう</button></div>
+  <div id="trout" aria-live="polite"></div>
+  <div id="trhist"></div>
+  <p class="note">動画そのものは保存も送信もしません。AIに送るのは、動画から切り出した静止画6枚だけです。AIの判定は目安です。痛みがある時はすぐ中止し、専門家に相談してください。</p>
+  </div>
+  <div id="tr-chat" hidden>
+  <div class="chips s" id="qs" style="margin-top:12px"></div>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <form class="ask" id="askf"><textarea id="q" placeholder="例：ベンチプレスが伸びない" aria-label="AIトレーナーに相談"></textarea><button id="send">送信</button></form>
+  <p class="note" id="cnote">AIの回答は一般的なアドバイスです。痛み・ケガ・持病については医療機関に相談してください。</p>
+</div>
+</section>
+
+<!-- ごはん -->
+<section class="view" id="v-meal" hidden>
+  <div class="card" style="margin-top:8px">
+    <div class="body">
+      <label>体重 kg<input id="bw" type="number" inputmode="decimal" min="30" max="200" step="0.1"></label>
+      <label>目的<div class="seg" id="aim"><button data-a="cut">減量</button><button data-a="keep">維持</button><button data-a="bulk">増量</button></div></label>
+    </div>
+    <div class="tg" id="tg"></div>
+  </div>
+  <div class="seg subtabs" id="msub"><button data-m="today">今日のごはん</button><button data-m="plan">1週間の献立</button><button data-m="shop">買い物リスト</button></div>
+
+  <div id="m-today">
+    <div class="tip" id="tip"></div>
+    <details class="pan" id="pan" open><summary id="pansum">冷蔵庫にあるものをタップ</summary>
+      <div id="pantry"></div>
+      <form class="other" id="otherf"><input id="other" placeholder="その他の食材（例：しめじ、ベーコン）" aria-label="その他の食材" autocomplete="off"><button class="add" style="font-size:15px">追加</button></form>
+      <button class="ghost" id="clearp" style="margin-top:8px">選択をすべて外す</button>
+    </details>
+    <div class="sm">おすすめごはん</div>
+    <div id="recipes"></div>
+    <button class="ghost" id="airec" style="width:100%;margin-top:8px">AIに今ある食材でレシピを考えてもらう</button>
+    <div class="ai-out" id="airout" hidden></div>
+  </div>
+
+  <div id="m-plan" hidden>
+    <div class="tip" id="ptip"></div>
+    <div class="row"><label style="flex-direction:row;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink)"><input type="checkbox" id="prefer" style="width:22px;min-height:22px;accent-color:var(--red)">冷蔵庫の食材を優先</label><button class="ghost" id="regen">別の献立にする</button></div>
+    <div id="plan"></div>
+  </div>
+
+  <div id="m-shop" hidden>
+    <div class="tip">1週間の献立から計算しました。冷蔵庫にある食材は最初からチェック済みです。</div>
+    <ul class="shop" id="shop" style="list-style:none;padding:0;margin:0"></ul>
+    <div class="row" style="margin-top:12px"><button class="ghost" id="copy">リストをコピー</button><button class="ghost" id="uncheck">チェックを外す</button></div>
+  </div>
+  <p class="note">栄養値は一般的な食品成分をもとにした目安です。持病や食事制限のある方は医師・管理栄養士の指示を優先してください。</p>
+</section>
+
+<!-- コーチ -->
+
+
+<!-- 記録 -->
+<section class="view" id="v-log" hidden>
+  <div class="share" id="share" style="margin-top:8px"></div>
+  <p class="note" style="margin-top:6px">スクショしてSNSに貼ろう。#ツヅキン #筋トレ記録</p>
+  <h2>体重</h2>
+  <div class="card"><div class="row"><span id="wsum" class="sub">週1回、同じ時間に測るのがおすすめ</span></div><form class="wform" id="wf"><input id="wv" type="number" inputmode="decimal" min="30" max="200" step="0.1" placeholder="今日の体重 kg" aria-label="今日の体重"><button class="add" style="font-size:15px;padding:0 14px">記録</button></form><div class="wchart" id="wchart"></div></div>
+  <h2>あなたの計画</h2>
+  <div class="card" id="myplan"></div>
+  <h2>BIG3</h2>
+  <div class="card">
+    <div class="b3top"><div><span class="lbl">推定MAX合計</span><b id="b3tot">— kg</b></div><div class="club" id="b3club"></div></div>
+    <div id="b3rows"></div>
+    <details class="b3in"><summary>今までの自己ベストを入力する</summary>
+      <form class="sets" id="b3f">
+        <label>種目<select id="b3l"><option value="bench">ベンチプレス</option><option value="squat">スクワット</option><option value="dead">デッドリフト</option></select></label>
+        <label>重量 kg<input id="b3k" type="number" inputmode="decimal" step="0.5" min="1" required></label>
+        <label>回数<input id="b3r" type="number" inputmode="numeric" min="1" max="30" value="1" required></label>
+        <button class="add" aria-label="自己ベストを追加">＋</button>
+      </form>
+    </details>
+    <p class="note" style="margin-top:6px">ホームでベンチプレス・スクワット・デッドリフトを記録すると自動で反映されます。推定MAXは「重量×(1＋回数÷30)」で出した目安で、1回だけ挙げられる重さの予想です。</p>
+  </div>
+  <h2>12週間の記録</h2>
+  <div class="card"><div class="heat" id="heat"></div></div>
+  <h2>週の目標</h2>
+  <div class="card row goal">
+    <span>週に何回トレする？</span>
+    <span><button id="gm" aria-label="減らす">−</button><b id="goal">3回</b><button id="gp" aria-label="増やす">＋</button></span>
+  </div>
+  <h2>ツヅキン PRO</h2>
+  <div class="card pro">
+    <div class="price">月480円 <span style="font:14px 'Noto Sans JP'">（準備中）</span></div>
+    <ul><li>AIトレーナーのフォームチェックと相談が何回でも（無料版は1日3回の予定）</li><li>1週間の献立と買い物リストを毎週自動で作成</li><li>「背中があと3日でピンチ」などの部位別のお知らせ</li><li>部位別の成長グラフと推定1RM</li></ul>
+    <button class="big" id="want">リリースされたら使いたい</button>
+  </div>
+  <p class="note">試作版：記録はこの端末のブラウザにだけ保存されます。</p>
+  <button class="ghost danger" id="wipe" style="margin-top:4px">すべてのデータを消す</button>
+</section>
+</div>
+
+<div class="gd" id="gd" hidden role="dialog" aria-modal="true" aria-label="種目のやり方">
+  <div class="gdtop"><button class="ghost" id="gdx" aria-label="閉じる">閉じる</button></div>
+  <div class="gdbody" id="gdbody"></div>
+  <div class="gdfoot"><button class="big" id="gdgo">この種目を記録する</button></div>
+</div>
+<div class="ob" id="ob" hidden role="dialog" aria-modal="true" aria-label="はじめての設定">
+  <div class="obtop"><button class="obb" id="obback" aria-label="戻る">‹</button><div class="obbar"><i id="obprog"></i></div><button class="obs" id="obskip">スキップ</button></div>
+  <div class="obbody" id="obbody"></div>
+  <div class="obfoot"><button class="big" id="obnext">次へ</button></div>
+</div>
+<div class="rest" id="rest" hidden role="timer" aria-live="off"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="5"/><circle id="restc" cx="22" cy="22" r="18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" transform="rotate(-90 22 22)" stroke-dasharray="113.1" stroke-dashoffset="0"/></svg><span><span style="font-size:12px;display:block;opacity:.8">休憩</span><b id="restt">1:30</b></span><button id="rest30">+30秒</button><button id="restx" aria-label="休憩を終える">×</button></div>
+<nav class="tabs" aria-label="メニュー"><div id="tabs">
+  <button data-t="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</button>
+  <button data-t="meal"><svg viewBox="0 0 24 24"><path d="M3 12h18a9 9 0 0 1-18 0zM8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4"/></svg>ごはん</button>
+  <button data-t="trainer" class="tmid"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="14" height="11" rx="2"/><path d="M16 11l5-3v9l-5-3"/><path d="M7 12.5l2 2 3.5-4"/></svg>AIトレーナー</button>
+  <button data-t="log"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>記録</button>
+</div></nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const PARTS=['胸','背中','脚','肩','腕','腹','有酸素'];
+const MUSCLES=['胸','背中','脚','肩','腕','腹'];
+const BASE_EX=['ベンチプレス','スクワット','デッドリフト','懸垂','ショルダープレス','ラットプルダウン','ダンベルカール','レッグプレス','腕立て伏せ','クランチ'];
+const EX_PART=[[/ベンチ|腕立|チェスト|フライ|ディップ/,'胸'],[/デッド|懸垂|ラット|ロウ|チンニング|背/,'背中'],[/スクワット|レッグ|ランジ|カーフ|脚/,'脚'],[/ショルダー|サイド|レイズ|肩/,'肩'],[/カール|トライセプス|フレンチ|腕/,'腕'],[/クランチ|プランク|腹|アブ/,'腹']];
+const DAY=864e5,WD=['日','月','火','水','木','金','土'];
+// 食材：[グループ, 単位, 栄養の基準量, P, F, C, kcal]（基準量あたり。日本食品標準成分表の値をもとにした目安）
+const NUT={
+鶏むね:['肉','g',100,23.3,1.9,0.1,105],鶏もも:['肉','g',100,16.6,14.2,0,190],ささみ:['肉','g',100,23.9,0.8,0.1,98],豚肉:['肉','g',100,21,7,0.2,148],牛肉:['肉','g',100,21,7,0.3,150],ひき肉:['肉','g',100,17,18,0.3,240],
+鮭:['魚','切れ',1,22,4,0.1,124],さば缶:['魚','缶',1,31,16,0.3,260],ツナ缶:['魚','缶',1,11,0.5,0.1,50],まぐろ:['魚','g',100,26,1.4,0.1,115],えび:['魚','g',100,19,0.6,0.3,83],
+卵:['卵・大豆・乳','個',1,6.1,5.1,0.2,71],豆腐:['卵・大豆・乳','g',100,7,4.9,1.5,73],厚揚げ:['卵・大豆・乳','g',100,10.7,11.3,0.9,143],納豆:['卵・大豆・乳','パック',1,7.4,4.5,5.4,86],ヨーグルト:['卵・大豆・乳','g',100,10,0.2,4,60],牛乳:['卵・大豆・乳','ml',100,3.3,3.8,4.8,61],チーズ:['卵・大豆・乳','枚',1,4.1,4.7,0.2,56],プロテイン:['卵・大豆・乳','杯',1,21,1.5,3,115],
+米:['主食','g',100,2.5,0.3,37.1,156],パスタ:['主食','g',100,13,1.8,72,350],うどん:['主食','玉',1,5.2,0.8,43,190],食パン:['主食','枚',1,5.3,2.5,28,149],オートミール:['主食','g',100,13.7,5.7,69,350],さつまいも:['主食','本',1,2.4,0.4,63,260],
+ブロッコリー:['野菜・果物','g',100,5.4,0.6,6.6,37],キャベツ:['野菜・果物','g',100,1.3,0.2,5.2,21],玉ねぎ:['野菜・果物','個',1,2,0.2,16.6,66],にんじん:['野菜・果物','本',1,1,0.2,13,53],ほうれん草:['野菜・果物','g',100,2.2,0.4,3.1,18],トマト:['野菜・果物','個',1,1,0.2,7,30],もやし:['野菜・果物','袋',1,3.4,0.2,5,30],きのこ:['野菜・果物','パック',1,2.7,0.5,4.8,22],アボカド:['野菜・果物','個',1,3,24,9,250],キムチ:['野菜・果物','g',100,2.8,0.3,5,28],バナナ:['野菜・果物','本',1,1.1,0.2,22.5,93]};
+const FOODS=Object.keys(NUT),GROUPS=['肉','魚','卵・大豆・乳','主食','野菜・果物'];
+const UNIT=Object.fromEntries(FOODS.map(f=>[f,NUT[f][1]]));
+const HINT={鶏むね:[280,'枚'],鶏もも:[280,'枚'],ささみ:[50,'本'],豚肉:[300,'パック'],牛肉:[300,'パック'],ひき肉:[250,'パック'],まぐろ:[150,'さく'],えび:[200,'パック'],豆腐:[300,'丁'],厚揚げ:[150,'枚'],ヨーグルト:[400,'個'],牛乳:[1000,'本'],パスタ:[500,'袋'],オートミール:[300,'袋'],ブロッコリー:[200,'株'],キャベツ:[1000,'玉'],ほうれん草:[200,'束'],キムチ:[300,'パック'],卵:[10,'パック']};
+// 入力ゆれ → 食材名
+const ALIAS={鶏胸:'鶏むね',むね肉:'鶏むね',胸肉:'鶏むね',もも肉:'鶏もも',鶏モモ:'鶏もも',ササミ:'ささみ',豚:'豚肉',豚こま:'豚肉',豚バラ:'豚肉',牛:'牛肉',牛こま:'牛肉',合いびき:'ひき肉',挽肉:'ひき肉',サーモン:'鮭',さけ:'鮭',サバ缶:'さば缶',鯖缶:'さば缶',ツナ:'ツナ缶',マグロ:'まぐろ',刺身:'まぐろ',エビ:'えび',海老:'えび',たまご:'卵',玉子:'卵',タマゴ:'卵',とうふ:'豆腐',なっとう:'納豆',ギリシャヨーグルト:'ヨーグルト',ミルク:'牛乳',スライスチーズ:'チーズ',ごはん:'米',ご飯:'米',白米:'米',お米:'米',スパゲティ:'パスタ',パン:'食パン',オーツ:'オートミール',さつま芋:'さつまいも',サツマイモ:'さつまいも',タマネギ:'玉ねぎ',たまねぎ:'玉ねぎ',ニンジン:'にんじん',人参:'にんじん',ほうれんそう:'ほうれん草',しめじ:'きのこ',えのき:'きのこ',まいたけ:'きのこ',エリンギ:'きのこ',しいたけ:'きのこ'};
+// [id, 名前, 区分(am朝/main昼夜/snack間食), 材料, 調味料など[kcal,C,F], 作り方, タグ]
+const RAW=[
+['r1','鶏むねの塩レモン焼き丼','main',{鶏むね:200,米:150},[40,2,4],['鶏むね200gをそぎ切りにし塩・こしょう','油小さじ1で両面焼き、レモン汁をかける','ごはん150gにのせる'],'post'],
+['r2','鶏むねとブロッコリーのにんにく炒め','main',{鶏むね:150,ブロッコリー:100},[40,1,4],['鶏むね150gを一口大、ブロッコリー100gを小房に','油小さじ1とにんにくで炒める','塩・こしょう・しょうゆ少々で味付け'],'cut'],
+['r3','親子丼','main',{鶏むね:100,卵:2,米:200,玉ねぎ:0.25},[40,8,0],['玉ねぎと鶏むね100gをめんつゆと水で煮る','溶き卵2個を回し入れ半熟で止める','ごはん200gにのせる'],'post'],
+['r4','納豆卵かけごはん','am',{納豆:1,卵:1,米:150},[5,1,0],['ごはん150gに納豆1パックと卵1個をのせる','たれとしょうゆで味付け'],'fast'],
+['r5','ツナとブロッコリーのパスタ','main',{パスタ:100,ツナ缶:1,ブロッコリー:80},[37,0,4],['パスタ100gをゆで、最後の2分でブロッコリーも入れる','ツナ缶（水煮）とオリーブ油小さじ1で和える','塩・こしょう・にんにくで味を調える'],'post'],
+['r6','鮭とキャベツのホイル焼き定食','main',{鮭:1,キャベツ:100,米:150},[30,0,3],['アルミホイルにキャベツ100gと鮭1切れをのせる','塩・こしょう、バター少々をのせて包み、トースターで15分','ごはん150gと一緒に'],'keep'],
+['r7','豚もものしょうが焼き定食','main',{豚肉:120,キャベツ:50,米:150},[60,8,3],['豚もも120gをしょうゆ・みりん・しょうがで焼く','千切りキャベツを添える','ごはん150gと一緒に'],'keep'],
+['r8','豆腐と卵のスープ','main',{豆腐:150,卵:1},[10,1,0],['水300mlに鶏がらスープの素を溶かし、角切り豆腐150gを煮る','溶き卵1個を回し入れる'],'cut'],
+['r9','オートミール卵雑炊','am',{オートミール:30,卵:1},[5,1,0],['オートミール30gと水150mlを電子レンジで1分','溶き卵1個と顆粒だしを入れ、さらに40秒'],'fast'],
+['r10','ヨーグルトオーツボウル','am',{ヨーグルト:100,バナナ:1,オートミール:30},[0,0,0],['ギリシャヨーグルト100gにオートミール30gを混ぜる','輪切りのバナナ1本をのせる'],'pre'],
+['r11','バナナミルク','snack',{牛乳:200,バナナ:1},[0,0,0],['牛乳200mlとバナナ1本をミキサーにかける（なければつぶして混ぜる）'],'pre'],
+['r12','鶏むねとキャベツの蒸し鍋','main',{鶏むね:150,キャベツ:150,豆腐:100},[20,3,0],['鍋にキャベツ150g、豆腐100g、薄切り鶏むね150gを重ねる','酒大さじ2と水50mlでふたをして10分','ポン酢で食べる'],'cut'],
+['r13','鮭おにぎり2個','snack',{米:200,鮭:0.3},[0,0,0],['ごはん200gに焼いてほぐした鮭（または鮭フレーク）を混ぜる','2個ににぎる'],'pre'],
+['r14','卵とブロッコリーの炒めもの','main',{卵:3,ブロッコリー:100},[37,0,4],['ブロッコリー100gをレンジで2分','油小さじ1で炒め、溶き卵3個を加えて大きく混ぜる','塩・こしょうで味付け'],'cut'],
+['r15','ゆで卵2個','snack',{卵:2},[0,0,0],['沸騰したお湯で卵を8分ゆで、冷水にとる','作り置きすれば3日もつ'],'cut'],
+['r16','豚キャベツのみそ炒め丼','main',{豚肉:120,キャベツ:150,米:200},[80,8,4],['豚もも120gを炒め、ざく切りキャベツ150gを加える','みそ・みりん各大さじ1で味付け','ごはん200gにのせる'],'post'],
+['r17','鶏むねハムのサラダ','main',{鶏むね:150,キャベツ:100},[15,3,0],['鶏むね150gに塩・砂糖をすり込み、沸騰したお湯に入れて火を止め20分おく','薄切りにして千切りキャベツにのせ、ポン酢で'],'cut'],
+['r18','焼き鮭と卵の朝ごはん','am',{鮭:1,卵:1,米:150},[37,0,4],['鮭1切れをグリルかフライパンで焼く','目玉焼き1個を作る','ごはん150gと一緒に'],'keep'],
+['r19','ヨーグルトバナナ','snack',{ヨーグルト:100,バナナ:1},[0,0,0],['ギリシャヨーグルト100gに輪切りのバナナ1本をのせる'],'pre'],
+['r20','プロテイン1杯','snack',{プロテイン:1},[0,0,0],['水200mlにプロテインパウダー1杯（約30g）を溶かす','トレ後や、タンパク質が足りない日の間食に'],'cut'],
+['r21','ささみの梅しそ焼き','main',{ささみ:150,キャベツ:50},[20,2,1],['ささみ150gを開いて梅肉と大葉をはさむ','フライパンで両面焼く','千切りキャベツを添える'],'cut'],
+['r22','ささみとほうれん草のごま和え','main',{ささみ:100,ほうれん草:100},[45,3,3],['ささみ100gをゆでて裂く','ゆでたほうれん草100gと、すりごま・しょうゆ・砂糖少々で和える'],'cut'],
+['r23','鶏ももの照り焼き丼','main',{鶏もも:150,米:200},[50,10,0],['鶏もも150gを皮目からじっくり焼く','しょうゆ・みりん・砂糖で照りを出す','ごはん200gにのせる'],'bulk'],
+['r24','チキンカレー','main',{鶏むね:150,玉ねぎ:0.5,にんじん:0.5,米:200},[120,12,7],['鶏むね・玉ねぎ・にんじんを炒めて水で煮る','火を止めてカレールウ1かけを溶かす','ごはん200gにかける'],'post'],
+['r25','鶏むねのトマト煮','main',{鶏むね:150,トマト:1,玉ねぎ:0.5,きのこ:0.5},[40,2,4],['鶏むね150gと玉ねぎ・きのこをオリーブ油小さじ1で炒める','ざく切りトマトを加えて10分煮る','塩・こしょう・コンソメで味付け'],'keep'],
+['r26','牛赤身ステーキ丼','main',{牛肉:150,米:200,玉ねぎ:0.25},[50,6,3],['牛赤身150gに塩・こしょうをして強火で焼く','玉ねぎをしょうゆ・みりんで炒めてソースに','ごはん200gにのせる'],'bulk'],
+['r27','牛丼','main',{牛肉:100,玉ねぎ:0.5,米:250},[60,12,1],['玉ねぎ1/2個をめんつゆと水で煮る','牛肉100gを加えて火を通す','ごはん250gにのせる'],'bulk'],
+['r28','プルコギ丼','main',{牛肉:120,にんじん:0.3,玉ねぎ:0.5,米:200},[70,10,4],['牛肉120gをしょうゆ・砂糖・ごま油・にんにくでもみ込む','にんじん・玉ねぎと炒める','ごはん200gにのせる'],'bulk'],
+['r29','豚しゃぶサラダ','main',{豚肉:150,キャベツ:100,トマト:1},[15,3,0],['豚もも150gを沸騰直前のお湯でゆでる','キャベツ・トマトにのせ、ポン酢をかける'],'cut'],
+['r30','豚キムチ丼','main',{豚肉:120,キムチ:80,米:200},[45,0,4],['豚もも120gをごま油小さじ1で炒める','キムチ80gを加えてさっと炒める','ごはん200gにのせる'],'post'],
+['r31','肉野菜炒め定食','main',{豚肉:100,もやし:0.5,キャベツ:100,にんじん:0.3,米:150},[45,2,4],['豚肉100gを炒め、野菜を加えて強火で炒める','塩・こしょう・しょうゆで味付け','ごはん150gと一緒に'],'keep'],
+['r32','麻婆豆腐丼','main',{ひき肉:80,豆腐:200,米:200},[60,6,4],['ひき肉80gを炒め、麻婆豆腐の素（または豆板醤・みそ）を加える','角切り豆腐200gを入れて煮て、水溶き片栗粉でとろみ','ごはん200gにかける'],'bulk'],
+['r33','ガパオライス','main',{ひき肉:100,玉ねぎ:0.25,卵:1,米:200},[50,4,4],['ひき肉100gと玉ねぎをにんにくと炒める','ナンプラー（なければしょうゆ）・オイスターソースで味付け','ごはん200gにのせ、目玉焼きを添える'],'bulk'],
+['r34','ミートソースパスタ','main',{ひき肉:80,パスタ:100,玉ねぎ:0.25,トマト:1},[50,6,4],['ひき肉80gと玉ねぎを炒め、トマトを加えて10分煮る','ケチャップ・コンソメで味を調える','ゆでたパスタ100gにかける'],'bulk'],
+['r35','鮭のちゃんちゃん焼き','main',{鮭:1,キャベツ:100,玉ねぎ:0.25,きのこ:0.5},[50,6,3],['フライパンに野菜を敷き、鮭1切れをのせる','みそ・みりんを混ぜてかけ、ふたをして10分蒸し焼き'],'keep'],
+['r36','さば缶とみそ汁の定食','main',{さば缶:1,豆腐:100,米:150},[20,2,1],['さば缶（水煮）を器に出す','豆腐100gでみそ汁を作る','ごはん150gと一緒に'],'keep'],
+['r37','さば缶トマトパスタ','main',{さば缶:1,パスタ:100,トマト:1},[37,0,4],['さば缶とざく切りトマトをオリーブ油小さじ1で煮る','ゆでたパスタ100gと和え、塩・こしょうで調える'],'post'],
+['r38','まぐろ丼','main',{まぐろ:120,米:200},[20,4,0],['まぐろ120gをしょうゆ・みりんに5分漬ける','ごはん200gにのせ、のりとわさびで'],'post'],
+['r39','まぐろアボカド丼','main',{まぐろ:100,アボカド:0.5,米:200},[15,2,0],['まぐろ100gとアボカド1/2個を角切りにする','しょうゆ・わさびで和え、ごはん200gにのせる'],'bulk'],
+['r40','えびとブロッコリーの炒め','main',{えび:150,ブロッコリー:100},[45,2,4],['むきえび150gとブロッコリー100gを油小さじ1で炒める','鶏がらスープの素とにんにくで味付け'],'cut'],
+['r41','えびチャーハン','main',{えび:80,卵:1,米:250,玉ねぎ:0.2},[60,0,6],['油大さじ1/2で溶き卵とごはん250gを炒める','えび80gと玉ねぎを加えて炒める','塩・こしょう・しょうゆで味付け'],'bulk'],
+['r42','ツナ卵サンド','am',{食パン:2,ツナ缶:1,卵:1},[50,0,5],['ゆで卵をつぶし、ツナ缶とマヨネーズ小さじ2で和える','食パン2枚ではさむ'],'keep'],
+['r43','チーズオムレツとトースト','am',{卵:2,チーズ:1,食パン:1},[30,0,3],['溶き卵2個にちぎったチーズを入れてオムレツにする','トーストした食パン1枚と一緒に'],'keep'],
+['r44','プロテインオーバーナイトオーツ','am',{オートミール:40,牛乳:150,プロテイン:1,バナナ:0.5},[0,0,0],['容器にオートミール40g・牛乳150ml・プロテイン1杯を混ぜる','冷蔵庫で一晩おき、バナナをのせる'],'pre'],
+['r45','厚揚げの甘辛焼き','main',{厚揚げ:150,キャベツ:50},[30,6,0],['厚揚げ150gを一口大に切り、フライパンで焼き色をつける','しょうゆ・みりんを絡める'],'keep'],
+['r46','納豆オムレツ','am',{卵:2,納豆:1},[37,0,4],['溶き卵2個を油小さじ1で焼く','たれを混ぜた納豆をのせて包む'],'cut'],
+['r47','肉うどん','main',{うどん:1,牛肉:80,玉ねぎ:0.25},[40,8,0],['牛肉80gと玉ねぎをしょうゆ・みりん・砂糖で煮る','温めたうどんにのせ、めんつゆのつゆをかける'],'post'],
+['r48','ささみ月見うどん','main',{うどん:1,ささみ:100,卵:1},[20,4,0],['めんつゆのつゆでささみ100gを煮る','うどんを入れて温め、卵を落とす'],'post'],
+['r49','豚もやしのレンジ蒸し','main',{豚肉:120,もやし:1,きのこ:1},[15,3,0],['耐熱皿にもやし・きのこ・豚もも120gを重ねる','酒大さじ1をふり、ラップして600Wで5分','ポン酢で食べる'],'cut'],
+['r50','鶏むねときのこのクリーム煮','main',{鶏むね:150,きのこ:1,牛乳:150,玉ねぎ:0.25},[60,6,4],['鶏むね150gに薄力粉を薄くまぶし焼く','玉ねぎ・きのこを炒め、牛乳150mlとコンソメで煮る'],'keep'],
+['r51','ふかしいもとゆで卵','snack',{さつまいも:0.5,卵:1},[0,0,0],['さつまいも1/2本をラップしてレンジで4分','ゆで卵と一緒に。トレ1〜2時間前のエネルギー補給に'],'pre'],
+['r52','チーズトースト','snack',{食パン:1,チーズ:1},[0,0,0],['食パンにチーズをのせてトースターで3分'],'pre'],
+['r53','ツナとブロッコリーの卵サラダ','main',{ツナ缶:1,ブロッコリー:100,卵:1},[20,1,2],['ブロッコリー100gをレンジで2分、ゆで卵を切る','ツナ缶とマヨネーズ小さじ1で和える'],'cut'],
+['r54','豆腐ステーキきのこあん','main',{豆腐:300,きのこ:0.5},[50,4,4],['水切りした豆腐300gを油小さじ1で両面焼く','きのこをめんつゆで煮て、とろみをつけてかける'],'cut'],
+['r55','オートミールお好み焼き','main',{オートミール:40,卵:1,キャベツ:150,豚肉:60},[40,3,3],['オートミール40g・水60ml・卵・千切りキャベツを混ぜる','豚肉をのせて両面焼く','ソース少々をかける'],'keep'],
+['r56','アボカドエッグトースト','am',{食パン:1,アボカド:0.5,卵:1},[0,0,0],['トーストにつぶしたアボカド1/2個をぬる','目玉焼きかゆで卵をのせ、塩・こしょう'],'keep'],
+['r57','鮭とほうれん草のバターしょうゆパスタ','main',{鮭:1,ほうれん草:100,パスタ:100},[60,0,6],['鮭1切れを焼いてほぐす','ゆでたパスタ100gとほうれん草を、バター5g・しょうゆで和え鮭をのせる'],'post'],
+['r58','ささみのチーズトマト焼き','main',{ささみ:150,チーズ:1,トマト:0.5},[0,0,0],['開いたささみ150gに輪切りトマトとチーズをのせる','トースターで10分焼く'],'cut'],
+['r59','牛乳プロテイン','snack',{プロテイン:1,牛乳:200},[0,0,0],['牛乳200mlにプロテイン1杯を溶かす','増量中のトレ後に'],'post'],
+['r60','キムチ納豆ごはん','am',{納豆:1,キムチ:50,米:150},[0,0,0],['ごはん150gに納豆とキムチ50gをのせる','ごま油を少したらす'],'fast'],
+['r61','トマトと卵の炒めもの','main',{卵:2,トマト:1},[37,2,4],['溶き卵2個を油小さじ1でふんわり炒めて取り出す','くし切りトマトを炒め、卵を戻して鶏がらスープの素で味付け'],'cut'],
+['r62','三色そぼろ丼','main',{ひき肉:80,卵:2,ほうれん草:50,米:200},[40,8,1],['ひき肉80gをしょうゆ・砂糖で炒める','卵2個で炒り卵を作り、ゆでたほうれん草と一緒にごはん200gにのせる'],'bulk']];
+const R1=v=>Math.round(v);
+const RECIPES=RAW.map(([id,n,s,q,x,st,tag])=>{let p=0,f=0,c=0,k=x[0];c+=x[1];f+=x[2];for(const [fd,a] of Object.entries(q)){const v=NUT[fd],m=a/v[2];p+=v[3]*m;f+=v[4]*m;c+=v[5]*m;k+=v[6]*m}return{id,n,s,q,p:R1(p),k:R1(k/5)*5,c:R1(c),f:R1(f),st,tag}});
+const QS=['ベンチプレスが伸びない','今日のメニュー、時間がない時はどう減らす？','仕事で疲れてジムに行く気が出ない','コンビニで買える高タンパクな夜食は？','筋トレした日は何時間寝ればいい？','3日坊主を卒業したい'];
+
+const KEY='machos.v1';
+let S={goal:3,logs:{},want:false,body:{w:65,aim:'keep'},pantry:[],meals:{},tab:'home',msub:'today',prefer:true,seed:1,shopGot:[],chat:[],asks:{},custom:[],b3manual:[],weights:{},checks:[],tsub:'form'};
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&typeof v==='object')S={...S,...v,body:{...S.body,...(v.body||{})}}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>dkey(new Date());
+const t0=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const parse=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const monday=d=>{const m=new Date(d.getFullYear(),d.getMonth(),d.getDate());m.setDate(m.getDate()-((m.getDay()+6)%7));return m};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const trained=k=>{const l=S.logs[k];return !!(l&&(l.done||(l.sets&&l.sets.length)))};
+const weekCount=m=>{let c=0;for(let i=0;i<7;i++)if(trained(dkey(addD(m,i))))c++;return c};
+const day=()=>{const k=today();return S.logs[k]||(S.logs[k]={done:false,parts:[],sets:[]})};
+const curDay=()=>S.logs[today()]||{done:false,parts:[],sets:[]};
+const lastDays=p=>{let b=null;for(const k in S.logs){if(!(S.logs[k].parts||[]).includes(p))continue;const n=Math.round((t0()-parse(k))/DAY);if(n>=0&&(b===null||n<b))b=n}return b};
+const lastAny=()=>{const ks=Object.keys(S.logs).filter(k=>k<today()&&trained(k)).sort();return ks.length?Math.round((t0()-parse(ks.at(-1)))/DAY):null};
+function status(n){if(n===null)return['none','まだ記録なし',0];if(n<2)return['rec','回復中',n/2];if(n<7)return['go','鍛えどき',1];if(n<14)return['soon',`ピンチまで${14-n}日`,(14-n)/7];return['risk','ピンチ！',0]}
+function streak(){let m=monday(new Date()),n=0;if(weekCount(m)>=S.goal)n++;for(let i=1;i<520;i++){m=addD(m,-7);if(weekCount(m)>=S.goal)n++;else break}return n}
+function best(ex){let b=0;for(const k in S.logs){if(k===today())continue;for(const s of S.logs[k].sets||[])if(s.ex===ex)b=Math.max(b,s.kg)}return b}
+let tt;const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2200)};
+const fmt=n=>n.toLocaleString('ja-JP');
+
+/* ---------- ホーム ---------- */
+function ring(c,g){
+  const R=78,gap=g>1?8:0,seg=360/g;let p='';
+  const pt=a=>{const r=(a-90)*Math.PI/180;return [100+R*Math.cos(r),100+R*Math.sin(r)]};
+  for(let i=0;i<g;i++){const a0=i*seg+gap/2,a1=(i+1)*seg-gap/2-(g===1?.01:0),[x0,y0]=pt(a0),[x1,y1]=pt(a1);
+    p+=`<path d="M${x0.toFixed(2)} ${y0.toFixed(2)}A${R} ${R} 0 ${a1-a0>180?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}" fill="none" stroke="${i<c?'#fff':'rgba(255,255,255,.25)'}" stroke-width="26"/>`}
+  $('ring').innerHTML=`<circle cx="100" cy="100" r="97" fill="rgba(0,0,0,.18)"/>${p}<circle cx="100" cy="100" r="58" fill="rgba(0,0,0,.12)"/>`;
+}
+function renderHome(){
+  renderMenu();
+  const m=monday(new Date()),c=weekCount(m),d=curDay();
+  ring(Math.min(c,S.goal),S.goal);$('wk').textContent=c;$('wkl').textContent=`/ ${S.goal} 回 今週`;
+  $('streak').textContent=streak()+'週';{const b3=big3(),t=b3.total;if(t>0){$('total').textContent=fmt(Math.round(t))+'kg';$('totall').textContent='BIG3 推定MAX合計'}else{$('total').textContent=Object.keys(S.logs).filter(trained).length+'日';$('totall').textContent='これまでのトレ日数'}}
+  $('cond').innerHTML=MUSCLES.map(p=>{const n=lastDays(p),[cl,l,r]=status(n);return `<div class="mu ${cl}"><b>${p}</b><span class="d">${n===null?'—':n+'日前'}</span><div class="s">${l}</div><div class="bar"><i style="width:${Math.round(Math.max(0,Math.min(1,r))*100)}%"></i></div></div>`}).join('');
+  const gap=lastAny(),bk=$('back');
+  if(gap!==null&&gap>=10&&!d.done){bk.hidden=false;bk.innerHTML=`<b>おかえり！ブランク${gap}日</b>筋肉は覚えています（マッスルメモリー）。今日はいつもの7〜8割の重さで、1種目だけでもOK。`}else bk.hidden=true;
+  $('parts').innerHTML=PARTS.map(p=>`<button class="chip" data-p="${p}" aria-pressed="${d.parts.includes(p)}">${p}</button>`).join('');
+  const b=$('check');b.textContent=d.done?'やった！ナイスバルク':'今日やった！';b.classList.toggle('done',!!d.done);
+  const used=new Set(BASE_EX);for(const k in S.logs)for(const s of S.logs[k].sets||[])used.add(s.ex);
+  $('exl').innerHTML=[...used].map(e=>`<option value="${esc(e)}">`).join('');
+  $('sets').innerHTML=d.sets.length?d.sets.map((s,i)=>{const pb=best(s.ex),pr=pb>0&&s.kg>pb;return `<li><span class="n">${esc(s.ex)}${pr?'<span class="pr">自己ベスト</span>':''}</span><span class="w">${esc(s.kg)}kg × ${esc(s.reps)}</span><button class="x" data-i="${i}" aria-label="削除">×</button></li>`}).join(''):'<li style="border:0"><p class="empty">セットを1つでも書けば、今日はトレ日です。</p></li>';
+}
+
+/* ---------- ごはん ---------- */
+function targets(tr){const w=S.body.w,a=S.body.aim;return{p:Math.round(w*(a==='keep'?1.6:2.0)),k:Math.round(tdee()/50)*50+(a==='bulk'?300:a==='cut'?-400:0)+(tr?0:-150)}}
+const aimScore=(r,tr)=>{let v=S.body.aim==='cut'?r.p/r.k*100:S.body.aim==='bulk'?r.k/100+r.p/10:r.p/10;if(tr&&(r.tag==='post'||r.c>50))v+=3;if(!tr&&r.tag==='cut')v+=2;return v};
+function renderToday(){
+  const tr=trained(today()),T=targets(tr),eaten=S.meals[today()]||[],P=eaten.reduce((a,m)=>a+m.p,0),K=eaten.reduce((a,m)=>a+m.k,0);
+  const bar=(v,t)=>`<div class="meter"><i style="width:${Math.min(100,Math.round(v/t*100))}%"></i></div>`;
+  $('tg').innerHTML=`<div class="row"><span>今日のタンパク質</span><b>${P} / ${T.p} g</b></div>${bar(P,T.p)}<div class="row"><span>カロリー目安</span><b>${fmt(K)} / ${fmt(T.k)} kcal</b></div>${bar(K,T.k)}`;
+  const parts=curDay().parts.filter(x=>MUSCLES.includes(x)),left=Math.max(0,T.p-P);
+  $('tip').textContent=tr?`今日はトレ日${parts.length?`（${parts.join('・')}）`:''}。トレ後は炭水化物とタンパク質をセットで。タンパク質はあと${left}gが目安です。`:`今日は休み。回復も筋トレのうち。炭水化物は少し控えめに、タンパク質はあと${left}gが目安です。`;
+  $('pantry').innerHTML=GROUPS.map(g=>`<div class="gl">${g}</div><div class="chips s">${FOODS.filter(f=>NUT[f][0]===g).map(f=>`<button class="chip" data-f="${f}" aria-pressed="${S.pantry.includes(f)}">${f}</button>`).join('')}</div>`).join('')+(S.custom.length?`<div class="gl">その他（タップで消す）</div><div class="chips s">${S.custom.map((f,i)=>`<button class="chip cu" data-c="${i}" aria-pressed="true">${esc(f)} ×</button>`).join('')}</div>`:'');
+  $('pansum').textContent=`冷蔵庫にあるもの（${S.pantry.length+S.custom.length}個選択中）`;
+  const ids=new Set(eaten.map(m=>m.id));
+  const sc=r=>aimScore(r,tr)-(left>0&&r.p>left*1.5?1:0);
+  const list=RECIPES.map(r=>({r,miss:Object.keys(r.q).filter(x=>!S.pantry.includes(x))})).filter(o=>o.miss.length<=1).sort((a,b)=>a.miss.length-b.miss.length||sc(b.r)-sc(a.r)).slice(0,4);
+  $('recipes').innerHTML=!S.pantry.length?'<p class="empty">食材を選ぶと、目的とトレ内容に合うごはんを提案します。</p>':list.length?list.map(({r,miss})=>`<div class="rc"><h3>${r.n}</h3><div class="${miss.length?'need':'m'}">${miss.length?`あと「${miss[0]}」があれば作れる`:'今ある食材で作れる'}</div><div class="nut"><span>タンパク質 <b>${r.p}g</b></span><span>${r.k}kcal</span><span>炭水化物 ${r.c}g</span><span>脂質 ${r.f}g</span></div><ol>${r.st.map(x=>`<li>${x}</li>`).join('')}</ol><button class="eat ${ids.has(r.id)?'on':''}" data-r="${r.id}">${ids.has(r.id)?'食べた（取り消す）':'これを食べた'}</button></div>`).join(''):'<p class="empty">この組み合わせのレシピはまだありません。食材をもう少し選んでください。</p>';
+}
+// 週の目標回数をなるべく均等に散らしてトレ日を決める
+function trainDays(){if(S.profile){const set=new Set();for(let i=0;i<7;i++)if(todayWorkout(i))set.add(i);if(trained(today()))set.add(0);return set}const g=Math.min(7,S.goal),set=new Set();for(let i=0;i<g;i++)set.add(Math.round(i*7/g));if(trained(today())&&!set.has(0)){set.delete([...set].pop());set.add(0)}return set}
+function rng(seed){let x=seed*2654435761%4294967296||1;return()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296}}
+function makePlan(){
+  const R=rng(S.seed),td=trainDays(),used={},bought=new Set(['米']),out=[],start=t0();let prev=new Set();
+  const by=s=>RECIPES.filter(r=>r.s===s);
+  const pick=(pool,tr,need,extra=()=>0,needK=null)=>{let b=null,bv=-1e9;for(const r of pool){let v=aimScore(r,tr)+extra(r)-(used[r.id]||0)*3-(prev.has(r.id)?6:0)+R()*2.5;const ks=Object.keys(r.q);if(S.prefer)v+=ks.filter(x=>S.pantry.includes(x)).length*0.8;v+=ks.filter(x=>bought.has(x)).length*1.2-ks.filter(x=>!bought.has(x)&&!S.pantry.includes(x)).length*0.6;if(need!=null)v-=Math.abs(need-r.p)/12;if(needK!=null)v-=Math.abs(needK-r.k)/150;if(v>bv){bv=v;b=r}}used[b.id]=(used[b.id]||0)+1;for(const k of Object.keys(b.q))bought.add(k);return b};
+  for(let i=0;i<7;i++){
+    const d=addD(start,i),tr=td.has(i),T=targets(tr),meals=[];
+    const am=pick(by('am'),tr,null);meals.push(['朝',am]);
+    const per=(T.p-am.p)/2;
+    const lu=pick(by('main'),tr,per,()=>0,(T.k-am.k)/2.3);meals.push(['昼',lu]);
+    const di=pick(by('main').filter(r=>r.id!==lu.id),tr,T.p-am.p-lu.p,r=>tr&&r.tag==='post'?2:0,(T.k-am.k-lu.k)/1.2);meals.push(['夜',di]);
+    let P=meals.reduce((a,m)=>a+m[1].p,0),K=meals.reduce((a,m)=>a+m[1].k,0);
+    for(let n=0;n<3&&(P<T.p*0.9||K<T.k*0.8);n++){
+      const sn=pick(by('snack').filter(r=>!meals.some(m=>m[1].id===r.id)),tr,P<T.p*0.9?T.p-P:null,r=>tr&&r.tag==='pre'?1.5:0,K<T.k*0.85?T.k-K:null);meals.push(['間食',sn]);P+=sn.p;K+=sn.k}
+    let rice=0;while(K<T.k*0.92&&rice<400){rice+=50;K+=78;P+=1}
+    prev=new Set(meals.map(m=>m[1].id));
+    out.push({d,tr,T,meals,P,K,rice});
+  }
+  return out;
+}
+function renderPlan(){
+  const plan=makePlan();$('prefer').checked=!!S.prefer;
+  const aim={cut:'減量',keep:'維持',bulk:'増量'}[S.body.aim];
+  $('ptip').textContent=`目的「${aim}」・週${S.goal}回のトレに合わせた7日分です。トレ日は炭水化物多め、休みの日はタンパク質中心にしています。`;
+  $('plan').innerHTML=plan.map(x=>`<div class="pd"><div class="row"><b>${x.d.getMonth()+1}/${x.d.getDate()}（${WD[x.d.getDay()]}）${x.tr?'<span class="tag">トレ日</span>':'<span class="tag off">休み</span>'}</b><span class="tot ${x.P>=x.T.p*0.9?'ok':''}">P ${x.P}/${x.T.p}g・${fmt(x.K)}kcal</span></div>${x.meals.map(([sl,r])=>`<details><summary><span class="sl">${sl}</span>${r.n}<span class="pp">P${r.p}g</span></summary><ol>${r.st.map(s=>`<li>${s}</li>`).join('')}</ol></details>`).join('')}${x.rice?`<details><summary><span class="sl">追加</span>ごはん ＋${x.rice}g<span class="pp">${fmt(x.rice*1.56)}kcal</span></summary><ol><li>カロリーが足りない分です。昼か夜のごはんを大盛りにしてください</li></ol></details>`:''}</div>`).join('');
+  return plan;
+}
+function shopList(){
+  const tot={};for(const x of makePlan()){tot['米']=(tot['米']||0)+x.rice;for(const [,r] of x.meals)for(const [f,q] of Object.entries(r.q))tot[f]=(tot[f]||0)+q}
+  return FOODS.filter(f=>tot[f]).map(f=>{const q=tot[f],u=UNIT[f],h=HINT[f];const cnt=u!=='g'&&u!=='ml';let s=cnt&&q%1?`${Math.ceil(q)}${u}（使うのは約${Math.round(q*10)/10}${u}分）`:`${fmt(q)}${u}`;if(!cnt&&h&&q>=h[0]*0.5)s+=`（約${Math.round(q/h[0]*10)/10}${h[1]}）`;if(f==='卵'&&q>=10)s+=`（約${Math.round(q/10*10)/10}パック）`;if(f==='米')s=`炊いたごはん ${fmt(q)}g（約${Math.round(q/330*10)/10}合）`;return{f,s}});
+}
+function renderShop(){
+  const got=new Set(S.shopGot),list=shopList();
+  $('shop').innerHTML=list.map(({f,s})=>{const g=got.has(f)||S.pantry.includes(f);return `<li class="${g?'got':''}"><input type="checkbox" data-s="${f}" ${g?'checked':''} aria-label="${f}"><span>${f}</span><span class="q">${s}</span></li>`}).join('');
+}
+function renderMeal(){
+  $('bw').value=S.body.w;for(const b of $('aim').children)b.setAttribute('aria-pressed',b.dataset.a===S.body.aim);
+  for(const b of $('msub').children)b.setAttribute('aria-pressed',b.dataset.m===S.msub);
+  for(const m of ['today','plan','shop'])$('m-'+m).hidden=S.msub!==m;
+  renderToday();if(S.msub==='plan')renderPlan();if(S.msub==='shop')renderShop();
+}
+
+/* ---------- コーチ ---------- */
+let sample=null,busy=false;
+const gptURL=t=>'https://chatgpt.com/?q='+encodeURIComponent(t.length>6000?t.slice(0,6000):t);
+const webOnly=()=>!(window.claude&&claude.use);
+const AI_LIMIT=3;
+function renderCoach(){
+  $('qs').innerHTML=S.chat.length?'':QS.map(q=>`<button class="chip" data-q="${q}">${q}</button>`).join('');
+  $('msgs').innerHTML=(S.chat.length?'':'<div class="msg ai">こんにちは、ツヅキンのAIトレーナーです。メニューの組み方や停滞の打開、フォームの直し方から、食事・睡眠・やる気まで、何でも聞いてください。あなたの記録とフォームチェックの結果をふまえて答えます。上の例をタップしてもOKです。</div>')+S.chat.map(m=>`<div class="msg ${m.r==='u'?'me':'ai'}">${esc(m.t)}</div>`).join('');
+  const n=S.asks[today()]||0;$('cnote').textContent=`今日の相談 ${n}回（製品版の無料プランは1日${AI_LIMIT}回の予定）。AIの回答は一般的なアドバイスです。痛み・ケガ・持病については医療機関に相談してください。`;
+}
+function context(){
+  const tr=trained(today()),T=targets(tr),P=(S.meals[today()]||[]).reduce((a,m)=>a+m.p,0),parts=curDay().parts;
+  const cond=MUSCLES.map(p=>{const n=lastDays(p);return `${p}:${n===null?'記録なし':n+'日前'}`}).join('、');
+  const pf=S.profile;
+  return `${pf?`呼び名:${pf.name||'なし'}、筋トレ歴:${EXPS[pf.exp]}、場所:${PLACES[pf.place][0]}、悩み:${WORRIES[pf.worry][0]}、`:''}目的:${{cut:'減量',keep:'維持',bulk:'増量'}[S.body.aim]}、体重:${S.body.w}kg、週の目標:${S.goal}回、今週:${weekCount(monday(new Date()))}回、連続達成:${streak()}週、今日:${tr?'トレした'+(parts.length?'（'+parts.join('・')+'）':''):'トレしていない'}、今日のタンパク質:${P}/${T.p}g、部位ごとの最後のトレ:${cond}、最後のトレからの日数:${lastAny()??'不明'}、BIG3推定MAX:${(()=>{const b=big3();return LIFTS.map(([id,n])=>`${n}${b[id].best?r5(b[id].best.e)+'kg':'記録なし'}`).join('・')})()}、今日のメニュー:${(()=>{const t=todayWorkout();return t?t.w.name+'（'+t.w.ex.map(x=>x.n+' '+x.sr).join('、')+'）':'休み'})()}、最近のフォームチェック:${(S.checks||[]).slice(-3).map(c=>`${c.ex} ${c.score}点${c.fix&&c.fix.length?'（直す点:'+c.fix.join('/')+'）':''}`).join('、')||'なし'}`;
+}
+const SYS=`あなたは筋トレ習慣化アプリ「ツヅキン」のAIトレーナーです。トレーニング（メニュー、重さ・回数の決め方、停滞の打開、フォームの直し方）と、食事・睡眠・やる気・仕事との両立など生活面の両方の相談に乗ります。
+ルール：
+・ユーザーの状況（今日のメニュー、記録、フォームチェックの結果）を使って具体的に答える。
+・フォームの細かい確認が必要な時は「AIトレーナーのフォームチェックで動画を撮ってみてください」とすすめる。
+・医療の診断や治療の指示はしない。痛み・ケガ・持病・極端な食事制限や体型への強い不安が見えたら、医療機関や専門家への相談をすすめる。
+・休んだことを責めない。小さく続ける方法を出す。
+・日本語、です・ます調で親しみやすく。250字以内。箇条書きは「・」を使い、Markdownの記号（#や**）は使わない。`;
+async function ask(q){
+  q=q.trim();if(!q||busy)return;
+  if(!sample&&!webOnly()){toast('AIトレーナーはこの画面ではまだ使えません');return}
+  if(!sample){const hist0=S.chat.slice(-8).map(m=>(m.r==='u'?'ユーザー：':'AIトレーナー：')+m.t).join('\n');window.open(gptURL(`${SYS}\n\nユーザーの状況：${context()}\n${hist0?`\nこれまでの会話：\n${hist0}\n`:''}\nユーザーの質問：${q}\n\nAIトレーナーとしての返答だけを書いてください。`),'_blank','noopener');S.chat.push({r:'u',t:q},{r:'a',t:'ChatGPTを開きました。あなたの記録を入れた質問文が入っているので、そのまま送信してください。'});S.chat=S.chat.slice(-20);save();renderCoach();$('q').value='';return}
+  busy=true;$('send').disabled=true;
+  S.chat.push({r:'u',t:q});S.chat=S.chat.slice(-20);S.asks={[today()]:(S.asks[today()]||0)+1};save();renderCoach();
+  const box=document.createElement('div');box.className='msg ai';box.textContent='考え中…';$('msgs').append(box);box.scrollIntoView({block:'nearest'});
+  const hist=S.chat.slice(-9,-1).map(m=>(m.r==='u'?'ユーザー：':'AIトレーナー：')+m.t).join('\n');
+  const input=`${SYS}\n\nユーザーの状況：${context()}\n${hist?`\nこれまでの会話：\n${hist}\n`:''}\nユーザーの質問：${q}\n\nAIトレーナーとしての返答だけを書いてください。`;
+  try{const r=await sample(input,{cache:false,onText:({text})=>{box.textContent=text}});S.chat.push({r:'a',t:r.text.trim()})}
+  catch(e){S.chat.push({r:'a',t:e&&e.code==='rate_limited'?'混み合っています。少し時間をおいてもう一度送ってください。':'うまく答えられませんでした。もう一度送ってください。'})}
+  busy=false;$('send').disabled=false;save();renderCoach();$('msgs').lastElementChild?.scrollIntoView({block:'nearest'});
+}
+if(window.claude&&claude.use)claude.use('sample').then(s=>{sample=s}).catch(()=>{});
+
+async function aiRecipe(){
+  const out=$('airout'),foods=[...S.pantry,...S.custom];
+  if(!foods.length){toast('先に冷蔵庫の食材を選んでください');return}
+  if(!sample&&!webOnly()){toast('AIはこの画面ではまだ使えません');return}
+  if(busy)return;const _web=!sample;if(!_web){busy=true;$('airec').disabled=true;out.hidden=false;out.textContent='考え中…'}
+  S.asks={[today()]:(S.asks[today()]||0)+1};save();
+  const tr=trained(today()),T=targets(tr),P=(S.meals[today()]||[]).reduce((a,m)=>a+m.p,0);
+  const input=`あなたは筋トレアプリ「ツヅキン」の料理担当です。次の食材だけ（塩・こしょう・しょうゆ・みそ・砂糖・みりん・油・だし・コンソメ・めんつゆなどの基本調味料は使ってよい）で作れる、筋トレしている人向けの料理を2品考えてください。
+食材：${foods.join('、')}
+目的：${{cut:'減量',keep:'維持',bulk:'増量'}[S.body.aim]}、体重${S.body.w}kg、今日は${tr?'トレ日':'休み'}、今日のタンパク質はあと${Math.max(0,T.p-P)}g必要。
+条件：15分以内、一人分。${S.body.aim==='cut'?'低脂質で。':S.body.aim==='bulk'?'カロリーしっかりめで。':''}
+書き方（Markdown記号は使わない）：
+【料理名】
+材料：分量つきで
+作り方：1. 2. 3.（各1行）
+目安：タンパク質○g・○kcal
+2品の間は空行を1つ。最後に「栄養値は目安です」と1行。`;
+  if(_web){window.open(gptURL(input),'_blank','noopener');out.hidden=false;out.textContent='ChatGPTを開きました。食材と条件を入れた質問文が入っているので、そのまま送信してください。';return}
+  try{const r=await sample(input,{cache:false,onText:({text})=>{out.textContent=text}});out.textContent=r.text.trim()}
+  catch(e){out.textContent=e&&e.code==='rate_limited'?'混み合っています。少し時間をおいてもう一度押してください。':'うまく作れませんでした。もう一度押してください。'}
+  busy=false;$('airec').disabled=false;
+}
+
+/* ---------- BIG3 ---------- */
+const LIFTS=[['bench','ベンチプレス',[40,60,80,100,120,140,160,180,200]],['squat','スクワット',[60,80,100,120,140,160,180,200,220,250]],['dead','デッドリフト',[60,80,100,120,140,160,180,200,220,250,300]]];
+const CLUBS=[150,200,250,300,350,400,450,500,600,700];
+function liftOf(ex){if(/ベンチ/.test(ex)&&!/インクライン|デクライン|ダンベル|ナロー/.test(ex))return'bench';if(/スクワット/.test(ex)&&!/ブルガリアン|ゴブレット|ジャンプ|スプリット|自重|フロント/.test(ex))return'squat';if(/デッド/.test(ex)&&!/ルーマニアン|スティフ|ダンベル|ルーマニア/.test(ex))return'dead';return null}
+const e1=(kg,r)=>r<=1?kg:kg*(1+Math.min(r,15)/30);
+function big3(){
+  const L={bench:[],squat:[],dead:[]};
+  for(const k in S.logs)for(const x of S.logs[k].sets||[]){const l=liftOf(x.ex);if(l&&x.kg>0)L[l].push({d:k,kg:x.kg,r:x.reps,e:e1(x.kg,x.reps)})}
+  for(const m of S.b3manual)L[m.l].push({d:m.d,kg:m.kg,r:m.r,e:e1(m.kg,m.r)});
+  const res={},sum=[0];for(const [id] of LIFTS){const a=L[id];const best=a.reduce((b,x)=>!b||x.e>b.e?x:b,null);const top=a.reduce((b,x)=>!b||x.kg>b.kg||(x.kg===b.kg&&x.r>b.r)?x:b,null);const byD={};for(const x of a)byD[x.d]=Math.max(byD[x.d]||0,x.e);res[id]={best,top,hist:Object.entries(byD).sort().map(x=>x[1]).slice(-20)};if(best)sum[0]+=best.e}
+  res.total=sum[0];return res;
+}
+const r5=v=>Math.round(v*2)/2;
+function spark(h){if(h.length<2)return'<svg viewBox="0 0 96 40" aria-hidden="true"><text x="48" y="24" text-anchor="middle" font-size="10" fill="currentColor" opacity=".5">記録2回で表示</text></svg>';const mn=Math.min(...h),mx=Math.max(...h),rg=mx-mn||1;const pts=h.map((v,i)=>`${(i/(h.length-1)*92+2).toFixed(1)},${(36-(v-mn)/rg*32).toFixed(1)}`);return `<svg viewBox="0 0 96 40" aria-hidden="true"><polyline points="${pts.join(' ')}" fill="none" stroke="#e0301e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${pts.at(-1).split(',')[0]}" cy="${pts.at(-1).split(',')[1]}" r="3.5" fill="#e0301e"/></svg>`}
+function renderBig3(){
+  const b=big3(),t=b.total;
+  $('b3tot').textContent=t>0?fmt(r5(t))+'kg':'— kg';
+  const cl=CLUBS.filter(c=>c<=t).pop(),nx=CLUBS.find(c=>c>t);
+  $('b3club').innerHTML=t>0?`${cl?`BIG3 ${cl}kgクラブ<br>`:''}${nx?`<span style="color:var(--mute);font-weight:400">${nx}kgまで あと${fmt(r5(nx-t))}kg</span>`:''}<br><span style="color:var(--mute);font-weight:400">体重比 ×${(t/S.body.w).toFixed(2)}</span>`:'';
+  $('b3rows').innerHTML=LIFTS.map(([id,n,ms])=>{const x=b[id];if(!x.best)return `<div class="lift"><div><h3>${n}</h3><div class="e">— kg</div><div class="sm2">まだ記録なし</div></div>${spark([])}</div>`;const e=x.best.e,pg=S.profile?.b3goal?.[id],goal=pg&&pg>e?pg:ms.find(m=>m>e),prev=[0,...ms].filter(m=>m<=e).pop();const pct=goal?Math.round((e-prev)/(goal-prev)*100):100;
+    return `<div class="lift"><div><h3>${n}</h3><div class="e">${r5(e)}kg</div><div class="sm2">最高 ${x.top.kg}kg×${x.top.r}回・体重比 ×${(e/S.body.w).toFixed(2)}</div></div>${spark(x.hist)}<div class="nx">${goal?`<div class="row" style="font-size:13px"><span>${goal===pg?'3か月目標 ':''}${goal}kgまで</span><b>あと${r5(goal-e)}kg</b></div><div class="meter"><i style="width:${pct}%"></i></div>`:'<b style="font-size:13px">目標をすべて達成！</b>'}</div></div>`}).join('');
+}
+
+/* ---------- 記録 ---------- */
+function renderLog(){
+  const m=monday(new Date()),start=addD(m,-77),t=today();let h='';
+  ['月','火','水','木','金','土','日'].forEach((w,r)=>{h+=`<span>${w}</span>`;for(let c=0;c<12;c++){const k=dkey(addD(start,c*7+r));h+=`<i class="${trained(k)?'on':''} ${k===t?'today':''}" title="${k}"></i>`}});
+  $('heat').innerHTML=h;renderBig3();renderShare();renderWeight();
+  const pf=S.profile;$('myplan').innerHTML=pf?`<div class="row"><b>週${pf.days}回・${PLACES[pf.place][0]}</b><span class="sub">${GOALS[pf.goal][0]}</span></div><ul class="sched">${[1,2,3,4,5,6,0].map(wd=>{const i=DAYMAP[pf.days].indexOf(wd),ws=buildWorkouts(pf);return `<li><b>${WD[wd]}</b>${i<0?'<span class="off">休み</span>':`<span>${ws[i].name}：${ws[i].parts.join('・')}</span>`}</li>`}).join('')}</ul><button class="ghost" id="redo" style="margin-top:10px">質問に答え直して計画を作り直す</button>`:`<p class="empty" style="margin-top:0">まだ計画がありません。</p><button class="big" id="redo">1分で計画を作る</button>`;$('goal').textContent=S.goal+'回';
+  $('want').textContent=S.want?'「使いたい」を記録しました':'リリースされたら使いたい';
+}
+
+/* ---------- タブ ---------- */
+const VIEWS=['home','meal','trainer','log'],SUB={trainer:'フォームも生活も、AIに相談',home:'休む日も、続いてる。',meal:'トレに合わせて、ごはんを決める',coach:'トレ以外の悩みはここで',log:'積み上げを見る'};
+function render(){
+  for(const v of VIEWS)$('v-'+v).hidden=S.tab!==v;
+  for(const b of $('tabs').children)b.toggleAttribute('aria-current',false),b.dataset.t===S.tab&&b.setAttribute('aria-current','page');
+  $('hsub').textContent=SUB[S.tab];
+  ({home:renderHome,trainer:renderTrainer,meal:renderMeal,log:renderLog})[S.tab]();
+}
+function go(t){if(t==='coach'){S.tsub='chat';t='trainer'}if(!VIEWS.includes(t))t='home';S.tab=t;save();render();window.scrollTo(0,0);if(location.hash!=='#'+t)history.replaceState(null,'','#'+t)}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)go(b.dataset.t)});
+window.addEventListener('hashchange',()=>{let h=location.hash.slice(1);if(h==='coach'){S.tsub='chat';h='trainer'}if(VIEWS.includes(h)&&h!==S.tab)go(h)});
+
+$('parts').addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(!p)return;const d=day(),v=p.dataset.p;d.parts=d.parts.includes(v)?d.parts.filter(x=>x!==v):[...d.parts,v];save();render()});
+$('check').addEventListener('click',()=>{const d=day(),was=weekCount(monday(new Date()))>=S.goal;d.done=!d.done;save();render();if(d.done){popPlate();const met=weekCount(monday(new Date()))>=S.goal&&!was;if(met)confetti();toast(met?'今週の目標達成！連続記録キープ':'ナイス！プレートが1枚増えた')}});
+$('setf').addEventListener('submit',e=>{e.preventDefault();const ex=$('ex').value.trim(),kg=parseFloat($('kg').value),reps=parseInt($('reps').value,10);if(!ex||!(kg>=0)||!(reps>0))return;const d=day(),pb=best(ex),lf=liftOf(ex),be=lf?(big3()[lf].best?.e||0):0;d.sets.push({ex,kg,reps,t:Date.now()});d.done=true;if(EX_OF[ex]){if(!d.parts.includes(EX_OF[ex]))d.parts.push(EX_OF[ex])}else for(const [re,pt] of EX_PART)if(re.test(ex)&&!d.parts.includes(pt))d.parts.push(pt);save();render();$('reps').focus();startRest(restSec(ex));if(lf&&be>0&&e1(kg,reps)>be+0.01){confetti();}if(lf&&be>0&&e1(kg,reps)>be+0.01)toast(`${LIFTS.find(l=>l[0]===lf)[1]} 推定MAX更新！ ${r5(be)}→${r5(e1(kg,reps))}kg`);else if(pb>0&&kg>pb)toast(`${ex} 自己ベスト更新！ ${pb}→${kg}kg`)});
+$('b3f').addEventListener('submit',e=>{e.preventDefault();const l=$('b3l').value,kg=parseFloat($('b3k').value),r=parseInt($('b3r').value,10);if(!(kg>0)||!(r>0))return;S.b3manual.push({l,kg,r,d:today()});save();$('b3k').value='';render();toast('自己ベストを登録しました')});
+$('sets').addEventListener('click',e=>{const x=e.target.closest('[data-i]');if(!x)return;day().sets.splice(+x.dataset.i,1);save();render()});
+$('bw').addEventListener('change',e=>{const v=parseFloat(e.target.value);if(v>=30&&v<=200){S.body.w=v;save()}render()});
+$('aim').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;S.body.aim=b.dataset.a;save();render()});
+$('msub').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;S.msub=b.dataset.m;save();render()});
+$('otherf').addEventListener('submit',e=>{e.preventDefault();const raw=$('other').value.trim().slice(0,20);if(!raw)return;$('other').value='';let f=FOODS.includes(raw)?raw:ALIAS[raw]||Object.keys(ALIAS).find(a=>raw.includes(a))&&ALIAS[Object.keys(ALIAS).find(a=>raw.includes(a))]||FOODS.find(x=>raw.includes(x));if(f&&!/[^ぁ-んァ-ヶー一-龠]/.test(raw)&&raw.length<=f.length+3){if(!S.pantry.includes(f))S.pantry.push(f);toast(`「${f}」として選びました`)}else if(!S.custom.includes(raw)){S.custom.push(raw);toast(`「${raw}」を追加。AIのレシピ提案で使います`)}save();render()});
+$('clearp').addEventListener('click',()=>{S.pantry=[];S.custom=[];save();render()});
+$('airec').addEventListener('click',aiRecipe);
+$('pantry').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c){S.custom.splice(+c.dataset.c,1);save();render();return}const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;S.pantry=S.pantry.includes(f)?S.pantry.filter(x=>x!==f):[...S.pantry,f];save();render()});
+$('recipes').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const k=today(),r=RECIPES.find(x=>x.id===b.dataset.r),arr=S.meals[k]||(S.meals[k]=[]),i=arr.findIndex(m=>m.id===r.id);if(i>=0)arr.splice(i,1);else{arr.push({id:r.id,p:r.p,k:r.k,t:Date.now()});if(arr.reduce((a,m)=>a+m.p,0)>=targets(trained(k)).p){confetti();toast('今日のタンパク質、目標達成！')}}save();render()});
+$('prefer').addEventListener('change',e=>{S.prefer=e.target.checked;save();render()});
+$('regen').addEventListener('click',()=>{S.seed=(S.seed%9973)+1;S.shopGot=[];save();render();toast('献立を作り直しました')});
+$('shop').addEventListener('change',e=>{const f=e.target.dataset.s;if(!f)return;const g=new Set(S.shopGot);e.target.checked?g.add(f):g.delete(f);if(!e.target.checked&&S.pantry.includes(f))S.pantry=S.pantry.filter(x=>x!==f);S.shopGot=[...g];save();render()});
+$('uncheck').addEventListener('click',()=>{S.shopGot=[];save();render()});
+$('copy').addEventListener('click',async()=>{const got=new Set(S.shopGot),txt='ツヅキン 買い物リスト\n'+shopList().filter(x=>!got.has(x.f)&&!S.pantry.includes(x.f)).map(x=>`・${x.f} ${x.s}`).join('\n');try{await navigator.clipboard.writeText(txt);toast('コピーしました')}catch(e){toast('コピーできませんでした')}});
+$('qs').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)ask(b.dataset.q)});
+$('askf').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value;$('q').value='';ask(q)});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('askf').requestSubmit()}});
+$('gm').addEventListener('click',()=>{S.goal=Math.max(1,S.goal-1);save();render()});
+$('gp').addEventListener('click',()=>{S.goal=Math.min(7,S.goal+1);save();render()});
+document.addEventListener('click',e=>{const t=e.target.closest('#redo,#obstart');if(t)openOB(t.id==='redo'&&S.profile?'name':'welcome')});
+$('menu').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(!b)return;const ex=b.dataset.ex,w=todayWorkout()?.w.ex.find(x=>x.n===ex),tg=w?nextTarget(ex,w.sr):null,last=tg;$('ex').value=ex;$('kg').value=tg?tg.kg:'';$('reps').value=tg?tg.reps:'';$('setf').scrollIntoView({behavior:calm()?'auto':'smooth',block:'center'});setTimeout(()=>$(last?'reps':'kg').focus({preventScroll:true}),300)});
+{let armed=false;$('wipe').addEventListener('click',e=>{if(!armed){armed=true;e.target.textContent='本当に消す？もう一度押すと消えます';setTimeout(()=>{armed=false;e.target.textContent='すべてのデータを消す'},4000);return}try{localStorage.removeItem(KEY)}catch(x){}location.hash='';location.reload()})}
+$('want').addEventListener('click',()=>{S.want=true;save();render();toast('ありがとう！')});
+
+/* ---------- 計画づくり ---------- */
+const EXDB={
+  gym:{胸:['ベンチプレス','インクラインダンベルプレス'],背中:['ラットプルダウン','シーテッドロウ'],脚:['スクワット','レッグプレス'],肩:['ショルダープレス','サイドレイズ'],腕:['ダンベルカール','トライセプスプッシュダウン'],腹:['クランチ','プランク'],デッド:'デッドリフト'},
+  dumbbell:{胸:['ダンベルプレス','腕立て伏せ'],背中:['ワンハンドダンベルロウ','ダンベルプルオーバー'],脚:['ゴブレットスクワット','ダンベルランジ'],肩:['ダンベルショルダープレス','サイドレイズ'],腕:['ダンベルカール','フレンチプレス'],腹:['クランチ','プランク'],デッド:'ダンベルルーマニアンデッドリフト'},
+  body:{胸:['腕立て伏せ','椅子ディップス'],背中:['タオルロウ','バックエクステンション'],脚:['自重スクワット','ブルガリアンスクワット'],肩:['パイクプッシュアップ','壁ハンドスタンド'],腕:['ナロー腕立て伏せ','椅子ディップス'],腹:['プランク','クランチ'],デッド:'ヒップリフト'}};
+const EX_OF={};for(const pl in EXDB)for(const pt in EXDB[pl]){const v=EXDB[pl][pt];for(const n of [].concat(v))EX_OF[n]=pt==='デッド'?(pl==='body'?'脚':'背中'):pt}
+const MAIN=/ベンチ|^スクワット|デッド|ダンベルプレス|ゴブレット|ショルダープレス|ロウ|ラット|腕立て伏せ$|自重スクワット/;
+function buildWorkouts(pf){
+  const X=EXDB[pf.place],sr=n=>/プランク|ハンドスタンド/.test(n)?'3×30〜60秒':MAIN.test(n)&&pf.exp>=2?'4×6〜8':MAIN.test(n)?'3×8〜12':'3×10〜15';
+  const W=(name,list)=>({name,ex:list.map(n=>({n,part:EX_OF[n],sr:sr(n)})),parts:[...new Set(list.map(n=>EX_OF[n]))]});
+  const fullA=W('全身A',[X.脚[0],X.胸[0],X.背中[0],X.肩[1],X.腹[0]]),fullB=W('全身B',[X.デッド,X.胸[1],X.背中[1],X.肩[0],X.腕[0]]);
+  const push=W('押す日',[X.胸[0],X.胸[1],X.肩[0],X.肩[1],X.腕[1]]),pull=W('引く日',[X.デッド,X.背中[0],X.背中[1],X.腕[0]]),legs=W('脚の日',[X.脚[0],X.脚[1],X.腹[0],X.腹[1]]);
+  const up=W('上半身',[X.胸[0],X.背中[0],X.肩[0],X.腕[0],X.腕[1]]),lo=W('下半身',[X.脚[0],X.デッド,X.脚[1],X.腹[0]]);
+  return {2:[fullA,fullB],3:pf.exp<=1?[fullA,fullB,fullA]:[push,pull,legs],4:[up,lo,up,lo],5:[push,pull,legs,up,lo]}[pf.days];
+}
+const DAYMAP={2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,5,6]};
+function todayWorkout(off=0){const pf=S.profile;if(!pf)return null;const d=addD(t0(),off),wd=d.getDay(),i=DAYMAP[pf.days].indexOf(wd);return i<0?null:{w:buildWorkouts(pf)[i],d}}
+function nextWorkout(){for(let i=1;i<8;i++){const t=todayWorkout(i);if(t)return t}return null}
+function tdee(){const pf=S.profile||{},w=S.body.w;if(!pf.h||!pf.age)return w*33;const b=10*w+6.25*pf.h-5*pf.age+(pf.sex==='m'?5:pf.sex==='f'?-161:-78);return b*((pf.days||3)>=4?1.55:1.375)}
+const GOALS={bulk:['筋肉を大きくしたい','体重を増やしながら筋肉をつける'],cut:['引き締めたい・やせたい','脂肪を落として筋肉は残す'],power:['BIG3を伸ばしたい','ベンチ・スクワット・デッドを強く'],keep:['健康・体力づくり','いまの体を保ちながら習慣にする']};
+const EXPS=['はじめて・ほぼ初心者','1年未満','1〜3年','3年以上'];
+const PLACES={gym:['ジム','バーベルやマシンがある'],dumbbell:['自宅（ダンベルあり）','ダンベルや器具が少しある'],body:['自宅（器具なし）','自分の体重だけでやる']};
+const WORRIES={habit:['続かない','三日坊主になりがち'],what:['何をすればいいかわからない','メニューを決めてほしい'],food:['食事がわからない','何を食べればいいか迷う'],plateau:['伸び悩んでいる','重量や体が変わらない']};
+const TIPS={habit:'まずは週の回数ぶんプレートを埋めるだけでOK。休んでも連続記録は切れません。10日あいても「おかえり」と迎えます。',what:'ホームに毎日「今日のメニュー」が出ます。上から順にやって、重さと回数を書くだけです。',food:'「ごはん」タブで冷蔵庫の食材を選ぶと、今日のトレに合うごはんと1週間の献立が出ます。',plateau:'BIG3の推定MAXと3か月目標を記録タブに出しました。前回より1回・2.5kgでも増やせたら勝ちです。'};
+let OB=null;
+const draft=()=>OB.d;
+function obSteps(){const d=draft(),s=['welcome','f1','f2','f3','name','goal','exp','place','days','body'];if(d.place==='gym')s.push('big3');s.push('worry','build','result');return s}
+function openOB(from='welcome'){
+  const pf=S.profile||{};
+  OB={d:{name:pf.name||'',goal:pf.goal||'',exp:pf.exp??null,place:pf.place||'',days:pf.days||null,sex:pf.sex||'',age:pf.age||'',h:pf.h||'',w:S.body.w||'',bench:'',squat:'',dead:'',worry:pf.worry||''},i:0,dir:1};
+  OB.i=obSteps().indexOf(from);if(OB.i<0)OB.i=0;$('ob').hidden=false;document.body.style.overflow='hidden';obRender();
+}
+function closeOB(){$('ob').hidden=true;document.body.style.overflow='';OB=null;render()}
+const opt=(key,val,[t,s])=>`<button class="opt" data-k="${key}" data-v="${val}" aria-pressed="${String(draft()[key])===String(val)}"><span><b>${t}</b>${s?`<small>${s}</small>`:''}</span><span class="ck">✓</span></button>`;
+const ART={
+ f1:`<svg viewBox="0 0 300 200"><g>${['胸','背中','脚','肩','腕','腹'].map((p,i)=>{const x=20+(i%3)*90,y=20+Math.floor(i/3)*90,c=['#e0301e','#2f6fd6','#2a2422','#e0301e','#b86e00','#2f6fd6'][i];return `<g style="animation:rise .5s ${i*0.08}s both"><rect x="${x}" y="${y}" width="80" height="78" rx="14" fill="${i===2?'#2a2422':'#fff'}" stroke="${c}" stroke-width="3"/><text x="${x+12}" y="${y+28}" font-size="16" font-weight="900" fill="${i===2?'#fff':'#1a1614'}">${p}</text><text x="${x+12}" y="${y+56}" font-size="13" fill="${c==='#2a2422'?'#fff':c}" font-weight="700">${['鍛えどき','回復中','ピンチ！','鍛えどき','あと3日','回復中'][i]}</text></g>`}).join('')}</g></svg>`,
+ f2:`<svg viewBox="0 0 300 200"><circle cx="100" cy="100" r="86" fill="#e0301e"/>${[0,1,2].map(i=>{const a0=i*120+4,a1=(i+1)*120-4,pt=a=>[100+62*Math.cos((a-90)*Math.PI/180),100+62*Math.sin((a-90)*Math.PI/180)],[x0,y0]=pt(a0),[x1,y1]=pt(a1);return `<path d="M${x0} ${y0}A62 62 0 0 1 ${x1} ${y1}" fill="none" stroke="#fff" stroke-width="22" stroke-dasharray="140" stroke-dashoffset="140" style="animation:draw .5s ${0.2+i*0.3}s forwards"/>`}).join('')}<text x="100" y="112" text-anchor="middle" font-size="34" fill="#fff" font-family="Dela Gothic One">3/3</text><g transform="translate(200 40)"><rect width="92" height="120" rx="14" fill="#2a2422"/><text x="46" y="34" text-anchor="middle" fill="#fff" font-size="12">BIG3合計</text><text x="46" y="70" text-anchor="middle" fill="#fff" font-size="24" font-family="Dela Gothic One">300</text><text x="46" y="96" text-anchor="middle" fill="#f0a640" font-size="12" font-weight="900">+12.5kg</text></g><style>@keyframes draw{to{stroke-dashoffset:0}}</style></svg>`,
+ f3:`<svg viewBox="0 0 300 200"><ellipse cx="95" cy="150" rx="80" ry="14" fill="#000" opacity=".08"/><path d="M20 100h150a75 50 0 0 1-150 0z" fill="#e0301e"/><circle cx="70" cy="92" r="20" fill="#fff"/><circle cx="70" cy="92" r="8" fill="#f0a640"/><rect x="98" y="80" width="50" height="16" rx="8" fill="#fde3df"/><path d="M70 60c0-12 10-12 10-24M100 60c0-12 10-12 10-24" stroke="#bbb" stroke-width="4" fill="none" stroke-linecap="round"/><g transform="translate(180 30)" style="animation:rise .5s .3s both"><rect width="112" height="60" rx="14" fill="#2a2422"/><text x="14" y="26" fill="#fff" font-size="12" font-weight="700">AIトレーナー</text><text x="14" y="46" fill="#fff" font-size="11">夜食は何がいい？</text></g><g transform="translate(180 104)" style="animation:rise .5s .6s both"><rect width="112" height="60" rx="14" fill="#fff" stroke="#e7e1db" stroke-width="2"/><text x="14" y="26" fill="#1a1614" font-size="11">ゆで卵2個と</text><text x="14" y="44" fill="#1a1614" font-size="11">ギリシャヨーグルト…</text></g></svg>`};
+function obRender(){
+  const st=obSteps(),key=st[OB.i],d=draft(),body=$('obbody'),qs=st.slice(4,-2),qi=qs.indexOf(key);
+  $('obprog').style.width=key==='welcome'?'0%':Math.round(OB.i/(st.length-1)*100)+'%';
+  $('obback').disabled=OB.i===0||key==='build'||key==='result';
+  $('obskip').hidden=!['f1','f2','f3'].includes(key);
+  let h='',btn='次へ',ok=true;
+  const q=t=>`<p class="lead" style="margin:0 0 4px">質問 ${qi+1} / ${qs.length}</p><h1>${t}</h1>`;
+  if(key==='welcome'){h=`<div class="welcome"><svg class="plate-spin" width="120" height="120" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#e0301e"/><circle cx="100" cy="100" r="70" fill="none" stroke="#fff" stroke-width="22" stroke-dasharray="100 10"/><circle cx="100" cy="100" r="18" fill="#fff"/></svg><div class="logo">ツヅキン</div><p class="lead" style="font-size:18px;margin:4px 0 0">休む日も、続いてる。</p><p class="lead">筋トレを「続ける」ためのアプリ</p></div>`;btn='はじめる'}
+  else if(key==='f1'){h=`<span class="feat">できること 1</span><h1>どこを鍛えるか、もう迷わない</h1><div class="art">${ART.f1}</div><p class="lead">胸・背中・脚など部位ごとに「最後に鍛えてから何日か」を出して、鍛えどきとピンチを教えます。毎日「今日のメニュー」も出ます。</p>`}
+  else if(key==='f2'){h=`<span class="feat">できること 2</span><h1>休んでも、連続記録は切れない</h1><div class="art">${ART.f2}</div><p class="lead">毎日ではなく「週◯回」でプレートを埋めていきます。BIG3の推定MAXと合計も、伸びるたびにお知らせします。</p>`}
+  else if(key==='f3'){h=`<span class="feat">できること 3</span><h1>トレに合わせて、ごはんも決まる</h1><div class="art">${ART.f3}</div><p class="lead">冷蔵庫の食材から今日のごはんと1週間の献立・買い物リストを作ります。食事や睡眠、やる気の悩みはAIトレーナーに相談できます。</p>`;btn='計画を作る'}
+  else if(key==='name'){h=q('なんて呼べばいい？')+`<p class="lead">ニックネームでOK。空欄でも進めます。</p><input id="obname" maxlength="12" placeholder="例：たろう" value="${esc(d.name)}" autocomplete="nickname">`}
+  else if(key==='goal'){h=q('いちばんの目的は？')+`<div class="opts">${Object.entries(GOALS).map(([k,v])=>opt('goal',k,v)).join('')}</div>`;ok=!!d.goal}
+  else if(key==='exp'){h=q('筋トレ歴は？')+`<div class="opts">${EXPS.map((t,i)=>opt('exp',i,[t])).join('')}</div>`;ok=d.exp!==null}
+  else if(key==='place'){h=q('どこでトレする？')+`<div class="opts">${Object.entries(PLACES).map(([k,v])=>opt('place',k,v)).join('')}</div>`;ok=!!d.place}
+  else if(key==='days'){h=q('週に何日トレできる？')+`<p class="lead">無理なく続けられる数がいちばん。あとから変えられます。</p><div class="opts row4">${[2,3,4,5].map(n=>opt('days',n,[n,'日'])).join('')}</div><p class="lead" style="margin-top:14px">${d.days?{2:'全身を2回。忙しい人の最短コース',3:'いちばん人気。続けやすく、伸びやすい',4:'上半身と下半身を交互に',5:'部位を分けてしっかり鍛える'}[d.days]:''}</p>`;ok=!!d.days}
+  else if(key==='body'){h=q('いまの体を教えて')+`<p class="lead">1日に必要なタンパク質とカロリーの計算に使います。</p><div class="seg" id="obsex">${[['m','男性'],['f','女性'],['n','答えない']].map(([k,t])=>`<button data-sex="${k}" aria-pressed="${d.sex===k}">${t}</button>`).join('')}</div><div class="fields"><label>年齢<input id="obage" type="number" inputmode="numeric" min="13" max="90" value="${d.age}"></label><label>身長 cm<input id="obh" type="number" inputmode="decimal" min="120" max="220" value="${d.h}"></label><label>体重 kg<input id="obw" type="number" inputmode="decimal" min="30" max="200" step="0.1" value="${d.w}"></label></div>`;ok=!!d.sex&&d.age>=13&&d.h>=120&&d.w>=30}
+  else if(key==='big3'){h=q('いまのBIG3は？')+`<p class="lead">わかる種目だけでOK。1回挙げられる重さ（だいたいで可）。3か月の目標を作ります。</p><div class="fields">${[['bench','ベンチ'],['squat','スクワット'],['dead','デッド']].map(([k,t])=>`<label>${t} kg<input data-b3="${k}" type="number" inputmode="decimal" min="0" step="2.5" value="${d[k]}"></label>`).join('')}</div>`;btn=d.bench||d.squat||d.dead?'次へ':'わからないので飛ばす'}
+  else if(key==='worry'){h=q('いちばんの悩みは？')+`<div class="opts">${Object.entries(WORRIES).map(([k,v])=>opt('worry',k,v)).join('')}</div>`;ok=!!d.worry;btn='計画を作る'}
+  else if(key==='build'){h=`<h1>${d.name?esc(d.name)+'さんの':'あなたの'}計画を作っています</h1><div class="building">${['週のスケジュール','今日からのメニュー','1日の栄養の目安','3か月の目標'].map((t,i)=>`<div id="bd${i}"><i>✓</i>${t}</div>`).join('')}</div>`;btn='';setTimeout(()=>{[0,1,2,3].forEach(i=>setTimeout(()=>{const e=$('bd'+i);if(e)e.classList.add('on')},i*380));setTimeout(()=>{if(OB&&obSteps()[OB.i]==='build'){commitPlan();OB.dir=1;OB.i++;obRender()}},1700)},50)}
+  else if(key==='result'){h=resultHTML();btn='この計画でスタート'}
+  body.innerHTML=`<div class="step ${OB.dir<0?'back-dir':''}">${h}</div>`;body.scrollTop=0;
+  const nb=$('obnext');nb.textContent=btn;nb.hidden=!btn;nb.disabled=!ok;
+}
+function commitPlan(){
+  const d=draft(),pf={name:d.name.trim(),goal:d.goal,exp:+d.exp,place:d.place,days:+d.days,sex:d.sex,age:+d.age,h:+d.h,worry:d.worry,created:today(),b3goal:{}};
+  S.body.w=+d.w;S.weights[today()]=+d.w;S.body.aim=d.goal==='power'?'keep':d.goal;S.goal=pf.days;
+  const gain=[0.15,0.1,0.06,0.03][pf.exp];
+  for(const k of ['bench','squat','dead']){const v=parseFloat(d[k]);if(v>0){S.b3manual=S.b3manual.filter(m=>!(m.l===k&&m.d===today()));S.b3manual.push({l:k,kg:v,r:1,d:today()});pf.b3goal[k]=Math.ceil(v*(1+gain)/2.5)*2.5}}
+  S.profile=pf;save();
+}
+function resultHTML(){
+  const pf=S.profile,ws=buildWorkouts(pf),T=targets(true),Tr=targets(false),days=DAYMAP[pf.days];
+  let goalTxt;
+  if(Object.keys(pf.b3goal).length)goalTxt=Object.entries(pf.b3goal).map(([k,v])=>`${{bench:'ベンチ',squat:'スクワット',dead:'デッド'}[k]} ${v}kg`).join('・');
+  else goalTxt={bulk:'体重 +2〜3kg（筋肉を中心に）',cut:'体重 −4〜6kg（週0.5kgペース）',keep:'週'+pf.days+'回を12週続ける',power:'全種目の推定MAXを1割アップ'}[pf.goal];
+  return `<h1>${pf.name?esc(pf.name)+'さんの':'あなたの'}<wbr>計画が<wbr>できました</h1><div class="res">
+  <div class="card"><div class="k">トレーニング</div><div class="v">週${pf.days}回・${PLACES[pf.place][0]}</div><ul class="sched">${[1,2,3,4,5,6,0].map(wd=>{const i=days.indexOf(wd);return `<li><b>${WD[wd]}</b>${i<0?'<span class="off">休み</span>':`<span>${ws[i].name}：${ws[i].parts.join('・')}</span>`}</li>`}).join('')}</ul></div>
+  <div class="card"><div class="k">1日の栄養の目安</div><div class="v">タンパク質 ${T.p}g</div><div class="k">トレ日 ${fmt(T.k)}kcal ・ 休みの日 ${fmt(Tr.k)}kcal</div></div>
+  <div class="card"><div class="k">3か月後の目標</div><div class="v" style="font-size:20px">${goalTxt}</div></div>
+  <div class="card"><div class="k">${WORRIES[pf.worry][0]}あなたへ</div><p style="margin:4px 0 0">${TIPS[pf.worry]}</p></div>
+  </div><p class="note">目安の計算です。持病のある方やケガをしている方は、医師に相談してから始めてください。</p>`;
+}
+function obNext(){
+  const st=obSteps(),key=st[OB.i];
+  if(key==='name')draft().name=$('obname').value;
+  if(key==='result'){closeOB();S.onboarded=true;S.tab='home';save();render();confetti();toast('計画スタート！今日のメニューはホームに');return}
+  OB.dir=1;OB.i=Math.min(OB.i+1,obSteps().length-1);obRender();
+}
+$('obnext').addEventListener('click',obNext);
+$('obback').addEventListener('click',()=>{if(OB.i>0){OB.dir=-1;OB.i--;obRender()}});
+$('obskip').addEventListener('click',()=>{OB.dir=1;OB.i=obSteps().indexOf('name');obRender()});
+$('obbody').addEventListener('click',e=>{
+  const o=e.target.closest('.opt');if(o){draft()[o.dataset.k]=o.dataset.k==='exp'||o.dataset.k==='days'?+o.dataset.v:o.dataset.v;const at=OB.i,k0=obSteps()[at];obRender();if(!['days','worry'].includes(k0))setTimeout(()=>{if(OB&&OB.i===at&&!$('obnext').disabled)obNext()},260);return}
+  const s=e.target.closest('[data-sex]');if(s){draft().sex=s.dataset.sex;obRender()}
+});
+$('obbody').addEventListener('input',e=>{const t=e.target,d=draft();if(!d)return;if(t.id==='obage')d.age=t.value;if(t.id==='obh')d.h=t.value;if(t.id==='obw')d.w=t.value;if(t.dataset.b3)d[t.dataset.b3]=t.value;if(t.id==='obname')d.name=t.value;
+  const key=obSteps()[OB.i];if(key==='body')$('obnext').disabled=!(d.sex&&d.age>=13&&d.h>=120&&d.w>=30);if(key==='big3')$('obnext').textContent=d.bench||d.squat||d.dead?'次へ':'わからないので飛ばす'});
+$('obbody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&!e.isComposing&&!$('obnext').disabled){e.preventDefault();obNext()}});
+{let sx=null;$('obbody').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});$('obbody').addEventListener('touchend',e=>{if(sx===null||!OB)return;const dx=e.changedTouches[0].clientX-sx;sx=null;const k=obSteps()[OB.i];if(!['welcome','f1','f2','f3'].includes(k))return;if(dx<-60)obNext();else if(dx>60&&OB.i>0){OB.dir=-1;OB.i--;obRender()}})}
+document.addEventListener('keydown',e=>{if(!OB||e.target.tagName==='INPUT')return;const k=obSteps()[OB.i];if(!['welcome','f1','f2','f3'].includes(k))return;if(e.key==='ArrowRight')obNext();if(e.key==='ArrowLeft'&&OB.i>0){OB.dir=-1;OB.i--;obRender()}});
+
+/* ---------- 演出 ---------- */
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function confetti(){if(calm())return;const c=document.createElement('div');c.className='confetti';const cols=['#e0301e','#1a1614','#f0a640','#2f6fd6','#fde3df'];c.innerHTML=Array.from({length:36},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%5]};--dx:${(Math.random()*160-80).toFixed(0)}px;--r:${(Math.random()*720-360).toFixed(0)}deg;animation-delay:${(Math.random()*.25).toFixed(2)}s"></i>`).join('');document.body.append(c);setTimeout(()=>c.remove(),1900)}
+function popPlate(){const p=document.querySelector('.plate');if(!p||calm())return;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}
+function countUp(el,to,fmtf){if(calm()){el.textContent=fmtf(to);return}const from=+el.dataset.v||0;el.dataset.v=to;if(from===to){el.textContent=fmtf(to);return}const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/600),e=1-Math.pow(1-k,3);el.textContent=fmtf(from+(to-from)*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+
+/* ---------- 前回超え（漸進性過負荷） ---------- */
+function nextTarget(ex,sr){
+  const ks=Object.keys(S.logs).filter(k=>k<today()).sort().reverse();let prev=null;
+  for(const k of ks){const s=(S.logs[k].sets||[]).filter(x=>x.ex===ex);if(s.length){prev=s.reduce((a,x)=>x.kg>a.kg||(x.kg===a.kg&&x.reps>a.reps)?x:a);break}}
+  if(!prev)return null;const m=sr.match(/(\d+)〜(\d+)/),lo=m?+m[1]:8,hi=m?+m[2]:12;
+  if(prev.kg>0&&prev.reps>=hi){const step=/スクワット|デッド|レッグプレス/.test(ex)?5:2.5;return{prev,kg:prev.kg+(prev.kg>=40?step:1),reps:lo}}
+  return{prev,kg:prev.kg,reps:Math.min(prev.reps+1,hi)};
+}
+
+/* ---------- 休憩タイマー ---------- */
+let RT=null,AC=null;
+function beep(){try{if(!AC)return;[0,0.22].forEach(t=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.setValueAtTime(0.2,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+t+0.18);o.connect(g).connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+0.2)})}catch(e){}}
+function restSec(ex){const pf=S.profile;return MAIN.test(ex)||/ベンチ|スクワット|デッド/.test(ex)?(pf&&pf.exp>=2?150:90):60}
+function startRest(sec){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
+  RT={end:Date.now()+sec*1000,total:sec,done:false};$('rest').hidden=false;document.body.classList.add('resting');$('rest').classList.remove('end');clearInterval(RT.iv);tickRest();RT.iv=setInterval(tickRest,250)}
+function tickRest(){if(!RT)return;const left=Math.max(0,Math.ceil((RT.end-Date.now())/1000));$('restt').textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;$('restc').setAttribute('stroke-dashoffset',(113.1*(1-left/RT.total)).toFixed(1));
+  if(left===0&&!RT.done){RT.done=true;$('rest').classList.add('end');$('restt').textContent='GO!';beep();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}toast('休憩終わり！次のセットへ');setTimeout(()=>{if(RT&&RT.done)stopRest()},4000)}}
+function stopRest(){if(RT)clearInterval(RT.iv);RT=null;$('rest').hidden=true;document.body.classList.remove('resting')}
+$('rest30').addEventListener('click',()=>{if(!RT)return;if(RT.done){startRest(30);return}RT.end+=30000;RT.total+=30;tickRest()});
+$('restx').addEventListener('click',stopRest);
+
+/* ---------- 今週のまとめ・体重 ---------- */
+function renderShare(){
+  const m=monday(new Date()),c=weekCount(m),b=big3(),pf=S.profile;
+  const vol=[0,1,2,3,4,5,6].reduce((a,i)=>a+((S.logs[dkey(addD(m,i))]||{}).sets||[]).reduce((x,s)=>x+s.kg*s.reps,0),0);
+  const prs=[];for(const [id,n] of LIFTS)if(b[id].best&&b[id].best.d>=dkey(m))prs.push(n);
+  $('share').innerHTML=`<div class="logo">ツヅキン</div><div style="font-size:13px;opacity:.9">${m.getMonth()+1}/${m.getDate()}からの1週間${pf&&pf.name?`・${esc(pf.name)}`:''}</div>
+  <div class="sg"><div><b>${c}/${S.goal}回</b><span>今週のトレ</span></div><div><b>${streak()}週</b><span>連続達成</span></div><div><b>${b.total>0?fmt(r5(b.total))+'kg':'—'}</b><span>BIG3合計</span></div></div>
+  <div class="dots">${['月','火','水','木','金','土','日'].map((w,i)=>`<i class="${trained(dkey(addD(m,i)))?'on':''}">${w}</i>`).join('')}</div>
+  <div class="tagline"><span>${prs.length?`今週の自己ベスト：${prs.join('・')}`:vol?`今週の総挙上量 ${fmt(Math.round(vol))}kg`:'休む日も、続いてる。'}</span><span>#ツヅキン</span></div>`;
+}
+function renderWeight(){
+  const es=Object.entries(S.weights).sort().slice(-30),el=$('wchart');
+  if(es.length<2){el.innerHTML=`<p class="empty">${es.length?'あと1回記録するとグラフが出ます。':'記録するとグラフが出ます。'}</p>`;$('wsum').textContent='週1回、同じ時間に測るのがおすすめ';return}
+  const first=es[0][1],lastv=es.at(-1)[1],diff=Math.round((lastv-first)*10)/10,aim=S.body.aim;
+  $('wsum').innerHTML=`${es[0][0].slice(5).replace('-','/')}から <b style="color:var(--ink)">${diff>0?'+':''}${diff}kg</b>${aim==='cut'&&diff<0||aim==='bulk'&&diff>0?'　いい流れ！':''}`;
+  const draw=()=>{const W=el.clientWidth,H=el.clientHeight,v=es.map(e=>e[1]),mn=Math.min(...v)-0.5,mx=Math.max(...v)+0.5,x=i=>12+i/(es.length-1)*(W-24),y=t=>8+(1-(t-mn)/(mx-mn))*(H-28);
+    el.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><line x1="0" x2="${W}" y1="${H-14}" y2="${H-14}" stroke="var(--line)"/><polyline points="${v.map((t,i)=>`${x(i).toFixed(1)},${y(t).toFixed(1)}`).join(' ')}" fill="none" stroke="#e0301e" stroke-width="2.5" stroke-linejoin="round"/>${v.map((t,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(t).toFixed(1)}" r="${i===v.length-1?4:2.5}" fill="#e0301e"/>`).join('')}<text x="${x(v.length-1)}" y="${Math.max(12,y(lastv)-8)}" text-anchor="end" font-size="12" font-weight="700" fill="currentColor">${lastv}kg</text><text x="4" y="${H-2}" font-size="11" fill="currentColor" opacity=".6">${es[0][0].slice(5).replace('-','/')}</text><text x="${W-4}" y="${H-2}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${es.at(-1)[0].slice(5).replace('-','/')}</text></svg>`};
+  draw();if(!el._ro){el._ro=new ResizeObserver(()=>{if(!$('v-log').hidden)draw()});el._ro.observe(el)}
+}
+$('wf').addEventListener('submit',e=>{e.preventDefault();const v=parseFloat($('wv').value);if(!(v>=30&&v<=200))return;S.weights[today()]=v;S.body.w=v;$('wv').value='';save();render();toast(`体重 ${v}kg を記録しました`)});
+
+/* ---------- 今日のメニュー ---------- */
+function renderMenu(){
+  const box=$('menu');if(!S.profile){box.innerHTML=`<div class="mhead"><b>今日のメニュー</b></div><p class="empty">最初の質問に答えると、あなた専用のメニューが毎日ここに出ます。</p><button class="big" id="obstart">1分で計画を作る</button>`;return}
+  const t=todayWorkout(),d=curDay(),done=new Set(d.sets.map(s=>s.ex));
+  if(!t){const n=nextWorkout();box.innerHTML=`<div class="mhead"><b>今日は休み</b><span class="sub">回復も筋トレのうち</span></div><p class="empty">次は ${n?`${n.d.getMonth()+1}/${n.d.getDate()}（${WD[n.d.getDay()]}）「${n.w.name}」：${n.w.parts.join('・')}`:'—'}。やりたい日は下から自由に記録してOK。</p>`;return}
+  const last=x=>{const t=nextTarget(x.n,x.sr);return t?`前回 ${t.prev.kg}kg×${t.prev.reps}　→ <span class="tgt">今日 ${t.kg}kg×${t.reps}に挑戦</span>`:'はじめて。軽めの重さでフォーム確認から'};
+  const n=t.w.ex.filter(x=>done.has(x.n)).length;
+  box.innerHTML=`<div class="mhead"><b>${t.w.name}</b><span class="sub">${t.w.parts.join('・')}　${n}/${t.w.ex.length}種目</span></div><ul class="menu">${t.w.ex.map(x=>`<li><button class="${done.has(x.n)?'did':''}" data-ex="${esc(x.n)}"><b>${esc(x.n)}</b><small>${last(x)}</small><span class="sr">${x.sr}</span></button></li>`).join('')}</ul>`;
+}
+
+/* ---------- 種目ガイド ---------- */
+// 姿勢は横から見た関節の座標（viewBox 0 -30 200 220、床はy=180）。a→bを行き来するアニメーション
+// H頭 N首肩 P腰 K膝 A足首 E肘 W手、K2/A2/E2/W2は奥側の脚と腕、S1/S2/P1/P2は正面図の肩と腰
+const STAND={H:[100,32],N:[100,48],P:[100,100],K:[101,140],A:[100,180]};
+const G=(o)=>o;
+const GUIDE={
+'スクワット':G({m:'太もも前・お尻・体幹',eq:'barback',hl:['thigh'],ph:['しゃがむ','立ち上がる'],
+ a:{...STAND,E:[86,62],W:[96,46]},b:{H:[121,83],N:[116,97],P:[85,140],K:[124,150],A:[100,180],E:[102,110],W:[113,95]},
+ st:['バーを肩の後ろ（首の付け根より少し下）にのせ、足を肩幅に開く','息を吸ってお腹に力を入れ、お尻を後ろに引きながらしゃがむ','太ももが床と平行になるまで下げたら、足の裏全体で床を押して立つ'],
+ pt:['膝とつま先は同じ向き','背中は丸めず、胸を張ったまま','かかとを浮かせない'],ng:['膝が内側に入る','腰が丸まる','浅すぎるしゃがみ'],safe:'重い重量ではセーフティバーを必ずセットしましょう。'}),
+'自重スクワット':G({m:'太もも前・お尻',eq:'none',hl:['thigh'],ph:['しゃがむ','立ち上がる'],
+ a:{...STAND,E:[112,72],W:[136,70]},b:{H:[121,83],N:[116,97],P:[85,140],K:[124,150],A:[100,180],E:[146,100],W:[172,98]},
+ st:['足を肩幅に開き、腕を前に伸ばす','お尻を後ろに引いて、太ももが床と平行になるまでしゃがむ','床を押して立ち上がる'],pt:['膝とつま先の向きをそろえる','胸を張る','ゆっくり下ろして2秒'],ng:['膝が内に入る','かかとが浮く']}),
+'ゴブレットスクワット':G({m:'太もも前・お尻・体幹',eq:'db',hl:['thigh'],ph:['しゃがむ','立ち上がる'],
+ a:{...STAND,E:[106,80],W:[110,58]},b:{H:[121,83],N:[116,97],P:[85,140],K:[124,150],A:[100,180],E:[118,124],W:[126,102]},
+ st:['ダンベルを縦にして胸の前で両手で持つ','背すじを伸ばしたまま、肘が膝の内側に来るまでしゃがむ','床を押して立つ'],pt:['ダンベルを胸から離さない','上半身はなるべく立てる'],ng:['背中が丸まる','ダンベルが前に落ちる']}),
+'デッドリフト':G({m:'背中・お尻・太もも裏',eq:'bar',hl:['torso','thigh'],ph:['引き上げる','下ろす'],
+ a:{H:[128,100],N:[114,108],P:[76,136],K:[115,145],A:[100,180],E:[112,135],W:[109,162]},b:{H:[99,32],N:[99,48],P:[100,100],K:[101,140],A:[100,180],E:[100,74],W:[101,100]},
+ st:['バーの真下に足の中心が来るように立ち、肩幅で握る','背すじを伸ばして胸を張り、すねにバーを近づける','床を押すように立ち上がり、バーを体に沿わせて引く','上で胸を張ったら、同じ道を通ってゆっくり下ろす'],
+ pt:['バーは常に体の近く','背中はまっすぐのまま（丸めない）','腕は引っかけるだけ。脚と背中で上げる'],ng:['背中が丸まる','バーが体から離れる','上で腰を反りすぎる'],safe:'腰に痛みが出たらすぐ中止してください。最初は軽い重さでフォームを固めましょう。'}),
+'ダンベルルーマニアンデッドリフト':G({m:'太もも裏・お尻',eq:'db',hl:['thigh'],ph:['倒す','起こす'],
+ a:{...STAND,E:[100,74],W:[101,100]},b:{H:[140,86],N:[128,90],P:[80,104],K:[106,142],A:[100,180],E:[128,114],W:[128,138]},
+ st:['ダンベルを太ももの前で持ち、膝を少しだけ曲げる','お尻を後ろに引きながら上半身を前に倒す','太もも裏が伸びたら、お尻を前に押し出して起き上がる'],pt:['膝の角度はほぼ変えない','ダンベルは脚に沿わせる'],ng:['背中が丸まる','スクワットのようにしゃがむ']}),
+'ベンチプレス':G({m:'胸・肩の前・二の腕の裏',eq:'bar',hl:['torso','upper'],ph:['下ろす','押し上げる'],props:[[40,124,110,10],[132,134,8,46]],
+ a:{H:[50,112],N:[64,116],P:[116,118],K:[148,130],A:[152,178],E:[64,84],W:[64,50]},b:{H:[50,112],N:[64,116],P:[116,118],K:[148,130],A:[152,178],E:[58,128],W:[72,100]},
+ st:['ベンチに仰向けになり、目の真上にバーが来る位置に寝る','肩甲骨を寄せて胸を張り、肩幅より少し広く握る','みぞおちのあたりにゆっくり下ろす','胸で押し返すように真上に上げる'],
+ pt:['肩甲骨は最後まで寄せたまま','足の裏は床にしっかりつける','手首をまっすぐ立てる'],ng:['お尻がベンチから浮く','バーを胸でバウンドさせる','肘が真横に開きすぎる'],safe:'重い重量はセーフティバーか補助者を必ずつけましょう。'}),
+'ダンベルプレス':G({m:'胸・肩の前・二の腕の裏',eq:'db',hl:['torso','upper'],ph:['下ろす','押し上げる'],props:[[40,124,110,10],[132,134,8,46]],
+ a:{H:[50,112],N:[64,116],P:[116,118],K:[148,130],A:[152,178],E:[64,84],W:[64,52]},b:{H:[50,112],N:[64,116],P:[116,118],K:[148,130],A:[152,178],E:[56,132],W:[66,106]},
+ st:['ダンベルを持ってベンチに仰向けになる','胸を張り、胸の横までゆっくり下ろす','胸を寄せるように押し上げる'],pt:['下ろすときに胸のストレッチを感じる','上でダンベル同士をぶつけない'],ng:['肘を伸ばしきって休む','反動で上げる']}),
+'インクラインダンベルプレス':G({m:'胸の上部・肩の前',eq:'db',hl:['torso','upper'],ph:['下ろす','押し上げる'],props:[[96,126,40,8],[112,134,8,46]],poly:'52,92 112,128 120,120 60,84',
+ a:{H:[60,82],N:[72,96],P:[112,124],K:[144,124],A:[150,178],E:[78,62],W:[84,30]},b:{H:[60,82],N:[72,96],P:[112,124],K:[144,124],A:[150,178],E:[58,110],W:[72,84]},
+ st:['ベンチの背もたれを30〜45度に起こす','ダンベルを胸の上部の横まで下ろす','斜め上に押し上げる'],pt:['肩甲骨を寄せて胸を張る','角度をつけすぎない（肩の種目になる）'],ng:['腰を反りすぎる','肘を伸ばしきってロックする']}),
+'腕立て伏せ':G({m:'胸・二の腕の裏・体幹',eq:'none',hl:['torso','upper'],ph:['下ろす','押す'],wz:23,ez:[21,26],
+ a:{H:[160,132],N:[146,138],P:[98,150],K:[70,160],A:[40,172],E:[146,156],W:[146,176]},b:{H:[162,158],N:[146,162],P:[98,166],K:[70,170],A:[40,174],E:[126,152],W:[146,176]},
+ st:['手を肩幅より少し広く、胸の横あたりにつく（下ろした時に手首の真上に肘がくる位置）','お腹に力を入れ、肩をすくめずに下げたまま、頭からかかとまで一直線にする','肘は体に対して45〜60度に開きながら、胸を床すれすれまで下ろす','手のひらの下側（付け根）で床を押して元に戻る'],pt:['上半身は最後まで一直線（お尻だけ残らない）','肩は耳から遠ざけておく','キツければ膝をついてOK。慣れたら足を台に乗せて負荷アップ'],ng:['お尻が下がる・上がる','肘が真横（90度）に開く','肩がすくんで首が縮む','あごだけ先に床へ近づける']}),
+'ナロー腕立て伏せ':G({m:'二の腕の裏・胸',eq:'none',hl:['upper'],ph:['下ろす','押す'],
+ a:{H:[160,132],N:[146,138],P:[98,150],K:[70,160],A:[40,172],E:[148,156],W:[150,176]},b:{H:[162,158],N:[146,162],P:[98,166],K:[70,170],A:[40,174],E:[122,160],W:[150,176]},
+ st:['手を肩幅より狭く、胸の下あたりにつく','肘を体の横にくっつけたまま、後ろに向かって曲げる','二の腕の裏で押し上げる'],pt:['肘は後ろに向ける','体は一直線','キツければ膝をついてOK'],ng:['肘が外に開く','お尻が上がる','反動を使う']}),
+'パイクプッシュアップ':G({m:'肩・二の腕の裏',eq:'none',hl:['upper'],ph:['下ろす','押す'],
+ a:{H:[130,154],N:[126,138],P:[94,104],K:[70,142],A:[50,178],E:[128,158],W:[130,178]},b:{H:[136,170],N:[128,158],P:[96,110],K:[70,144],A:[50,178],E:[112,152],W:[130,178]},
+ st:['腕立ての姿勢からお尻を高く上げ、体を「へ」の字にする','頭を手より前に向かって、三角形を作るように下ろす','肩で床を押し返す'],pt:['お尻は高いまま','頭・両手で三角形','足を台に乗せると負荷アップ'],ng:['頭を手の真ん中に真下へ下ろす（肘が開く）','お尻が下がって普通の腕立てになる']}),
+'椅子ディップス':G({m:'二の腕の裏・胸の下',eq:'none',hl:['upper'],ph:['下ろす','押し上げる'],props:[[50,110,36,8],[52,118,6,62],[78,118,6,62]],
+ a:{H:[88,48],N:[84,64],P:[90,116],K:[130,118],A:[134,178],E:[80,88],W:[76,110]},b:{H:[92,76],N:[88,92],P:[94,146],K:[132,140],A:[134,178],E:[62,94],W:[76,110]},
+ st:['安定した椅子に背を向け、手を椅子のふちにつく','肩を下げたまま、肘を真後ろに曲げてお尻を下ろす','二の腕の裏で押し上げる'],pt:['肘は後ろへ（外に開かない）','体を椅子の近くに保つ','膝を曲げると軽く、伸ばすとキツくなる'],ng:['下げすぎて肩を痛める','肩がすくむ','キャスター付きの椅子を使う'],safe:'動かない椅子を使ってください。肩に痛みが出たら中止。'}),
+'ショルダープレス':G({m:'肩・二の腕の裏',eq:'bar',hl:['upper'],ph:['押し上げる','下ろす'],
+ a:{...STAND,E:[110,66],W:[108,40]},b:{...STAND,E:[103,14],W:[101,-18]},
+ st:['バーを鎖骨の前で肩幅より少し広く持つ','お腹に力を入れ、頭の真上に押し上げる','鎖骨の前までゆっくり下ろす'],pt:['上げるとき頭を少し後ろに引いてバーを通す','お尻を締めて腰を反らない'],ng:['腰を大きく反る','反動で上げる']}),
+'ダンベルショルダープレス':G({m:'肩・二の腕の裏',eq:'db',hl:['upper'],ph:['押し上げる','下ろす'],
+ a:{...STAND,E:[112,62],W:[110,38]},b:{...STAND,E:[103,14],W:[101,-18]},
+ st:['ダンベルを耳の横に構える','真上に押し上げる','耳の横までゆっくり下ろす'],pt:['座ってやると腰が安定する','肘は少し前に'],ng:['腰を反る','肩がすくむ']}),
+'サイドレイズ':G({m:'肩の横',eq:'db',view:'front',hl:['upper'],ph:['上げる','下ろす'],
+ a:{H:[100,30],N:[100,48],S1:[86,52],S2:[114,52],P:[100,100],P1:[92,100],P2:[108,100],K:[90,140],A:[90,180],K2:[110,140],A2:[110,180],E:[82,80],W:[80,108],E2:[118,80],W2:[120,108]},
+ b:{H:[100,30],N:[100,48],S1:[86,52],S2:[114,52],P:[100,100],P1:[92,100],P2:[108,100],K:[90,140],A:[90,180],K2:[110,140],A2:[110,180],E:[58,58],W:[32,64],E2:[142,58],W2:[168,64]},
+ st:['ダンベルを体の横で持ち、肘を少し曲げる','肘から先に、肩の高さまで横に上げる','ゆっくり下ろす（3秒かける）'],pt:['軽い重さでOK','小指側を少し上に'],ng:['肩がすくむ','反動で振り上げる']}),
+'ダンベルカール':G({m:'力こぶ（上腕二頭筋）',eq:'db',hl:['upper','fore'],ph:['巻き上げる','下ろす'],
+ a:{...STAND,E:[102,78],W:[104,106]},b:{...STAND,E:[102,78],W:[116,54]},
+ st:['ダンベルを体の横で持ち、手のひらを前に向ける','肘を体の横に固定したまま巻き上げる','ゆっくり下ろす'],pt:['肘を前後に動かさない','下ろすときも力を抜かない'],ng:['体を反らして反動で上げる']}),
+'トライセプスプッシュダウン':G({m:'二の腕の裏（上腕三頭筋）',eq:'cable',anchor:[124,-30],hl:['upper','fore'],ph:['押し下げる','戻す'],
+ a:{H:[103,32],N:[102,48],P:[100,100],K:[101,140],A:[100,180],E:[104,78],W:[122,66]},b:{H:[103,32],N:[102,48],P:[100,100],K:[101,140],A:[100,180],E:[104,78],W:[110,106]},
+ st:['ケーブルの前に立ち、バーを胸の前で握る','肘を体の横に固定して、下に押し切る','胸の高さまでゆっくり戻す'],pt:['肘の位置を動かさない','押し切ったら1秒止める'],ng:['体重をかけて押す','肘が前に出る']}),
+'フレンチプレス':G({m:'二の腕の裏',eq:'db',hl:['upper','fore'],ph:['伸ばす','下ろす'],
+ a:{...STAND,E:[104,14],W:[84,30]},b:{...STAND,E:[104,14],W:[106,-18]},
+ st:['ダンベルの片側を両手で三角形をつくるように持ち、頭の真上に上げる','肘の位置を固定したまま、頭の後ろへゆっくり下ろす','二の腕の裏が伸びたら、肘を伸ばして真上に戻す'],pt:['肘は天井に向けたまま、外に開かない','座って背もたれを使うと腰が安定する','肘が痛い時は重さを下げる'],ng:['肘が外に開く','腰を反って押し上げる','肘ごと前後に動く']}),
+'ラットプルダウン':G({m:'背中（広背筋）',eq:'pulldown',anchor:[98,-30],hl:['torso','upper'],ph:['引く','戻す'],props:[[78,122,36,8],[90,130,10,50],[120,112,8,22]],
+ a:{H:[92,52],N:[92,68],P:[96,120],K:[130,122],A:[134,170],E:[95,34],W:[98,2]},b:{H:[88,52],N:[90,68],P:[96,120],K:[130,122],A:[134,170],E:[78,94],W:[100,64]},
+ st:['パッドに太ももを固定し、肩幅より広くバーを握る','胸を張り、鎖骨に向かってバーを引く','腕が伸びきるまでゆっくり戻す'],pt:['肘を下に引くイメージ','少しだけ後ろに傾く'],ng:['首の後ろに引く','体を大きく振る']}),
+'シーテッドロウ':G({m:'背中の真ん中',eq:'cable',anchor:[192,112],hl:['torso','upper'],ph:['引く','戻す'],props:[[50,154,60,8],[150,150,8,30]],
+ a:{H:[78,82],N:[76,98],P:[70,150],K:[104,132],A:[146,160],E:[106,104],W:[136,110]},b:{H:[72,82],N:[72,98],P:[70,150],K:[104,132],A:[146,160],E:[52,112],W:[86,114]},
+ st:['足をフットプレートにつけ、背すじを伸ばして座る','肩甲骨を寄せながらお腹に向かって引く','腕を伸ばして戻す'],pt:['胸を張ったまま','引いたら1秒止める'],ng:['背中を丸めて戻す','体を後ろに倒して引く']}),
+'ワンハンドダンベルロウ':G({m:'背中',eq:'db',hl:['torso','upper'],ph:['引く','下ろす'],props:[[40,118,80,8],[50,126,8,54]],
+ a:{H:[138,100],N:[124,104],P:[72,110],K:[70,146],A:[66,180],K2:[60,118],A2:[40,118],E:[122,132],W:[122,160]},b:{H:[138,100],N:[124,104],P:[72,110],K:[70,146],A:[66,180],K2:[60,118],A2:[40,118],E:[98,92],W:[106,118]},
+ st:['片手と片膝をベンチにつき、背中を床と平行にする','ダンベルを腰の横に向かって引き上げる','腕が伸びるまで下ろす'],pt:['肘を天井に向かって引く','背中をひねらない'],ng:['体をひねって引く','背中が丸まる']}),
+'ダンベルプルオーバー':G({m:'背中・胸',eq:'db',hl:['torso','upper'],ph:['倒す','戻す'],props:[[40,124,110,10],[132,134,8,46]],
+ a:{H:[50,112],N:[64,116],P:[116,118],K:[148,130],A:[152,178],E:[64,84],W:[62,52]},b:{H:[50,112],N:[64,116],P:[116,118],K:[148,130],A:[152,178],E:[38,98],W:[14,96]},
+ st:['ベンチに仰向けになり、ダンベルを胸の上で両手で持つ','肘を少し曲げたまま、頭の後ろへ弧を描いて下ろす','同じ弧で胸の上に戻す'],pt:['肘の角度は固定','肩が痛くない範囲で'],ng:['肘を曲げ伸ばしする','重すぎる重量']}),
+'タオルロウ':G({m:'背中',eq:'cable',anchor:[178,40],hl:['torso','upper'],ph:['引く','戻る'],
+ a:{H:[70,76],N:[80,90],P:[112,134],K:[132,150],A:[146,180],E:[112,80],W:[140,68]},b:{H:[86,62],N:[94,76],P:[116,128],K:[134,148],A:[146,180],E:[94,98],W:[122,82]},
+ st:['うつ伏せになり、肩幅より広くタオルをピンと張って持つ','胸を少し浮かせてから、タオルを胸の方へ引く','引き切ったら数秒止めて、背中を締める','腕を床につけずにゆっくり戻す'],pt:['肩甲骨を下げて寄せる','最初から最後まで腕は浮かせたまま'],ng:['首から反る','タオルがたるむ'],safe:'しっかり固定できる場所で行い、ドアは閉めた側に体重をかけてください。'}),
+'バックエクステンション':G({m:'背中・お尻',eq:'none',hl:['abs'],ph:['反る','戻す'],
+ a:{H:[150,168],N:[136,172],P:[90,174],K:[60,175],A:[30,176],E:[156,176],W:[180,176]},b:{H:[150,152],N:[136,160],P:[90,172],K:[60,170],A:[30,162],E:[156,152],W:[180,146]},
+ st:['うつ伏せになり、腕を前に伸ばす','お尻をキュッと締めてから、胸と脚を少し浮かせる','2秒止めてゆっくり下ろす'],pt:['お尻を締めて腰を守る','首は床を見たまま','高さよりも背中で持ち上げる感覚'],ng:['反動をつける','あごを上げて首から反る','腰が痛いのに続ける']}),
+'クランチ':G({m:'お腹（腹直筋）',eq:'none',hl:['abs'],ph:['丸める','戻す'],
+ a:{H:[46,166],N:[60,168],P:[110,170],K:[130,140],A:[152,176],E:[56,152],W:[46,152]},b:{H:[72,138],N:[82,150],P:[110,170],K:[130,140],A:[152,176],E:[78,132],W:[68,136]},
+ st:['仰向けで膝を立て、手を頭の後ろか胸の前に','おへそをのぞき込むように背中を丸める','ゆっくり戻す'],pt:['肩甲骨が浮く程度で十分','息を吐きながら丸める'],ng:['首を手で引っ張る','反動で起き上がる']}),
+'プランク':G({m:'体幹（お腹まわり）',eq:'none',hl:['abs'],ph:['キープ','キープ'],
+ a:{H:[154,140],N:[140,146],P:[96,156],K:[68,164],A:[40,172],E:[140,174],W:[162,174]},b:{H:[154,141],N:[140,147],P:[96,158],K:[68,165],A:[40,172],E:[140,174],W:[162,174]},
+ st:['肘を肩の真下につき、つま先で体を支える','床を肘で押して背中を丸めすぎず、肩甲骨を軽く広げる','お腹とお尻に力を入れ、頭からかかとまで一直線にする','30〜60秒キープ'],pt:['かかとを後ろに押し出すイメージ','視線は手の少し先','呼吸は止めない'],ng:['お尻が下がって腰が反る','お尻が上がりすぎる','肩がすくむ']}),
+'ヒップリフト':G({m:'お尻・太もも裏',eq:'none',hl:['thigh'],ph:['上げる','下ろす'],
+ a:{H:[40,168],N:[54,170],P:[104,172],K:[130,142],A:[150,178],E:[80,176],W:[102,178]},b:{H:[40,168],N:[54,166],P:[104,136],K:[134,132],A:[150,178],E:[80,176],W:[102,178]},
+ st:['仰向けで、膝が90度になる位置に足を置く','肋骨を下げてお腹に力を入れ、お尻を締める','肩から膝が一直線になるまでお尻を上げ、2秒止める','ゆっくり下ろす'],pt:['かかとで床を押す','上げすぎず、腰ではなくお尻で上げる','慣れたら片足、足を台に乗せて負荷アップ'],ng:['腰を反ってお尻を高く上げる','太もも裏や腰ばかりキツい（足の位置が遠い・近い）']}),
+'レッグプレス':G({m:'太もも前・お尻',eq:'sled',hl:['thigh'],ph:['押す','戻す'],props:[[22,150,80,30]],poly:'20,96 84,150 92,142 28,88',
+ a:{H:[34,92],N:[46,104],P:[84,142],K:[110,104],A:[136,130],E:[70,122],W:[86,138]},b:{H:[34,92],N:[46,104],P:[84,142],K:[124,118],A:[162,98],E:[70,122],W:[86,138]},
+ st:['シートに深く座り、足をプレートに肩幅でのせる','膝が90度くらいになるまで下ろす','かかとで押し返す（膝は伸ばしきらない）'],pt:['お尻をシートから浮かせない','膝とつま先の向きをそろえる'],ng:['膝をロックする','深く下ろしすぎて腰が丸まる']}),
+'ダンベルランジ':G({m:'太もも前・お尻',eq:'db',hl:['thigh'],ph:['踏み込む','戻る'],
+ a:{...STAND,K2:[98,140],A2:[96,180],E:[100,74],W:[100,102]},b:{H:[100,62],N:[100,78],P:[100,130],K:[128,144],A:[134,180],K2:[82,170],A2:[60,178],E:[100,104],W:[100,132]},
+ st:['ダンベルを両手に持って立つ','片足を大きく前に踏み出し、上半身をまっすぐのまま真下に沈む','後ろの膝が床すれすれまで下げる','前足のかかとで床を押して戻る'],pt:['体重は前足のかかと寄り','前の膝はつま先と同じ向き','上半身は床と垂直'],ng:['前足のかかとが浮く（つま先重心）','前の膝が内側に入る','歩幅が狭く、膝だけが前に出る']}),
+'ブルガリアンスクワット':G({m:'太もも前・お尻',eq:'none',hl:['thigh'],ph:['しゃがむ','立つ'],props:[[30,136,40,8],[46,144,8,36]],
+ a:{H:[104,36],N:[104,52],P:[104,102],K:[112,142],A:[116,180],K2:[84,128],A2:[56,134],E:[104,78],W:[106,104]},b:{H:[100,68],N:[100,84],P:[96,132],K:[126,150],A:[118,180],K2:[82,168],A2:[56,134],E:[100,110],W:[102,136]},
+ st:['後ろ足の甲をベンチや椅子にのせる','前の足に体重をのせて真下にしゃがむ','前足のかかとで押して立つ'],pt:['体重は前足に8割','バランスが取れないうちは壁に手をつく'],ng:['前の膝が内に入る']}),
+'懸垂':G({m:'背中・力こぶ',eq:'fixedbar',hl:['torso','upper'],ph:['体を引き上げる','下ろす'],
+ a:{H:[106,30],N:[100,40],P:[100,94],K:[104,130],A:[96,162],E:[100,14],W:[100,-10]},b:{H:[108,-8],N:[100,8],P:[100,62],K:[104,98],A:[96,130],E:[84,6],W:[100,-10]},
+ st:['肩幅より少し広くバーを握ってぶら下がる','胸をバーに近づけるように体を引き上げる','腕が伸びるまでゆっくり下ろす'],pt:['肘を脇腹に向かって引く','できない人はジャンプして下ろすだけでもOK'],ng:['体を振って反動を使う','あごだけ突き出す']}),
+'壁ハンドスタンド':G({m:'肩・体幹',eq:'wall',hl:['upper','torso'],ph:['キープ','キープ'],
+ a:{H:[104,146],N:[100,130],P:[96,78],K:[94,40],A:[92,2],E:[100,154],W:[100,178]},b:{H:[104,147],N:[100,131],P:[96,79],K:[94,41],A:[92,3],E:[100,155],W:[100,178]},
+ st:['壁に足を向けて腕立ての姿勢になる','手を少しずつ壁に近づけながら、足で壁を歩いて登る','体が壁に沿ったら、床を強く押して20〜30秒キープ','同じ順で歩いて戻る'],pt:['肘を伸ばして床を強く押す','お腹に力を入れて体を一直線','最初は斜めの姿勢までで止めてOK'],ng:['首に体重をのせる','腰が反りすぎる'],safe:'周りに物がない場所で。慣れるまでは補助者をつけましょう。'})};
+// 呼び名のゆれ
+const GALIAS={'チンニング（できれば）':'懸垂','チンニング':'懸垂','ダンベルベンチプレス':'ダンベルプレス','腕立て':'腕立て伏せ','プッシュアップ':'腕立て伏せ','デッド':'デッドリフト','ベンチ':'ベンチプレス','ルーマニアンデッドリフト':'ダンベルルーマニアンデッドリフト','ランジ':'ダンベルランジ','ディップス':'椅子ディップス','ヒップスラスト':'ヒップリフト'};
+// ---- 追加の種目 ----
+const BENCH=[[36,124,112,10],[48,134,7,46],[128,134,7,46]],BL={H:[50,112],N:[64,116],P:[116,118],K:[148,130],A:[152,178]};
+const SEAT=[[76,124,44,9],[92,133,8,47],[70,66,9,58]],SEATED={H:[92,52],N:[92,68],P:[96,120],K:[130,122],A:[134,172]};
+const HINGE={H:[140,86],N:[128,90],P:[80,104],K:[106,142],A:[100,180]};
+const FRONT={H:[100,30],N:[100,48],S1:[86,52],S2:[114,52],P:[100,100],P1:[92,100],P2:[108,100],K:[90,140],A:[90,180],K2:[110,140],A2:[110,180]};
+const PRONE={H:[160,132],N:[146,138],P:[98,150],K:[70,160],A:[40,172]};
+const X=(o,grp)=>({...o,grp});
+Object.assign(GUIDE,{
+'インクラインベンチプレス':X({m:'胸の上部・肩の前',eq:'bar',hl:['torso','upper'],ph:['下ろす','押し上げる'],props:[[96,126,40,8],[112,134,8,46]],poly:'52,92 112,128 120,120 60,84',
+ a:{H:[60,82],N:[72,96],P:[112,124],K:[144,124],A:[150,178],E:[76,62],W:[80,30]},b:{H:[60,82],N:[72,96],P:[112,124],K:[144,124],A:[150,178],E:[58,112],W:[76,86]},
+ st:['背もたれを30〜45度にしてバーを握る','鎖骨の少し下にゆっくり下ろす','真上に押し上げる'],pt:['肩甲骨を寄せたまま','手首をまっすぐ'],ng:['お尻が浮く','バーが首の方へ流れる'],safe:'セーフティか補助者をつけましょう。'},'胸'),
+'ナローベンチプレス':X({m:'二の腕の裏・胸',eq:'bar',hl:['upper'],ph:['下ろす','押し上げる'],props:BENCH,
+ a:{...BL,E:[64,84],W:[64,50]},b:{...BL,E:[66,132],W:[76,102]},
+ st:['肩幅くらいの狭めの手幅で握る','肘を体の横に沿わせてみぞおちへ下ろす','二の腕の裏で押し上げる'],pt:['肘を開かない','手幅は狭すぎない（肩幅）'],ng:['手首が寝る']},'腕'),
+'ダンベルフライ':X({m:'胸',eq:'db',hl:['torso'],ph:['開く','閉じる'],props:BENCH,
+ a:{...BL,E:[66,86],W:[64,54]},b:{...BL,E:[70,124],W:[72,140]},
+ st:['ダンベルを胸の上で向かい合わせに持つ','肘を少し曲げたまま、弧を描くように横へ開く','胸を寄せるように戻す'],pt:['肘の角度は固定','胸が伸びるところで止める'],ng:['重すぎて肘を曲げ伸ばしする','深く下ろしすぎる']},'胸'),
+'ケーブルフライ':X({m:'胸',eq:'cable2',view:'front',anchor:[8,-24],anchor2:[192,-24],hl:['torso'],ph:['寄せる','開く'],
+ a:{...FRONT,E:[58,58],W:[34,68],E2:[142,58],W2:[166,68]},b:{...FRONT,E:[84,78],W:[97,96],E2:[116,78],W2:[103,96]},
+ st:['左右の高い位置のケーブルを持ち、一歩前に出る','肘を少し曲げたまま、体の前で手を合わせる','胸が伸びるまでゆっくり開く'],pt:['手を合わせたら1秒止める','上半身は少し前傾'],ng:['腕だけで引く','肘を曲げ伸ばしする']},'胸'),
+'チェストプレス':X({m:'胸・二の腕の裏',eq:'handle',hl:['torso','upper'],ph:['押す','戻す'],props:SEAT,
+ a:{...SEATED,E:[80,92],W:[106,84]},b:{...SEATED,E:[122,78],W:[152,76]},
+ st:['グリップが胸の高さになるようにシートを合わせる','胸を張って前に押す','胸が伸びるまでゆっくり戻す'],pt:['背中を背もたれにつけたまま','肘は伸ばしきらない'],ng:['肩がすくむ']},'胸'),
+'ペックフライ':X({m:'胸',eq:'none',view:'front',hl:['torso'],ph:['寄せる','開く'],props:[[92,96,16,84]],
+ a:{...FRONT,E:[56,50],W:[40,30],E2:[144,50],W2:[160,30]},b:{...FRONT,E:[84,58],W:[94,36],E2:[116,58],W2:[106,36]},
+ st:['シートに座り、肘を肩の高さでパッドに当てる','胸を寄せるように腕を閉じる','胸が伸びるまで戻す'],pt:['胸を張ったまま','閉じたら1秒止める'],ng:['反動で閉じる']},'胸'),
+'ディップス':X({m:'胸の下・二の腕の裏',eq:'parallel',hl:['torso','upper'],ph:['下ろす','押し上げる'],
+ a:{H:[100,44],N:[98,60],P:[96,112],K:[94,146],A:[74,158],E:[98,78],W:[98,96]},b:{H:[110,72],N:[104,86],P:[94,136],K:[92,168],A:[72,176],E:[76,92],W:[98,96]},
+ st:['平行棒を握って腕を伸ばし、体を支える','少し前傾して肘を曲げ、体を下ろす','肩が肘と同じ高さまで下ろしたら押し上げる'],pt:['前傾すると胸、まっすぐだと二の腕に効く','肩がすくまない深さで'],ng:['深く下ろしすぎて肩を痛める'],safe:'肩に痛みがある人は避けてください。'},'胸'),
+'ベントオーバーロウ':X({m:'背中',eq:'bar',hl:['torso','upper'],ph:['引く','下ろす'],
+ a:{...HINGE,E:[128,116],W:[126,140]},b:{...HINGE,E:[98,84],W:[110,110]},
+ st:['肩幅で握り、膝を軽く曲げて上半身を45度くらいまで倒す','おへそに向かってバーを引く','腕が伸びるまで下ろす'],pt:['背中はまっすぐ','肘を後ろに引く'],ng:['上半身が起き上がる','背中が丸まる']},'背中'),
+'Tバーロウ':X({m:'背中の真ん中',eq:'landmine',pivot:[10,178],hl:['torso','upper'],ph:['引く','下ろす'],
+ a:{...HINGE,E:[128,116],W:[126,142]},b:{...HINGE,E:[100,84],W:[112,112]},
+ st:['バーの先端をまたいで、ハンドルを両手で握る','胸を張ったまま、胸に向かって引く','ゆっくり下ろす'],pt:['肩甲骨を寄せる','上半身の角度を変えない'],ng:['反動で引く']},'背中'),
+'ストレートアームプルダウン':X({m:'背中（広背筋）',eq:'cable',anchor:[150,-30],hl:['torso'],ph:['下ろす','戻す'],
+ a:{H:[106,34],N:[102,50],P:[96,100],K:[100,140],A:[100,180],E:[118,30],W:[134,12]},b:{H:[106,34],N:[102,50],P:[96,100],K:[100,140],A:[100,180],E:[112,76],W:[110,102]},
+ st:['高い位置のケーブルを、腕を伸ばしたまま握る','肘を伸ばしたまま、太ももまで弧を描いて下ろす','ゆっくり戻す'],pt:['肘の角度は固定','脇を締める意識'],ng:['肘を曲げて引く']},'背中'),
+'シュラッグ':X({m:'首の付け根（僧帽筋）',eq:'db',hl:['torso'],ph:['すくめる','下ろす'],
+ a:{H:[100,34],N:[100,50],P:[100,100],K:[101,140],A:[100,180],E:[100,76],W:[101,102]},b:{H:[100,28],N:[100,42],P:[100,100],K:[101,140],A:[100,180],E:[100,68],W:[101,94]},
+ st:['ダンベルを体の横で持つ','肩を耳に近づけるように真上にすくめる','ゆっくり下ろす'],pt:['肩を回さない','上で1秒止める'],ng:['肘を曲げる']},'背中'),
+'フェイスプル':X({m:'肩の後ろ・背中の上部',eq:'cable',anchor:[194,40],hl:['upper'],ph:['引く','戻す'],
+ a:{...STAND,E:[126,46],W:[152,44]},b:{...STAND,E:[94,38],W:[116,32]},
+ st:['顔の高さのケーブルにロープをつけて握る','ロープを顔に向かって引き、手を耳の横に広げる','ゆっくり戻す'],pt:['肘を高く保つ','肩甲骨を寄せる'],ng:['体を後ろに倒して引く']},'肩'),
+'ハイパーエクステンション':X({m:'腰・お尻',eq:'none',hl:['abs','thigh'],ph:['起こす','下ろす'],poly:'86,110 116,104 118,112 88,118',props:[[48,160,10,20],[96,118,8,62]],
+ a:{H:[128,166],N:[122,150],P:[100,108],K:[78,130],A:[56,154],E:[110,150],W:[106,140]},b:{H:[154,74],N:[140,84],P:[100,108],K:[78,130],A:[56,154],E:[130,96],W:[124,84]},
+ st:['45度の台に骨盤を当て、足首を固定する','上半身を下ろし、背中が一直線になるまで起こす','反りすぎずに止めて、ゆっくり下ろす'],pt:['腕は胸の前で組む','頭からかかとが一直線で止める'],ng:['勢いをつけて反りすぎる']},'背中'),
+'グッドモーニング':X({m:'太もも裏・腰',eq:'barback',hl:['thigh','abs'],ph:['倒す','起こす'],
+ a:{...STAND,E:[86,62],W:[96,46]},b:{...HINGE,E:[112,110],W:[122,94]},
+ st:['バーを肩にかつぎ、足は腰幅、膝を軽く曲げる','お尻を後ろに引きながら、背中をまっすぐのまま上半身を倒す','太もも裏が伸びたら、お尻を前に押し出して起き上がる'],pt:['軽い重量で','すねはほぼ垂直のまま','背中は最後まで丸めない'],ng:['背中が丸まる','膝を曲げすぎてスクワットになる','重量を追う']},'脚'),
+'レッグエクステンション':X({m:'太もも前',eq:'roller',hl:['thigh'],ph:['伸ばす','戻す'],props:SEAT,
+ a:{...SEATED,E:[96,96],W:[104,124]},b:{...SEATED,A:[172,118],E:[96,96],W:[104,124]},
+ st:['背もたれを調整し、膝の関節をマシンの回転軸に合わせる','足首のすぐ上にパッドを当て、横のグリップを握る','膝を伸ばしきるまで蹴り上げ、上で1秒止める','太もも前の力を抜かずにゆっくり戻す'],pt:['グリップを握ってお尻を座面に押しつける','つま先は天井に向ける','下ろしきる手前で次の回へ（重りを休ませない）'],ng:['反動で蹴る','パッドがすねの真ん中や足の甲にある','お尻が浮く']},'脚'),
+'レッグカール':X({m:'太もも裏',eq:'roller',hl:['thigh'],ph:['曲げる','戻す'],props:[[24,126,148,9],[34,135,7,45],[150,135,7,45]],
+ a:{H:[34,112],N:[48,118],P:[98,120],K:[136,122],A:[172,124],E:[44,138],W:[36,130]},b:{H:[34,112],N:[48,118],P:[98,120],K:[136,122],A:[132,86],E:[44,138],W:[36,130]},
+ st:['うつ伏せになり、かかとの上にパッドを当てる','かかとをお尻に近づけるように曲げる','ゆっくり戻す'],pt:['腰を反らない','戻すときも力を抜かない'],ng:['お尻が浮く']},'脚'),
+'シーテッドレッグカール':X({m:'太もも裏',eq:'roller',hl:['thigh'],ph:['曲げる','戻す'],props:SEAT,
+ a:{...SEATED,A:[172,118],E:[96,96],W:[104,124]},b:{...SEATED,A:[126,160],E:[96,96],W:[104,124]},
+ st:['シートに座り、ふくらはぎの下にパッドを当てる','かかとを引きつけるように曲げる','ゆっくり戻す'],pt:['太ももを固定する','つま先を上に向ける'],ng:['反動を使う']},'脚'),
+'フロントスクワット':X({m:'太もも前・体幹',eq:'bar',hl:['thigh'],ph:['しゃがむ','立ち上がる'],
+ a:{...STAND,E:[124,58],W:[108,48]},b:{H:[110,76],N:[106,92],P:[86,140],K:[124,150],A:[100,180],E:[130,100],W:[114,90]},
+ st:['バーを肩の前（鎖骨の上）にのせ、肘を高く上げる','上半身を立てたまましゃがむ','床を押して立ち上がる'],pt:['肘を下げない','背中はまっすぐ'],ng:['肘が落ちてバーが転がる']},'脚'),
+'バーベルルーマニアンデッドリフト':X({m:'太もも裏・お尻',eq:'bar',hl:['thigh'],ph:['倒す','起こす'],
+ a:{...STAND,E:[100,74],W:[101,100]},b:{...HINGE,E:[128,114],W:[128,138]},
+ st:['バーを太ももの前で持ち、膝を少し曲げる','バーを脚に沿わせてお尻を後ろに引く','太もも裏が伸びたら起き上がる'],pt:['膝の角度はほぼ固定','バーは脚から離さない'],ng:['背中が丸まる']},'脚'),
+'スモウデッドリフト':X({m:'お尻・内もも・背中',eq:'barfront',view:'front',hl:['thigh'],ph:['引き上げる','下ろす'],
+ a:{H:[100,62],N:[100,78],S1:[86,82],S2:[114,82],P:[100,124],P1:[92,124],P2:[108,124],K:[70,146],A:[62,180],K2:[130,146],A2:[138,180],E:[92,112],W:[93,152],E2:[108,112],W2:[107,152]},
+ b:{H:[100,30],N:[100,48],S1:[86,52],S2:[114,52],P:[100,100],P1:[92,100],P2:[108,100],K:[80,140],A:[62,180],K2:[120,140],A2:[138,180],E:[94,78],W:[94,104],E2:[106,78],W2:[106,104]},
+ st:['足を大きく開き、つま先を外に向ける','脚の内側でバーを握り、胸を張る','床を押し広げるように立ち上がる'],pt:['膝とつま先を同じ向きに','バーは体の近く'],ng:['膝が内に入る','背中が丸まる']},'脚'),
+'ヒップスラスト':X({m:'お尻',eq:'bar',hl:['thigh'],ph:['上げる','下ろす'],props:[[14,128,46,10],[26,138,8,42]],
+ a:{H:[40,118],N:[54,128],P:[96,164],K:[128,138],A:[140,180],E:[76,148],W:[96,156]},b:{H:[40,118],N:[54,128],P:[100,128],K:[136,126],A:[140,180],E:[80,118],W:[100,120]},
+ st:['ベンチに肩甲骨の下をのせ、腰にバーをのせる','かかとで押して、お尻を締めながら持ち上げる','肩から膝が一直線になったら止めて下ろす'],pt:['あごを引く','上でお尻をギュッと締める'],ng:['腰を反って上げる'],safe:'腰骨にパッドを巻くと痛くありません。'},'脚'),
+'カーフレイズ':X({m:'ふくらはぎ',eq:'db',hl:['shin'],ph:['上げる','下ろす'],props:[[84,172,40,8]],
+ a:{H:[100,24],N:[100,40],P:[100,92],K:[101,132],A:[100,172],E:[100,66],W:[101,92]},b:{H:[101,12],N:[101,28],P:[101,80],K:[102,120],A:[101,160],E:[101,54],W:[102,80]},
+ st:['段差につま先をのせて立つ','かかとをできるだけ高く上げる','かかとを段差より下まで下ろす'],pt:['上で1秒止める','ゆっくり大きく動かす'],ng:['膝を曲げて反動を使う']},'脚'),
+'ステップアップ':X({m:'太もも前・お尻',eq:'db',hl:['thigh'],ph:['上がる','下りる'],props:[[116,148,56,32]],
+ a:{H:[102,34],N:[102,50],P:[100,102],K:[126,116],A:[132,148],K2:[98,142],A2:[96,180],E:[102,76],W:[103,104]},b:{H:[126,2],N:[126,18],P:[124,70],K:[128,108],A:[132,148],K2:[116,104],A2:[106,134],E:[126,44],W:[127,72]},
+ st:['台に片足をのせる','台にのせた足で踏み込んで上がる','ゆっくり下りる'],pt:['上の足のかかとで押す','後ろの足で蹴らない'],ng:['台が低すぎ・高すぎる']},'脚'),
+'ワイドスクワット':X({m:'内もも・お尻',eq:'none',view:'front',hl:['thigh'],ph:['しゃがむ','立ち上がる'],
+ a:{H:[100,30],N:[100,48],S1:[86,52],S2:[114,52],P:[100,100],P1:[92,100],P2:[108,100],K:[78,140],A:[68,180],K2:[122,140],A2:[132,180],E:[90,74],W:[100,86],E2:[110,74],W2:[100,86]},
+ b:{H:[100,62],N:[100,80],S1:[86,84],S2:[114,84],P:[100,132],P1:[92,132],P2:[108,132],K:[62,140],A:[68,180],K2:[138,140],A2:[132,180],E:[90,106],W:[100,118],E2:[110,106],W2:[100,118]},
+ st:['足を肩幅の1.5倍に開き、つま先を外へ','膝をつま先の方向に開きながらしゃがむ','床を押して立ち上がる'],pt:['上半身はまっすぐ','膝とつま先の向きをそろえる'],ng:['膝が内に入る']},'脚'),
+'ジャンピングスクワット':X({m:'太もも・お尻・心肺',eq:'none',hl:['thigh'],ph:['しゃがむ','跳ぶ'],
+ a:{H:[121,83],N:[116,97],P:[85,140],K:[124,150],A:[100,180],E:[96,122],W:[84,140]},b:{H:[100,10],N:[100,26],P:[100,78],K:[101,118],A:[100,158],E:[106,0],W:[108,-26]},
+ st:['足を肩幅くらいに自然に開く','膝と腰を少し曲げ、腕を後ろに引く','腕を振り上げながら真上に跳ぶ','膝をやわらかく曲げて着地し、すぐ次へ'],pt:['深くしゃがみすぎなくてOK','着地は静かに','慣れたらスピードと高さを上げる'],ng:['膝を伸ばしたまま着地','膝が内側に入る']},'脚'),
+'アーノルドプレス':X({m:'肩全体',eq:'db',hl:['upper'],ph:['押し上げる','下ろす'],
+ a:{...STAND,E:[116,78],W:[112,48]},b:{...STAND,E:[103,14],W:[101,-18]},
+ st:['手のひらを自分に向けて、ダンベルを顔の前に構える','手首を外にひねりながら頭の上へ押し上げる','逆の動きで戻す'],pt:['ゆっくり回す','座ると腰が安定'],ng:['腰を反る']},'肩'),
+'フロントレイズ':X({m:'肩の前',eq:'db',hl:['upper'],ph:['上げる','下ろす'],
+ a:{...STAND,E:[101,76],W:[102,104]},b:{...STAND,E:[128,50],W:[156,52]},
+ st:['ダンベルを太ももの前で持つ','腕を伸ばしたまま肩の高さまで前に上げる','ゆっくり下ろす'],pt:['肩の高さで止める','体を揺らさない'],ng:['反動で振り上げる']},'肩'),
+'リアレイズ':X({m:'肩の後ろ',eq:'db',view:'front',hl:['upper'],ph:['開く','戻す'],
+ a:{H:[100,70],N:[100,86],S1:[84,90],S2:[116,90],P:[100,104],P1:[92,108],P2:[108,108],K:[88,144],A:[90,180],K2:[112,144],A2:[110,180],E:[84,118],W:[84,142],E2:[116,118],W2:[116,142]},
+ b:{H:[100,70],N:[100,86],S1:[84,90],S2:[114,90],P:[100,104],P1:[92,108],P2:[108,108],K:[88,144],A:[90,180],K2:[112,144],A2:[110,180],E:[60,92],W:[36,98],E2:[140,92],W2:[164,98]},
+ st:['上半身を床と平行近くまで倒し、ダンベルを下げる','肘を少し曲げたまま、横に開くように上げる','ゆっくり戻す'],pt:['軽い重さで','肩甲骨は寄せすぎない'],ng:['上半身が起き上がる']},'肩'),
+'アップライトロウ':X({m:'肩・首の付け根',eq:'barfront',view:'front',hl:['upper'],ph:['引き上げる','下ろす'],
+ a:{...FRONT,E:[86,78],W:[94,104],E2:[114,78],W2:[106,104]},b:{...FRONT,E:[66,48],W:[92,64],E2:[134,48],W2:[108,64]},
+ st:['バーを肩幅で持つ','肘を横に高く上げながら胸の下まで引き上げる','ゆっくり下ろす'],pt:['肘を手より高く','引きすぎない（胸の下まで）'],ng:['肩に痛みが出るまで上げる']},'肩'),
+'バーベルカール':X({m:'力こぶ',eq:'bar',hl:['upper','fore'],ph:['巻き上げる','下ろす'],
+ a:{...STAND,E:[102,78],W:[106,104]},b:{...STAND,E:[102,78],W:[118,54]},
+ st:['肩幅でバーを下から握る','肘を固定したまま巻き上げる','ゆっくり下ろす'],pt:['肘を前に出さない'],ng:['体を反らす']},'腕'),
+'ハンマーカール':X({m:'力こぶ・前腕',eq:'db',hl:['upper','fore'],ph:['巻き上げる','下ろす'],
+ a:{...STAND,E:[102,78],W:[104,106]},b:{...STAND,E:[102,78],W:[116,54]},
+ st:['手のひらを内側に向けてダンベルを持つ','手首をまっすぐ保ち、縦のまま肘を曲げて上げる','ゆっくり下ろす'],pt:['親指を上に向けたまま','手首を曲げない'],ng:['反動で上げる','手首が内や外に折れる']},'腕'),
+'プリーチャーカール':X({m:'力こぶ',eq:'bar',hl:['upper','fore'],ph:['巻き上げる','下ろす'],props:[[76,124,40,9],[92,133,8,47]],poly:'102,78 136,108 142,100 108,72',
+ a:{...SEATED,E:[120,92],W:[146,114]},b:{...SEATED,E:[120,92],W:[128,62]},
+ st:['パッドに脇の下までのせてバーを握る','肘をパッドにつけたまま巻き上げる','伸びきる手前までゆっくり下ろす'],pt:['反動が使えないので軽めで','下ろすときに効かせる'],ng:['肘を完全に伸ばしてロックする']},'腕'),
+'インクラインダンベルカール':X({m:'力こぶ（長頭）',eq:'db',hl:['upper','fore'],ph:['巻き上げる','下ろす'],props:[[96,126,40,8],[112,134,8,46]],poly:'52,92 112,128 120,120 60,84',
+ a:{H:[60,82],N:[72,96],P:[112,124],K:[144,124],A:[150,178],E:[70,126],W:[68,154]},b:{H:[60,82],N:[72,96],P:[112,124],K:[144,124],A:[150,178],E:[70,126],W:[88,104]},
+ st:['背もたれを45度にして座り、腕を真下に垂らす','肘を動かさずに巻き上げる','ゆっくり下ろす'],pt:['腕が伸びるストレッチを感じる'],ng:['肘が前に出る']},'腕'),
+'ケーブルカール':X({m:'力こぶ',eq:'cable',anchor:[124,180],hl:['upper','fore'],ph:['巻き上げる','下ろす'],
+ a:{...STAND,E:[102,78],W:[106,104]},b:{...STAND,E:[102,78],W:[118,54]},
+ st:['低い位置のケーブルにバーをつけて握る','肘を固定して巻き上げる','ゆっくり戻す'],pt:['ずっと負荷が抜けないのが長所'],ng:['体を後ろに倒す']},'腕'),
+'スカルクラッシャー':X({m:'二の腕の裏',eq:'bar',hl:['upper','fore'],ph:['下ろす','伸ばす'],props:BENCH,
+ a:{...BL,E:[62,82],W:[64,50]},b:{...BL,E:[62,82],W:[42,96]},
+ st:['ベンチに仰向けで、バーを胸の上に伸ばす','肘を固定したまま、おでこの方へ下ろす','肘を伸ばして戻す'],pt:['肘を開かない','EZバーだと手首が楽'],ng:['肘が前後に動く'],safe:'軽い重量から。頭に落とさないよう注意。'},'腕'),
+'トライセプスキックバック':X({m:'二の腕の裏',eq:'db',hl:['upper','fore'],ph:['伸ばす','戻す'],
+ a:{...HINGE,E:[102,98],W:[106,122]},b:{...HINGE,E:[102,98],W:[76,102]},
+ st:['上半身を倒し、二の腕を体に沿わせる','肘から先だけを後ろに伸ばす','ゆっくり戻す'],pt:['伸ばしきって1秒止める','二の腕は動かさない'],ng:['腕全体を振る']},'腕'),
+'レッグレイズ':X({m:'下腹',eq:'none',hl:['abs'],ph:['上げる','下ろす'],
+ a:{H:[40,170],N:[54,172],P:[100,174],K:[132,174],A:[164,176],E:[72,178],W:[90,178]},b:{H:[40,170],N:[54,172],P:[100,174],K:[106,138],A:[112,100],E:[72,178],W:[90,178]},
+ st:['仰向けで脚をそろえて伸ばす','脚を伸ばしたまま垂直近くまで上げる','床につく直前まで下ろす'],pt:['腰を床から浮かせない','ゆっくり下ろす'],ng:['反動で振り上げる']},'腹'),
+'ハンギングレッグレイズ':X({m:'下腹・体幹',eq:'fixedbar',hl:['abs'],ph:['上げる','下ろす'],
+ a:{H:[106,30],N:[100,40],P:[100,94],K:[104,130],A:[100,166],E:[100,14],W:[100,-10]},b:{H:[106,30],N:[100,40],P:[100,94],K:[134,90],A:[168,88],E:[100,14],W:[100,-10]},
+ st:['バーにぶら下がり、体の揺れを止める','骨盤を丸めるように、お腹の力で脚を上げる','脚をゆっくり下ろす（揺れない速さで）'],pt:['脚を上げるより「骨盤を巻き上げる」','キツければ膝を曲げてOK'],ng:['反動で振る','脚の付け根（股関節）だけで上げる']},'腹'),
+'アブローラー':X({m:'お腹・体幹',eq:'wheel',hl:['abs'],ph:['転がす','戻す'],
+ a:{H:[120,104],N:[110,112],P:[84,146],K:[70,178],A:[42,176],E:[114,140],W:[118,168]},b:{H:[166,148],N:[150,152],P:[96,164],K:[70,178],A:[42,176],E:[172,162],W:[190,168]},
+ st:['膝立ちになり、膝をお尻の真下、ローラーを肩の下に置く','お腹に力を入れ、背中を少し丸めたまま前に転がす','ローラーと一緒にお尻も前へ出し、腰が反る手前で止める','お腹でローラーを引き戻す'],pt:['肘は伸ばしたまま、脇を締める','ローラーの持ち手を手のひらでしっかり押さえる','最初は短い距離でOK'],ng:['腰が反っている','お尻だけ後ろに残る','肩の力で戻ろうとする']},'腹'),
+'サイドプランク':X({m:'わき腹・体幹',eq:'none',hl:['abs'],ph:['キープ','キープ'],
+ a:{H:[156,126],N:[142,134],P:[98,156],K:[68,166],A:[38,174],E:[142,174],W:[162,176],E2:[118,146],W2:[102,152]},b:{H:[156,124],N:[142,132],P:[98,152],K:[68,164],A:[38,174],E:[142,174],W:[162,176],E2:[118,144],W2:[102,148]},
+ st:['横向きになり、肘を肩の真下につく','下の脚で床を押して、腰を持ち上げる','頭から足まで一直線にして20〜45秒キープ。反対側も'],pt:['お尻を下げない','上から見て体がまっすぐ'],ng:['体が前後に傾く','肩がすくむ']},'腹'),
+'ケーブルクランチ':X({m:'お腹',eq:'cable',anchor:[150,-30],hl:['abs'],ph:['丸める','戻す'],
+ a:{H:[118,78],N:[110,92],P:[96,140],K:[90,176],A:[60,176],E:[128,80],W:[122,66]},b:{H:[140,148],N:[132,132],P:[98,140],K:[90,176],A:[60,176],E:[146,120],W:[142,140]},
+ st:['高い位置のケーブルにロープをつけ、膝立ちで頭の横に持つ','お尻の位置は動かさず、おへそをのぞき込むように背中を丸める','肘を太ももに近づけたら、ゆっくり戻す'],pt:['腰ではなくお腹で丸める','ロープは頭の横で固定'],ng:['お尻を後ろに引いて体重で下ろす','腕の力で引く']},'腹'),
+'ケトルベルスイング':X({m:'お尻・太もも裏・心肺',eq:'kb',hl:['thigh'],ph:['振り上げる','振り下ろす'],
+ a:{H:[136,84],N:[124,88],P:[80,104],K:[108,140],A:[100,180],E:[116,114],W:[108,140]},b:{...STAND,E:[126,54],W:[154,54]},
+ st:['ケトルベルを体より少し前の床に置き、お尻を引いて両手で持つ','脚の間に勢いよく振り込んでからスタート','お尻を前に押し出す力で、胸の高さまで振り上げる','落ちてくる勢いに合わせて、お尻を後ろに引く'],pt:['腕ではなく、お尻と体幹で振る','上で体を一直線に（反らない）'],ng:['腕で持ち上げる','スクワットのようにしゃがむ','上で腰を反る']},'脚')
+});
+Object.assign(GALIAS,{'ケーブルクロスオーバー':'ケーブルフライ','マシンチェストプレス':'チェストプレス','ライイングトライセプスエクステンション':'スカルクラッシャー','スティッフレッグデッドリフト':'バーベルルーマニアンデッドリフト','バーベルロウ':'ベントオーバーロウ','EZバーカール':'バーベルカール','腹筋ローラー':'アブローラー','カーフ':'カーフレイズ','ヒップスラスト':'ヒップスラスト'});
+
+const gkey=n=>GUIDE[n]?n:GALIAS[n]||(Object.keys(GUIDE).find(k=>n&&n.includes(k)))||null;
+const GPART=n=>{const g=GUIDE[n];return g.grp||EX_OF[n]||({'懸垂':'背中','壁ハンドスタンド':'肩','ヒップリフト':'脚'})[n]||(/胸/.test(g.m)&&!/背中/.test(g.m)?'胸':/背中/.test(g.m)?'背中':/肩/.test(g.m)?'肩':/腕|力こぶ/.test(g.m)?'腕':/お腹|体幹/.test(g.m)?'腹':'脚')};
+// ---- 人体の描画（肌・服・陰影・筋肉の色分け） ----
+const SKIN='#e9b393',SKIN2='#c88c69',HLC='#e0301e',HLC2='#b8261a',SHIRT='#33465c',SHIRT2='#26364a',SHORTS='#1e2733',SHORTS2='#161d26',HAIR='#2a201b',SHOE='#f3f1ee',SOLE='#2b2b2b',IRON='#26272b',STEEL='#9aa0a6';
+const f1=v=>v.toFixed(1),sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],add=(a,b)=>[a[0]+b[0],a[1]+b[1]],mul=(a,k)=>[a[0]*k,a[1]*k],len=a=>Math.hypot(a[0],a[1])||1,nrm=a=>mul(a,1/len(a)),mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+// 太さが変わるカプセル（手足の形）
+function cap(p,q,r1,r2,fill,extra=''){const d=nrm(sub(q,p)),n=[-d[1],d[0]];const pts=[add(p,mul(n,r1)),add(q,mul(n,r2)),sub(q,mul(n,r2)),sub(p,mul(n,r1))];
+  return `<g fill="${fill}" ${extra}><polygon points="${pts.map(x=>f1(x[0])+','+f1(x[1])).join(' ')}"/><circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${r1}"/><circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="${r2}"/></g>`}
+const circ=(p,r,fill,extra='')=>`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${r}" fill="${fill}" ${extra}/>`;
+function figure(g,t){
+  const P={};for(const k in g.a)P[k]=mix(g.a[k],(g.b&&g.b[k])||g.a[k],t);
+  const front=g.view==='front',hl=new Set(g.hl||[]);
+  if(!front){if(!P.K2){P.K2=add(P.K,[-4,-1]);P.A2=add(P.A,[-4,0])}if(!P.E2){P.E2=add(P.E,[-4,-2]);P.W2=add(P.W,[-4,-2])}}
+  let s='';
+  // 床と影
+  s+=`<rect x="-20" y="183" width="240" height="40" fill="var(--line)" opacity=".55"/>`;
+  const cx=(P.A[0]+P.A2[0]+P.P[0])/3;s+=`<ellipse cx="${f1(cx)}" cy="184" rx="46" ry="4.5" fill="#000" opacity=".12"/>`;
+  // 器具（体の後ろ）
+  for(const r of g.props||[])s+=`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="${r[3]<=12?4:2}" fill="${r[3]<=12?'#4a3c36':STEEL}"/>`+(r[3]<=12?`<rect x="${r[0]+2}" y="${r[1]+1}" width="${r[2]-4}" height="2" rx="1" fill="#fff" opacity=".15"/>`:'');
+  if(g.poly)s+=`<polygon points="${g.poly}" fill="#4a3c36" stroke="#4a3c36" stroke-width="4" stroke-linejoin="round"/>`;
+  if(g.eq==='fixedbar'||g.eq==='rack'||g.eq==='parallel'){const y=g.eq==='fixedbar'?-10:P.W[1];s+=`<rect x="${g.eq==='fixedbar'?56:P.W[0]-34}" y="${y-3}" width="${g.eq==='fixedbar'?88:70}" height="6" rx="3" fill="${STEEL}"/>`;if(g.eq!=='fixedbar')s+=`<rect x="${P.W[0]+30}" y="${y}" width="6" height="${183-y}" fill="${STEEL}"/>`}
+  if(g.eq==='wall')s+=`<rect x="74" y="-30" width="10" height="213" fill="${STEEL}" opacity=".6"/>`;
+  if(g.eq==='cable'||g.eq==='cable2'){for(const [an,w] of [[g.anchor,P.W],[g.anchor2,P.W2]].filter(x=>x[0]))s+=circ(an,6,STEEL)+`<line x1="${an[0]}" y1="${an[1]}" x2="${f1(w[0])}" y2="${f1(w[1])}" stroke="#8d939a" stroke-width="2"/>`}
+  if(g.eq==='pulldown')s+=circ(g.anchor,6,STEEL)+`<line x1="${g.anchor[0]}" y1="${g.anchor[1]}" x2="${f1(P.W[0])}" y2="${f1(P.W[1])}" stroke="#8d939a" stroke-width="2"/>`;
+  if(g.eq==='landmine')s+=`<line x1="${g.pivot[0]}" y1="${g.pivot[1]}" x2="${f1(P.W[0]+14)}" y2="${f1(P.W[1])}" stroke="${STEEL}" stroke-width="5" stroke-linecap="round"/>`;
+  const limbC=(name,far)=>hl.has(name)?(far?HLC2:HLC):(far?SKIN2:SKIN);
+  const foot=(K,A,far)=>{const sd=nrm(sub(A,K)),toe=[sd[1],-sd[0]];const heel=add(A,mul(toe,-3)),tip=add(A,mul(toe,13));return cap(heel,tip,5,4.2,far?'#d9d5d0':SHOE)+cap(add(heel,mul(sd,4)),add(tip,mul(sd,3.5)),1.6,1.6,SOLE)};
+  const leg=(P0,K,A,far)=>{let o=cap(P0,K,10.5,7.5,limbC('thigh',far))+cap(K,A,7.5,5,limbC('shin',far))+foot(K,A,far);o+=cap(P0,mix(P0,K,.42),11,10,far?SHORTS2:SHORTS);return o};
+  const arm=(S0,E,W,far)=>cap(S0,E,6.5,5.4,limbC('upper',far))+cap(E,W,5.4,4.2,limbC('fore',far))+circ(W,4.8,far?SKIN2:SKIN);
+  const torso=()=>{let o='';if(front){const pts=[P.S1,P.S2,P.P2,P.P1];o+=`<polygon points="${pts.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="${SHIRT}" stroke="${SHIRT}" stroke-width="12" stroke-linejoin="round"/>`;
+      if(hl.has('torso'))o+=`<polygon points="${[mix(P.S1,P.P1,.12),mix(P.S2,P.P2,.12),mix(P.S2,P.P2,.5),mix(P.S1,P.P1,.5)].map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="${HLC}" opacity=".9" stroke="${HLC}" stroke-width="6" stroke-linejoin="round"/>`;
+      if(hl.has('abs'))o+=`<polygon points="${[mix(P.S1,P.P1,.5),mix(P.S2,P.P2,.5),mix(P.S2,P.P2,.92),mix(P.S1,P.P1,.92)].map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="${HLC}" opacity=".9"/>`;
+      o+=`<polygon points="${[P.P1,P.P2,add(P.P2,[2,8]),add(P.P1,[-2,8])].map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="${SHORTS}" stroke="${SHORTS}" stroke-width="10" stroke-linejoin="round"/>`;return o}
+    o+=cap(P.N,P.P,14,12,SHIRT);
+    const sd=nrm(sub(P.P,P.N)),bk=[sd[1],-sd[0]];o+=cap(add(P.N,mul(bk,-6)),add(P.P,mul(bk,-5)),3,3,'#fff','opacity=".08"');
+    if(hl.has('torso'))o+=cap(mix(P.N,P.P,.08),mix(P.N,P.P,.55),11.5,10.5,HLC,'opacity=".92"');
+    if(hl.has('abs'))o+=cap(mix(P.N,P.P,.5),mix(P.N,P.P,.92),10.5,10,HLC,'opacity=".92"');
+    o+=cap(P.P,add(P.P,mul(sd,4)),12.5,12,SHORTS);return o};
+  const head=()=>{const u=nrm(sub(P.H,P.N)),bk=front?[0,-1]:[u[1],-u[0]];let o=cap(P.N,mix(P.N,P.H,.7),5,5,SKIN);
+    if(front)return o+circ(P.H,11,SKIN)+`<path d="M${f1(P.H[0]-11)} ${f1(P.H[1]-1)}a11 11 0 0 1 22 0q-11-7-22 0z" fill="${HAIR}"/>`;
+    return o+circ(add(P.H,add(mul(bk,2.2),mul(u,1.6))),11.2,HAIR)+circ(add(P.H,mul(bk,-1.2)),10.2,SKIN)+circ(add(P.H,add(mul(bk,-7.5),mul(u,-1))),1.8,'#fff','opacity=".9"')};
+  // 奥 → 手前の順に重ねる
+  if(front){s+=leg(P.P1,P.K,P.A,false)+leg(P.P2,P.K2,P.A2,false)+torso()+arm(P.S1,P.E,P.W,false)+arm(P.S2,P.E2,P.W2,false)+head()}
+  else{s+=leg(P.P,P.K2,P.A2,true)+arm(P.N,P.E2,P.W2,true)+torso()+leg(P.P,P.K,P.A,false)+head()+arm(P.N,P.E,P.W,false)}
+  // 手に持つ器具（手前）
+  const plate=p=>circ(p,19,IRON)+circ(p,14.5,'#3a3c42',`stroke="#55585f" stroke-width="1.2"`)+circ(p,5,'#c9ccd1')+circ(p,2,'#6b6f76');
+  const hexd=p=>{const pts=[];for(let i=0;i<6;i++){const a=Math.PI/3*i+Math.PI/6;pts.push(f1(p[0]+8.5*Math.cos(a))+','+f1(p[1]+8.5*Math.sin(a)))}return `<polygon points="${pts.join(' ')}" fill="${IRON}"/>`+circ(p,3.2,'#4a4d54')};
+  const dbh=p=>`<rect x="${f1(p[0]-13)}" y="${f1(p[1]-2.5)}" width="26" height="5" rx="2" fill="${STEEL}"/><rect x="${f1(p[0]-17)}" y="${f1(p[1]-8)}" width="8" height="16" rx="2" fill="${IRON}"/><rect x="${f1(p[0]+9)}" y="${f1(p[1]-8)}" width="8" height="16" rx="2" fill="${IRON}"/>`;
+  if(g.eq==='bar')s+=plate(P.W);
+  if(g.eq==='barback')s+=plate(add(P.N,[-7,4]));
+  if(g.eq==='db'){if(front){s+=dbh(P.W);if(P.W2)s+=dbh(P.W2)}else s+=hexd(P.W)}
+  if(g.eq==='kb')s+=`<path d="M${f1(P.W[0]-6)} ${f1(P.W[1]+4)}q6-14 12 0" fill="none" stroke="${IRON}" stroke-width="3.5"/>`+circ(add(P.W,[0,13]),10,IRON);
+  if(g.eq==='barfront'){const y=(P.W[1]+P.W2[1])/2,x0=Math.min(P.W[0],P.W2[0])-44,x1=Math.max(P.W[0],P.W2[0])+44;s+=`<rect x="${f1(x0)}" y="${f1(y-2.5)}" width="${f1(x1-x0)}" height="5" rx="2" fill="${STEEL}"/>`+[x0,x1-9].map(x=>`<rect x="${f1(x)}" y="${f1(y-19)}" width="9" height="38" rx="2" fill="${IRON}"/>`).join('')}
+  if(g.eq==='pulldown')s+=cap(add(P.W,[-26,0]),add(P.W,[26,0]),2.5,2.5,STEEL);
+  if(g.eq==='cable'||g.eq==='handle'||g.eq==='cable2'){s+=`<rect x="${f1(P.W[0]-3)}" y="${f1(P.W[1]-7)}" width="6" height="14" rx="2" fill="${IRON}"/>`;if(P.W2&&front)s+=`<rect x="${f1(P.W2[0]-3)}" y="${f1(P.W2[1]-7)}" width="6" height="14" rx="2" fill="${IRON}"/>`}
+  if(g.eq==='landmine')s+=`<rect x="${f1(P.W[0]-4)}" y="${f1(P.W[1]-6)}" width="22" height="8" rx="3" fill="${IRON}"/>`+circ(add(P.W,[16,6]),12,IRON);
+  if(g.eq==='roller')s+=circ(add(P.A,mul(nrm(sub(P.A,P.K)),-4)),7,IRON);
+  if(g.eq==='wheel')s+=circ(P.W,11,IRON)+circ(P.W,4,'#c9ccd1');
+  if(g.eq==='sled'){const a=P.A,d=nrm(sub(P.A,P.K)),n=[-d[1],d[0]];s+=cap(add(a,add(mul(n,-22),mul(d,6))),add(a,add(mul(n,22),mul(d,6))),4,4,STEEL)}
+  return `<svg viewBox="0 -30 200 220" aria-hidden="true">${s}</svg>`;
+}
+// ---- 3Dマネキン（ドラッグで回転できる） ----
+// 横からの関節座標を3Dに起こして、カメラを回して描く。X=体の前、Y=上、Z=体の左右
+const V3={a:(p,q)=>[p[0]+q[0],p[1]+q[1],p[2]+q[2]],s:(p,q)=>[p[0]-q[0],p[1]-q[1],p[2]-q[2]],m:(p,k)=>[p[0]*k,p[1]*k,p[2]*k],
+  x:(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,p[2]+(q[2]-p[2])*t],
+  n:p=>{const l=Math.hypot(p[0],p[1],p[2])||1;return [p[0]/l,p[1]/l,p[2]/l]},
+  c:(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]],d:(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2]};
+const M3={skin:[226,230,236],shorts:[30,34,42],hl:'#ff5a2b',iron:[44,46,52],steel:[150,156,164],pad:[84,90,102]};
+const rgb=(c,k)=>`rgb(${c.map(v=>Math.max(0,Math.min(255,Math.round(v*k)))).join(',')})`;
+function cam3(yaw,pitch,py=88,zm=1){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  return p=>{const X=p[0],Y=p[1]-py,Z=p[2];const sx=X*cy-Z*sy,dz=X*sy+Z*cy;const up=Y*cp-dz*sp,dd=dz*cp+Y*sp;const k=620/(620-dd)*zm;return [100+sx*k,84-up*k,dd,k]}}
+function fig3d(g,t,cv,name){
+  const P={};for(const k in g.a)P[k]=mix(g.a[k],(g.b&&g.b[k])||g.a[k],t);
+  const front=g.view==='front',hl=new Set(g.hl||[]),A0=g.a;
+  const _x=[...Object.values(A0),...Object.values(g.b||{})].map(p=>p[0]),cx=front?100:(Math.max(..._x)+Math.min(..._x))/2;
+  const V=(p,z)=>front?[z||0,180-p[1],-(p[0]-100)]:[p[0]-cx,180-p[1],z||0];
+  // 関節
+  const J={};
+  const E0=P.E||add(P.N,[2,28]),W0=P.W||add(P.N,[2,54]);
+  if(front){Object.assign(J,{H:V(P.H),N:V(P.N),SL:V(P.S1||add(P.N,[-14,4])),SR:V(P.S2||add(P.N,[14,4])),PL:V(P.P1||add(P.P,[-8,0])),PR:V(P.P2||add(P.P,[8,0])),Pc:V(P.P),
+      K:V(P.K),A:V(P.A),K2:V(P.K2||P.K),A2:V(P.A2||P.A),E:V(E0,3),W:V(W0,5),E2:V(P.E2||E0,3),W2:V(P.W2||W0,5)})}
+  else{const wz=g.wz||(/bar|pulldown|fixedbar|rack/.test(g.eq)?21:16),ez=g.ez?g.ez[0]+(g.ez[1]-g.ez[0])*t:18;
+    Object.assign(J,{H:V(P.H),N:V(P.N),SL:V(P.N,15),SR:V(P.N,-15),PL:V(P.P,9),PR:V(P.P,-9),Pc:V(P.P),
+      K:V(P.K,10),A:V(P.A,10),K2:V(P.K2||P.K,-10),A2:V(P.A2||P.A,-10),E:V(E0,ez),W:V(W0,wz),E2:V(P.E2||E0,-ez),W2:V(P.W2||W0,-wz)})}
+  J.N=V3.x(J.SL,J.SR,.5);J.N[1]+=3;
+  const up=V3.n(V3.s(J.N,J.Pc)),lat=V3.n(V3.s(J.SL,J.SR)),fw=V3.n(V3.c(up,lat));
+  const PTS=[...Object.values(A0),...Object.values(g.b||{})];const xs=PTS.map(p=>p[0]),ys=PTS.map(p=>p[1]);
+  const bw=Math.max(...xs)-Math.min(...xs)+30,bh=Math.max(...ys)-Math.min(...ys)+34,zm=Math.min(1.15,165/Math.max(bw,bh,120)),py=180-(Math.max(...ys)+Math.min(...ys))/2,pr=cam3(cv.yaw,cv.pitch,py,zm),L=[-.45,.75,.5];
+  const items=[];
+  const lit=d=>.74+.26*Math.max(-1,Math.min(1,d/45));
+  // 手足のカプセル（立体感のために明るい筋を重ねる）
+  const capsule=(a,b,r1,r2,col,o={})=>{const pa=pr(a),pb=pr(b),dep=(pa[2]+pb[2])/2+(o.bias||0);const R1=r1*pa[3],R2=r2*pb[3];
+    let s=o.hl?cap([pa[0],pa[1]],[pb[0],pb[1]],R1,R2,M3.hl,'filter="url(#glw)"'):cap([pa[0],pa[1]],[pb[0],pb[1]],R1,R2,rgb(col,lit(dep)));
+    if(!o.flat){const off=[-.3*Math.min(R1,R2),-.38*Math.min(R1,R2)];s+=cap(add([pa[0],pa[1]],off),add([pb[0],pb[1]],off),R1*.42,R2*.42,'#fff',`opacity="${o.hl?.28:.22}"`)}
+    items.push({d:dep,s})};
+  const ball=(c,r,col,o={})=>{const p=pr(c),R=r*p[3],dep=p[2]+(o.bias||0);let s=`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(R)}" fill="${o.hl?M3.hl:rgb(col,lit(dep))}" ${o.hl?'filter="url(#glw)"':''}/>`;
+    if(!o.flat)s+=`<circle cx="${f1(p[0]-R*.32)}" cy="${f1(p[1]-R*.36)}" r="${f1(R*.45)}" fill="#fff" opacity=".22"/>`;items.push({d:dep,s})};
+  const line=(a,b,w,col)=>{const pa=pr(a),pb=pr(b);items.push({d:(pa[2]+pb[2])/2,s:`<line x1="${f1(pa[0])}" y1="${f1(pa[1])}" x2="${f1(pb[0])}" y2="${f1(pb[1])}" stroke="${col}" stroke-width="${f1(w)}" stroke-linecap="round"/>`})};
+  // 円盤（プレート）：axisに垂直な円を多角形で
+  const disc=(c,axis,r,col,th=0)=>{const ax=V3.n(axis),u=V3.n(V3.c(ax,Math.abs(ax[1])>.9?[1,0,0]:[0,1,0])),v=V3.c(ax,u);
+    const ring=o=>{const pts=[];for(let i=0;i<20;i++){const a=i/20*Math.PI*2;pts.push(pr(V3.a(V3.a(c,V3.m(ax,o)),V3.a(V3.m(u,Math.cos(a)*r),V3.m(v,Math.sin(a)*r)))))}return pts};
+    const p0=ring(-th/2),p1=ring(th/2),cc=pr(c);let s='';
+    if(th){s+=`<polygon points="${p0.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="${rgb(col,.7)}"/>`;for(let i=0;i<20;i++){const j=(i+1)%20;s+=`<polygon points="${[p0[i],p0[j],p1[j],p1[i]].map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="${rgb(col,.62)}"/>`}}
+    const top=pr(V3.a(c,V3.m(ax,th/2+.01)))[2]>=pr(V3.a(c,V3.m(ax,-th/2-.01)))[2]?p1:p0;
+    s+=`<polygon points="${top.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="${rgb(col,.95)}" stroke="${rgb(col,1.5)}" stroke-width=".6"/>`;
+    s+=`<circle cx="${f1(cc[0])}" cy="${f1(cc[1])}" r="${f1(2*cc[3])}" fill="#b9bec6"/>`;items.push({d:cc[2],s})};
+  // 箱（ベンチ・マシン）
+  const box=(x0,x1,y0,y1,z0,z1,col)=>{const C=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+    const F=[[0,1,2,3,[0,0,-1]],[4,5,6,7,[0,0,1]],[0,1,5,4,[0,-1,0]],[3,2,6,7,[0,1,0]],[0,3,7,4,[-1,0,0]],[1,2,6,5,[1,0,0]]];
+    const cen=[(x0+x1)/2,(y0+y1)/2,(z0+z1)/2],pc=pr(cen);
+    for(const f of F){const n=f[4];const fc=V3.a(cen,[n[0]*(x1-x0)/2,n[1]*(y1-y0)/2,n[2]*(z1-z0)/2]);if(pr(V3.a(fc,n))[2]<=pr(fc)[2])continue;const pts=f.slice(0,4).map(i=>pr(C[i]));const dep=pr(fc)[2];
+      const sh=.55+.45*Math.max(0,V3.d(n,L));items.push({d:dep-6,s:`<polygon points="${pts.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="${rgb(col,sh)}" stroke="${rgb(col,sh*.8)}" stroke-width=".5" stroke-linejoin="round"/>`})}};
+  // --- 体 ---
+  const body=M3.skin,lim=(k)=>hl.has(k);
+  const leg=(Ph,K,A,s)=>{capsule(Ph,K,10.5,7.5,body,{hl:lim('thigh')});capsule(Ph,V3.x(Ph,K,.4),11.4,10.4,M3.shorts,{bias:.6,flat:1});
+    capsule(K,A,7.5,5,body,{hl:lim('shin')});
+    const tf=front?[1,0,0]:(()=>{const n=nrm(sub(s.A,s.K));return [n[1],n[0],0]})();
+    capsule(V3.a(A,V3.m(tf,-3)),V3.a(A,V3.m(tf,12)),4.8,3.8,body)};
+  leg(J.PL,J.K,J.A,{K:P.K,A:P.A});leg(J.PR,J.K2,J.A2,{K:P.K2||P.K,A:P.A2||P.A});
+  const arm=(S,E,W)=>{ball(S,8,body,{hl:lim('upper')});capsule(S,E,6.6,5.4,body,{hl:lim('upper')});capsule(E,W,5.4,4.2,body,{hl:lim('fore')});ball(W,4.6,body)};
+  arm(J.SL,J.E,J.W);arm(J.SR,J.E2,J.W2);
+  // 胴体：背骨＋左右の柱で厚みを出す
+  const chestL=V3.x(J.SL,J.PL,.12),chestR=V3.x(J.SR,J.PR,.12);
+  capsule(V3.x(J.N,J.Pc,.05),J.Pc,13,11.5,body);capsule(chestL,J.PL,9.5,8.5,body);capsule(chestR,J.PR,9.5,8.5,body);capsule(J.SL,J.SR,8.5,8.5,body,{bias:-.5});
+  capsule(J.PL,J.PR,10.6,10.6,M3.shorts,{flat:1});
+  const back=(name&&GPART(name)==='背中')||/背中|広背|僧帽/.test(g.m);
+  if(hl.has('torso')){const f=back?-1:1,o=V3.m(fw,f*6.5),len=back?.7:.42;
+    capsule(V3.a(V3.x(J.SL,J.PL,.1),o),V3.a(V3.x(J.SL,J.PL,len),o),7.6,6.4,body,{hl:1,bias:f*1});capsule(V3.a(V3.x(J.SR,J.PR,.1),o),V3.a(V3.x(J.SR,J.PR,len),o),7.6,6.4,body,{hl:1,bias:f*1})}
+  if(hl.has('abs')){const o=V3.m(fw,8);capsule(V3.a(V3.x(J.N,J.Pc,.48),o),V3.a(V3.x(J.N,J.Pc,.9),o),7.5,7,body,{hl:1,bias:1})}
+  capsule(J.N,V3.x(J.N,J.H,.62),5,5,body);ball(J.H,10.8,body);
+  // --- 器具 ---
+  const STL=M3.steel,IR=M3.iron,hm=V3.x(J.W,J.W2,.5);
+  const barbell=(c,ax,half)=>{const a=V3.n(ax);line(V3.a(c,V3.m(a,-half-12)),V3.a(c,V3.m(a,half+12)),2.4*pr(c)[3],rgb(STL,1));for(const sg of[-1,1]){disc(V3.a(c,V3.m(a,sg*half)),a,19,IR,5);disc(V3.a(c,V3.m(a,sg*(half-5))),a,14,IR,3)}};
+  if(g.eq==='bar')barbell(hm,[0,0,1],46);
+  if(g.eq==='barback')barbell(V(add(P.N,[-7,4])),[0,0,1],46);
+  if(g.eq==='barfront')barbell(hm,[0,0,1],Math.max(44,Math.abs(J.W[2])+30));
+  if(g.eq==='db'){const ax=front?[1,0,0]:[0,0,1];for(const w of[J.W,J.W2]){line(V3.a(w,V3.m(ax,-8)),V3.a(w,V3.m(ax,8)),2.6,rgb(STL,1));for(const s of[-1,1])disc(V3.a(w,V3.m(ax,s*9)),ax,7.5,IR,4)}}
+  if(g.eq==='kb'){const c=V3.a(hm,[0,-13,0]);ball(c,10,IR)}
+  if(g.eq==='pulldown'){const an=V(g.anchor||[100,-20]);line(an,hm,1.4,'#8d939a');line(V3.a(hm,[0,0,-32]),V3.a(hm,[0,0,32]),2.6,rgb(STL,1));ball(an,5,STL,{flat:1})}
+  if(g.eq==='cable'||g.eq==='cable2'){const ps=[[g.anchor,J.W],[g.anchor2,J.W2]].filter(x=>x[0]);if(!front&&ps.length===1)ps.push([g.anchor,J.W2]);
+    for(const [an,w] of ps){const A3=front?V(an,-10):V(an,w[2]);line(A3,w,1.3,'#8d939a');ball(A3,5,STL,{flat:1})}}
+  if(g.eq==='handle'){for(const w of[J.W,J.W2])ball(w,3,IR,{flat:1})}
+  if(g.eq==='fixedbar'||g.eq==='rack'){const y=g.eq==='fixedbar'?190:hm[1];line([hm[0],y,-50],[hm[0],y,50],3.2,rgb(STL,1))}
+  if(g.eq==='parallel'){for(const s of[-1,1])line([J.W[0]-30,J.W[1],s*Math.abs(J.W[2])],[J.W[0]+30,J.W[1],s*Math.abs(J.W[2])],3.2,rgb(STL,1))}
+  if(g.eq==='landmine'&&g.pivot){line(V(g.pivot),hm,4,rgb(STL,1));disc(V3.a(hm,[10,0,0]),[1,0,0],12,IR,3)}
+  if(g.eq==='wheel')disc(hm,[0,0,1],11,IR,6);
+  if(g.eq==='roller')capsule(V3.a(V3.x(J.A,J.A2,.5),[-4,0,-20]),V3.a(V3.x(J.A,J.A2,.5),[-4,0,20]),6.5,6.5,IR,{flat:1});
+  if(g.eq==='sled'){const c=V3.x(J.A,J.A2,.5);capsule(V3.a(c,[2,0,-24]),V3.a(c,[2,0,24]),3.5,3.5,STL,{flat:1})}
+  if(g.eq==='wall'){const x=74-cx;box(x,x+10,0,210,-60,60,[90,96,106])}
+  for(const r of g.props||[]){const pad=r[3]<=12,col=pad?M3.pad:STL;
+    if(front)box(-28,-8,180-r[1]-r[3],180-r[1],-(r[0]+r[2]-100),-(r[0]-100),col);
+    else box(r[0]-cx,r[0]+r[2]-cx,180-r[1]-r[3],180-r[1],pad?-15:-11,pad?15:11,col)}
+  if(g.poly&&!front){const pts=g.poly.split(' ').map(s=>s.split(',').map(Number));const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+    // 背もたれ（斜めの板）：4点を前後に厚みを持たせた板として描く
+    const q=pts.map(p=>[p[0]-cx,180-p[1]]);for(const z of[[-15,15]]){const C=[...q.map(p=>[p[0],p[1],z[0]]),...q.map(p=>[p[0],p[1],z[1]])];
+      const faces=[[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]];const cen=C.reduce((s,p)=>V3.a(s,p),[0,0,0]).map(v=>v/8);
+      for(const f of faces){const fc=f.reduce((s,i)=>V3.a(s,C[i]),[0,0,0]).map(v=>v/4),n=V3.n(V3.s(fc,cen));const pp=f.map(i=>pr(C[i])),pc=pr(fc),pc2=pr(V3.a(fc,n));if(pc2[2]<=pc[2])continue;
+        const sh=.55+.45*Math.max(0,V3.d(n,L));items.push({d:pc[2]-6,s:`<polygon points="${pp.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="${rgb(M3.pad,sh)}" stroke-linejoin="round"/>`})}}}
+  items.sort((a,b)=>a.d-b.d);
+  // 床（円形のステージ）と影
+  const fl=[];for(let i=0;i<36;i++){const a=i/36*Math.PI*2;fl.push(pr([Math.cos(a)*92,0,Math.sin(a)*92]))}
+  const sh=[];const scx=(J.A[0]+J.A2[0]+J.Pc[0])/3;for(let i=0;i<28;i++){const a=i/28*Math.PI*2;sh.push(pr([scx+Math.cos(a)*30,0,Math.sin(a)*24]))}
+  const ptsS=a=>a.map(p=>f1(p[0])+','+f1(p[1])).join(' ');
+  return `<svg viewBox="6 -26 188 214" class="f3" aria-hidden="true"><defs><radialGradient id="stg" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#2c323b"/><stop offset="1" stop-color="#121418"/></radialGradient><radialGradient id="flr" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3a414c"/><stop offset="1" stop-color="#22262d"/></radialGradient><filter id="glw" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect x="-10" y="-40" width="220" height="250" fill="url(#stg)"/><polygon points="${ptsS(fl)}" fill="url(#flr)" stroke="#4a525e" stroke-width=".8"/><polygon points="${ptsS(sh)}" fill="#000" opacity=".35"/>${items.map(i=>i.s).join('')}</svg>`;
+}
+const dcam=g=>({yaw:g.view==='front'?Math.PI/2-.55:.55,pitch:.22});
+let GV={part:'すべて',q:''},GA=null;
+function openGuide(n){
+  const k=gkey(n);if(!k){toast('この種目のガイドはまだありません');return}
+  const g=GUIDE[k];$('gd').hidden=false;document.body.style.overflow='hidden';
+  $('gdbody').innerHTML=`<h1>${esc(k)}</h1><div class="gm">${g.m.split('・').map(x=>`<span>${x}</span>`).join('')}</div>
+  <div class="ganim"><div id="gfig" title="ドラッグで回転"></div><div class="gph" id="gph"></div><div class="ghint" id="ghint">← ドラッグで回せます →</div></div>
+  <div class="seg gview" id="gview"><button data-v="side">横</button><button data-v="diag" aria-pressed="true">斜め</button><button data-v="front">正面</button><button data-v="back">後ろ</button><button data-v="spin">回転</button></div>
+  <div class="row" style="margin:8px 0 4px"><button class="ghost" id="gplay">一時停止</button><div class="seg" id="gspd" style="flex:1;max-width:220px"><button data-s="0.5">ゆっくり</button><button data-s="1" aria-pressed="true">ふつう</button></div></div>
+  <h2>やり方</h2><ol class="gst">${g.st.map(x=>`<li>${x}</li>`).join('')}</ol>
+  <h2>コツ</h2><ul class="gok">${g.pt.map(x=>`<li>${x}</li>`).join('')}</ul>
+  <h2>よくあるNG</h2><ul class="gng">${g.ng.map(x=>`<li>${x}</li>`).join('')}</ul>
+  ${g.safe?`<p class="tip">${g.safe}</p>`:''}<p class="note">図は動きのイメージです。赤い部分がおもに使う筋肉の目安。痛みが出たらすぐ中止してください。</p>`;
+  $('gdgo').dataset.ex=k;
+  if(GA)cancelAnimationFrame(GA.raf);GA={g,k,t0:performance.now(),speed:1,paused:false,acc:0,last:performance.now(),cv:dcam(g),spin:false};
+  const loop=now=>{if(!GA)return;if(!GA.paused)GA.acc+=(now-GA.last)*GA.speed;if(GA.spin&&!GA.drag)GA.cv.yaw+=(now-GA.last)*.0007;GA.last=now;const ph=(GA.acc%3200)/3200,tt=calm()?(ph<.5?0:1):(1-Math.cos(ph*2*Math.PI))/2;$('gfig').innerHTML=fig3d(GA.g,tt,GA.cv,GA.k);$('gph').textContent=GA.g.ph[ph<.5?0:1];GA.raf=requestAnimationFrame(loop)};
+  GA.raf=requestAnimationFrame(loop);$('gdbody').scrollTop=0;
+}
+function closeGuide(){if(GA)cancelAnimationFrame(GA.raf);GA=null;$('gd').hidden=true;document.body.style.overflow=''}
+$('v-trainer').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)openGuide(b.dataset.g)});
+$('gdx').addEventListener('click',closeGuide);
+$('gd').addEventListener('keydown',e=>{if(e.key==='Escape')closeGuide()});
+$('gdbody').addEventListener('click',e=>{if(e.target.id==='gplay'&&GA){GA.paused=!GA.paused;e.target.textContent=GA.paused?'再生':'一時停止'}const s=e.target.closest('[data-s]');if(s&&GA){GA.speed=+s.dataset.s;for(const b of $('gspd').children)b.setAttribute('aria-pressed',b===s)}});
+const GVIEW={side:0,diag:.55,front:Math.PI/2,back:-Math.PI/2};
+$('gdbody').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||!GA)return;const v=b.dataset.v;
+  if(v==='spin'){GA.spin=!GA.spin}else{GA.spin=false;const base=GA.g.view==='front'?Math.PI/2:0;GA.cv.yaw=v==='front'?Math.PI/2:v==='back'?-Math.PI/2:v==='side'?0:base+(GA.g.view==='front'?-.55:.55);if(v==='side'&&GA.g.view==='front')GA.cv.yaw=0}
+  for(const x of $('gview').children)x.setAttribute('aria-pressed',x.dataset.v==='spin'?GA.spin:x===b)});
+$('gdbody').addEventListener('pointerdown',e=>{if(!GA||!e.target.closest('#gfig'))return;GA.drag={x:e.clientX,y:e.clientY,yaw:GA.cv.yaw,pitch:GA.cv.pitch};GA.spin=false;$('ghint').hidden=true;try{e.target.setPointerCapture(e.pointerId)}catch{}});
+$('gdbody').addEventListener('pointermove',e=>{if(!GA||!GA.drag)return;GA.cv.yaw=GA.drag.yaw+(e.clientX-GA.drag.x)*.012;if(e.pointerType==='mouse')GA.cv.pitch=Math.max(-.15,Math.min(1.1,GA.drag.pitch+(e.clientY-GA.drag.y)*.008))});
+for(const ev of['pointerup','pointercancel'])$('gdbody').addEventListener(ev,()=>{if(GA&&GA.drag){GA.drag=null;for(const x of $('gview').children)x.setAttribute('aria-pressed',false)}});
+$('gdgo').addEventListener('click',e=>{const ex=e.target.dataset.ex;closeGuide();go('home');$('ex').value=ex;const w=todayWorkout()?.w.ex.find(x=>gkey(x.n)===ex),tg=w?nextTarget(w.n,w.sr):null;if(w)$('ex').value=w.n;$('kg').value=tg?tg.kg:'';$('reps').value=tg?tg.reps:'';setTimeout(()=>{$('setf').scrollIntoView({block:'center'});$('kg').focus({preventScroll:true})},80)});
+
+
+/* ---------- AIトレーナー ---------- */
+const TR={blobs:[],busy:false};
+function renderTrainer(){
+  $('trlist').innerHTML=Object.keys(GUIDE).map(n=>`<option value="${esc(n)}">`).join('');
+  if(!$('trex').value){const t=todayWorkout(),k=t&&t.w.ex.map(x=>gkey(x.n)).find(Boolean);$('trex').value=k||'スクワット'}
+  renderTrHist();
+  for(const b of $('tsub').children)b.setAttribute('aria-pressed',b.dataset.ts===S.tsub),b.setAttribute('aria-selected',b.dataset.ts===S.tsub);
+  $('tr-form').hidden=S.tsub!=='form';$('tr-chat').hidden=S.tsub!=='chat';if(S.tsub==='chat')renderCoach();
+}
+function renderTrHist(){
+  const h=(S.checks||[]).slice(-6).reverse();
+  $('trhist').innerHTML=h.length?`<div class="card trhist"><b>これまでのチェック</b><ul style="list-style:none;padding:0;margin:6px 0 0">${h.map(c=>{const prev=(S.checks||[]).filter(x=>x.ex===c.ex&&x.t<c.t).pop();return `<li><span>${c.d.slice(5).replace('-','/')}　${esc(c.ex)}</span><b>${c.score}点${prev?`<small style="color:${c.score>=prev.score?'#1a8f4c':'var(--mute)'}">（${c.score>=prev.score?'+':''}${c.score-prev.score}）</small>`:''}</b></li>`}).join('')}</ul></div>`:'';
+}
+async function grabFrames(file){
+  const v=$('trvid');if(v.dataset.url)URL.revokeObjectURL(v.dataset.url);const url=URL.createObjectURL(file);v.dataset.url=url;v.src=url;
+  await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=()=>rej(new Error('load'))});
+  const d=v.duration;if(!isFinite(d)||d<=0)throw new Error('dur');
+  const span=Math.min(d,60),N=6,c=document.createElement('canvas'),W=Math.min(480,v.videoWidth||480),H=Math.round(W*(v.videoHeight||640)/(v.videoWidth||480));c.width=W;c.height=H;const ctx=c.getContext('2d');
+  const out=[];
+  for(let i=0;i<N;i++){const t=span*(i+.5)/N;await new Promise(r=>{let done=false;const f=()=>{if(!done){done=true;r()}};v.onseeked=f;setTimeout(f,1500);v.currentTime=t});ctx.drawImage(v,0,0,W,H);out.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.8)))}
+  v.currentTime=0;if(d>60)toast('長い動画なので、最初の60秒を見ます');return out.filter(Boolean);
+}
+async function onVideo(e){
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  $('trout').innerHTML='';$('trprev').hidden=false;$('trframes').innerHTML='<p class="empty">動画を読み込み中…</p>';$('trgo').disabled=true;
+  try{TR.blobs=await grabFrames(f);$('trframes').innerHTML=TR.blobs.map(b=>`<img alt="" src="${URL.createObjectURL(b)}">`).join('');$('trgo').disabled=false;$('trgo').scrollIntoView({block:'nearest',behavior:'smooth'})}
+  catch(err){TR.blobs=[];$('trframes').innerHTML='<p class="empty">この動画は読み込めませんでした。別の動画（mp4やmov）で試してください。</p>'}
+}
+$('trcam').addEventListener('change',onVideo);$('trlib').addEventListener('change',onVideo);
+function trPrompt(ex,n){const g=GUIDE[gkey(ex)];
+  return `あなたは筋トレアプリ「ツヅキン」のAIトレーナーです。添付の画像${n}枚は、ユーザーが「${ex}」を行っている動画から時間順に切り出した静止画です。
+${g?`この種目の正しいやり方：${g.st.join(' / ')}\nコツ：${g.pt.join(' / ')}\nよくあるNG：${g.ng.join(' / ')}\n`:''}
+画像からフォームを判定し、次の形のJSONだけを返してください（前後に文章を書かない）。
+{"ok":true,"score":75,"good":["良い点"],"fix":[{"point":"直す点","how":"直し方"}],"cue":"次のセットで意識する一言","safety":""}
+ルール：
+・ok は、画像に「${ex}」をしている人が写っていて判定できる時だけ true。違う種目・人が写っていない・暗すぎる時は false にして、他は空でよい。
+・score はフォームの点数（0〜100の整数）。大きな問題がなければ70以上。
+・good は良い点を最大3つ（各40字以内）。fix は重要な順に最大3つ（point 30字以内、how 50字以内）。直す点がなければ空の配列。
+・cue は20字以内。safety はケガにつながりそうな点があれば40字以内で、なければ空文字。
+・画像で確認できることだけを書く。見えない部分（呼吸、重さなど）は推測しない。医療的な診断はしない。
+・日本語、です・ます調。`}
+function parseJSON(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('json');return JSON.parse(t.slice(a,b+1))}
+async function trCheck(){
+  const ex=$('trex').value.trim();
+  if(!ex){toast('種目を入れてください');$('trex').focus();return}
+  if(!TR.blobs.length){toast('先に動画を撮ってください');return}
+  if(!sample&&webOnly()){trWeb(ex);return}
+  if(!sample){toast('AIトレーナーはこの画面ではまだ使えません');return}
+  if(TR.busy)return;TR.busy=true;$('trgo').disabled=true;
+  let n=TR.blobs.length;try{const L=sample.limits?await sample.limits():null;if(L&&L.images===false){throw {code:'noimg'}}if(L&&typeof L.images==='number')n=Math.min(n,L.images)}catch(e){if(e&&e.code==='noimg'){toast('この画面では画像をAIに送れません');TR.busy=false;$('trgo').disabled=false;return}}
+  const pick=n<TR.blobs.length?Array.from({length:n},(_,i)=>TR.blobs[Math.round(i*(TR.blobs.length-1)/Math.max(1,n-1))]):TR.blobs;
+  $('trout').innerHTML='<div class="card trres"><p class="empty" style="margin:0">AIがフォームを見ています…（10〜20秒）</p></div>';
+  S.asks={[today()]:(S.asks[today()]||0)+1};save();
+  try{
+    const r=await sample(trPrompt(ex,pick.length),{images:pick,cache:false,modelTier:'complex'});
+    const j=parseJSON(r.text);showResult(ex,j);
+  }catch(e){$('trout').innerHTML=`<div class="card trres"><p class="empty" style="margin:0">${e&&e.code==='rate_limited'?'混み合っています。少し時間をおいてもう一度押してください。':e&&e.code==='not_granted'?'AIの利用が許可されていません。':'うまく判定できませんでした。もう一度押すか、撮り直してください。'}</p></div>`}
+  TR.busy=false;$('trgo').disabled=false;
+}
+function showResult(ex,j){
+  const arr=x=>Array.isArray(x)?x:[];
+  if(!j||j.ok===false){$('trout').innerHTML=`<div class="card trres"><b>うまく判定できませんでした</b><p class="empty">「${esc(ex)}」をしている様子が画像から読み取れませんでした。横から全身が入るように、明るい場所で撮り直してください。種目名が合っているかも確認してください。</p></div>`;return}
+  const sc=Math.max(0,Math.min(100,Math.round(+j.score||0))),col=sc>=80?'#1a8f4c':sc>=60?'#e39a14':'#e0301e';
+  const prev=(S.checks||[]).filter(c=>c.ex===ex).pop();
+  S.checks=[...(S.checks||[]),{d:today(),t:Date.now(),ex,score:sc,fix:arr(j.fix).slice(0,3).map(f=>String(f.point||'').slice(0,40)),cue:String(j.cue||'').slice(0,30)}].slice(-40);save();
+  $('trout').innerHTML=`<div class="card trres">
+  <div class="trtop"><div class="trring" style="--v:${sc};--c:${col}"><span>${sc}</span></div><div><b style="font-size:17px">${esc(ex)}</b><p class="empty" style="margin:4px 0 0">${prev?`前回 ${prev.score}点 → 今回 ${sc}点${sc>prev.score?'　上達しています！':''}`:'はじめてのチェック。次回と比べられます。'}</p></div></div>
+  ${j.safety?`<p class="tip" style="background:#fde3df"><b>注意：</b>${esc(j.safety)}</p>`:''}
+  ${arr(j.good).length?`<h3>良いところ</h3><ul>${arr(j.good).slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  <h3>直すところ</h3>${arr(j.fix).length?`<ul class="trfix">${arr(j.fix).slice(0,3).map(f=>`<li><b>${esc(f.point||'')}</b><small>${esc(f.how||'')}</small></li>`).join('')}</ul>`:'<p class="empty" style="margin:0">大きな問題は見つかりませんでした。この調子で！</p>'}
+  ${j.cue?`<div class="trcue">次のセットで意識：${esc(j.cue)}</div>`:''}
+  <button class="ghost" id="trask" style="width:100%;margin-top:10px">この結果についてAIに相談する</button>
+  </div>`;
+  renderTrHist();$('trout').scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'});
+  if(sc>=80&&typeof confetti==='function'&&!calm())confetti();
+}
+$('trgo').addEventListener('click',trCheck);
+async function trWeb(ex){
+  // ウェブ版：6コマを1枚の画像にまとめて保存し、質問文入りのChatGPTを開く
+  const imgs=await Promise.all(TR.blobs.map(b=>createImageBitmap(b))),w=imgs[0].width,h=imgs[0].height,c=document.createElement('canvas');c.width=w*3;c.height=h*2;const ctx=c.getContext('2d');
+  imgs.forEach((im,i)=>{ctx.drawImage(im,(i%3)*w,Math.floor(i/3)*h,w,h);ctx.fillStyle='#e0301e';ctx.fillRect((i%3)*w,Math.floor(i/3)*h,40,40);ctx.fillStyle='#fff';ctx.font='bold 28px sans-serif';ctx.fillText(String(i+1),(i%3)*w+11,Math.floor(i/3)*h+31)});
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85)),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`ツヅキン_${ex}_フォーム.jpg`;document.body.append(a);a.click();a.remove();
+  const g=GUIDE[gkey(ex)];
+  const p=`添付した画像は、私が「${ex}」をしている動画から時間順に切り出した6コマ（左上から1→6）です。筋トレのトレーナーとしてフォームを判定してください。\n${g?`正しいやり方：${g.st.join(' / ')}\nよくあるNG：${g.ng.join(' / ')}\n`:''}答え方：1行目に「点数：○点（100点満点）」、次に「良いところ」を最大3つ、「直すところと直し方」を重要な順に最大3つ、最後に「次のセットで意識する一言」。画像で確認できることだけを書き、ケガにつながりそうな点があれば注意してください。日本語で。`;
+  $('trout').innerHTML=`<div class="card trres"><b>ChatGPTでフォームを見てもらう</b><ol style="margin:8px 0 0;padding-left:20px;font-size:14px"><li>6コマをまとめた画像を保存しました（保存されない時は下の画像を長押しして保存）</li><li>下のボタンでChatGPTを開く（質問文は入力済み）</li><li>保存した画像を添付して送信</li></ol><img src="${url}" alt="6コマの画像" style="width:100%;border-radius:10px;margin-top:10px"><a class="big" style="display:grid;place-items:center;text-decoration:none" href="${gptURL(p)}" target="_blank" rel="noopener">ChatGPTを開く</a></div>`;
+  $('trout').scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'});
+}
+$('tsub').addEventListener('click',e=>{const b=e.target.closest('[data-ts]');if(!b)return;S.tsub=b.dataset.ts;save();renderTrainer()});
+$('trout').addEventListener('click',e=>{if(e.target.id!=='trask')return;const c=(S.checks||[]).slice(-1)[0];if(!c)return;S.tsub='chat';save();renderTrainer();
+  $('q').value=`さっきの${c.ex}のフォームチェック（${c.score}点）で「${(c.fix&&c.fix[0])||'直す点'}」と言われました。直すための練習方法や、軽くする重さの目安を教えてください。`;$('q').focus();window.scrollTo(0,document.body.scrollHeight)});
+
+let h=location.hash.slice(1);if(h==='guide')h='trainer';if(h==='coach'){h='trainer';S.tsub='chat'}if(VIEWS.includes(h))S.tab=h;if(S.tab==='guide')S.tab='trainer';if(S.tab==='coach'){S.tab='trainer';S.tsub='chat'}
+render();
+if(!S.onboarded)openOB();
+// オフライン対応（ウェブサイトとして開いたときだけ）
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
