@@ -226,7 +226,7 @@ nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2
 .lbl{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
 .trbtns{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:10px}.trbtns .big{margin:0;display:grid;place-items:center}.trpick2{display:grid;place-items:center;min-height:54px;border-radius:16px}
 #trvid{width:100%;max-height:44vh;background:#000;border-radius:14px;margin-top:6px}
-.trframes{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px}.trframes img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px;background:#000}
+.trframes{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}.trrange{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.trrange p{margin:0 0 6px;font-size:13px;color:var(--mute)}.trrange label{display:grid;grid-template-columns:44px 1fr 52px;align-items:center;gap:8px;font-size:13px;font-weight:700}.trrange input{width:100%;accent-color:#e0301e}.trrange .ghost{width:100%;margin-top:6px}.trframes img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px;background:#000}
 .trres{margin-top:14px}.trtop{display:flex;gap:14px;align-items:center}
 .trring{flex:none;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--v)*1%),var(--line) 0)}
 .trring span{width:70px;height:70px;border-radius:50%;background:var(--card);display:grid;place-items:center;font:26px "Dela Gothic One",sans-serif;color:var(--ink)}
@@ -310,10 +310,10 @@ nav.tabs button.tmid{white-space:nowrap}
   <div class="trbtns"><label class="big trpick" for="trcam">動画を撮る</label><label class="ghost trpick2" for="trlib">アルバムから選ぶ</label></div>
   <input type="file" id="trcam" accept="video/*" capture="environment" hidden><input type="file" id="trlib" accept="video/*" hidden>
   <p class="tip">撮り方：スマホを固定して<b>横から全身</b>が入るように、2〜3回。明るい場所で、10〜30秒が目安。</p>
-  <div id="trprev" hidden><video id="trvid" playsinline muted controls></video><div class="trframes" id="trframes"></div><button class="big" id="trgo">AIにフォームを見てもらう</button></div>
+  <div id="trprev" hidden><video id="trvid" playsinline muted controls></video><div class="trrange" id="trrange" hidden><p id="trauto">筋トレをしている部分を自動で見つけました。ずれていたら動かしてください。</p><label>開始<input type="range" id="trs" min="0" step="0.1"><span id="trsl"></span></label><label>終了<input type="range" id="tre" min="0" step="0.1"><span id="trel"></span></label><button class="ghost" id="trre" type="button">この区間で切り出し直す</button></div><div class="trframes" id="trframes"></div><button class="big" id="trgo">AIにフォームを見てもらう</button></div>
   <div id="trout" aria-live="polite"></div>
   <div id="trhist"></div>
-  <p class="note">動画そのものは保存も送信もしません。AIに送るのは、動画から切り出した静止画6枚だけです。AIの判定は目安です。痛みがある時はすぐ中止し、専門家に相談してください。</p>
+  <p class="note">動画そのものは保存も送信もしません。AIに送るのは、動画から切り出した静止画だけです。AIの判定は目安です。痛みがある時はすぐ中止し、専門家に相談してください。</p>
   </div>
   <div id="tr-chat" hidden>
   <div class="chips s" id="qs" style="margin-top:12px"></div>
@@ -1368,21 +1368,60 @@ function renderTrHist(){
   const h=(S.checks||[]).slice(-6).reverse();
   $('trhist').innerHTML=h.length?`<div class="card trhist"><b>これまでのチェック</b><ul style="list-style:none;padding:0;margin:6px 0 0">${h.map(c=>{const prev=(S.checks||[]).filter(x=>x.ex===c.ex&&x.t<c.t).pop();return `<li><span>${c.d.slice(5).replace('-','/')}　${esc(c.ex)}</span><b>${c.score}点${prev?`<small style="color:${c.score>=prev.score?'#1a8f4c':'var(--mute)'}">（${c.score>=prev.score?'+':''}${c.score-prev.score}）</small>`:''}</b></li>`}).join('')}</ul></div>`:'';
 }
-async function grabFrames(file){
+const seekTo=(v,t)=>new Promise(r=>{let done=false;const f=()=>{if(!done){done=true;r()}};v.onseeked=f;setTimeout(f,1500);v.currentTime=t});
+async function loadVid(file){
   const v=$('trvid');if(v.dataset.url)URL.revokeObjectURL(v.dataset.url);const url=URL.createObjectURL(file);v.dataset.url=url;v.src=url;
   await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=()=>rej(new Error('load'))});
-  const d=v.duration;if(!isFinite(d)||d<=0)throw new Error('dur');
-  const span=Math.min(d,60),N=6,c=document.createElement('canvas'),W=Math.min(480,v.videoWidth||480),H=Math.round(W*(v.videoHeight||640)/(v.videoWidth||480));c.width=W;c.height=H;const ctx=c.getContext('2d');
-  const out=[];
-  for(let i=0;i<N;i++){const t=span*(i+.5)/N;await new Promise(r=>{let done=false;const f=()=>{if(!done){done=true;r()}};v.onseeked=f;setTimeout(f,1500);v.currentTime=t});ctx.drawImage(v,0,0,W,H);out.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.8)))}
-  v.currentTime=0;if(d>60)toast('長い動画なので、最初の60秒を見ます');return out.filter(Boolean);
+  if(!isFinite(v.duration)||v.duration<=0)throw new Error('dur');return v;
+}
+// 動きが大きく続いている区間（＝筋トレしている部分）を探す
+async function findActive(v,onp){
+  const d=v.duration;if(d<4)return [0,d];
+  const step=Math.max(.25,d/90),n=Math.floor(d/step),c=document.createElement('canvas'),w=48,h=Math.max(8,Math.round(48*(v.videoHeight||640)/(v.videoWidth||480)));c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});
+  let prev=null;const m=[];
+  for(let i=0;i<n;i++){await seekTo(v,i*step+step/2);ctx.drawImage(v,0,0,w,h);const px=ctx.getImageData(0,0,w,h).data,g=new Float32Array(w*h);for(let j=0;j<w*h;j++)g[j]=px[j*4]*.3+px[j*4+1]*.59+px[j*4+2]*.11;
+    if(prev){let e=0;for(let j=0;j<g.length;j++)e+=Math.abs(g[j]-prev[j]);m.push(e/g.length)}else m.push(0);prev=g;onp&&onp(i/n)}
+  m[0]=m[1]||0;
+  const k=Math.max(1,Math.round(1.5/step)),sm=m.map((_,i)=>{let a=0,c2=0;for(let j=i-k;j<=i+k;j++)if(j>=0&&j<m.length){a+=m[j];c2++}return a/c2});
+  const sorted=[...sm].sort((x,y)=>x-y),lo=sorted[Math.floor(sorted.length*.2)],hi=sorted[Math.floor(sorted.length*.9)];
+  if(hi-lo<.6)return [0,d];// ほとんど動きがない／ずっと同じくらい動いている
+  const th=lo+(hi-lo)*.35;let best=null,cur=null;
+  sm.forEach((x,i)=>{if(x>=th){if(!cur)cur={a:i,b:i,s:0};cur.b=i;cur.s+=x-th}else if(cur){if(!best||cur.s>best.s)best=cur;cur=null}});
+  if(cur&&(!best||cur.s>best.s))best=cur;if(!best)return [0,d];
+  // 小さな途切れはつなぐ
+  let a=best.a,b=best.b;const gap=Math.round(2/step);
+  for(let ext=true;ext;){ext=false;for(let j=b+1;j<=Math.min(sm.length-1,b+gap);j++)if(sm[j]>=th){b=j;ext=true}for(let j=a-1;j>=Math.max(0,a-gap);j--)if(sm[j]>=th){a=j;ext=true}}
+  let t0=Math.max(0,a*step),t1=Math.min(d,(b+1)*step);if(t1-t0<2){const mid=(t0+t1)/2;t0=Math.max(0,mid-1.5);t1=Math.min(d,mid+1.5)}
+  return [t0,t1];
+}
+async function framesIn(v,t0,t1,N){
+  const c=document.createElement('canvas'),W=Math.min(480,v.videoWidth||480),H=Math.round(W*(v.videoHeight||640)/(v.videoWidth||480));c.width=W;c.height=H;const ctx=c.getContext('2d');const out=[];
+  for(let i=0;i<N;i++){await seekTo(v,t0+(t1-t0)*(i+.5)/N);ctx.drawImage(v,0,0,W,H);out.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.8)))}
+  await seekTo(v,t0);return out.filter(Boolean);
+}
+const fmtT=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+function showRange(){$('trsl').textContent=fmtT(+$('trs').value);$('trel').textContent=fmtT(+$('tre').value)}
+async function cutFrames(){
+  const v=$('trvid'),t0=+$('trs').value,t1=+$('tre').value;
+  $('trframes').innerHTML='<p class="empty" style="grid-column:1/-1">コマを切り出し中…</p>';$('trgo').disabled=true;
+  TR.blobs=await framesIn(v,t0,t1,8);TR.range=[t0,t1];
+  $('trframes').innerHTML=TR.blobs.map((b,i)=>`<img alt="${i+1}コマ目" src="${URL.createObjectURL(b)}">`).join('');$('trgo').disabled=!TR.blobs.length;
 }
 async function onVideo(e){
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
-  $('trout').innerHTML='';$('trprev').hidden=false;$('trframes').innerHTML='<p class="empty">動画を読み込み中…</p>';$('trgo').disabled=true;
-  try{TR.blobs=await grabFrames(f);$('trframes').innerHTML=TR.blobs.map(b=>`<img alt="" src="${URL.createObjectURL(b)}">`).join('');$('trgo').disabled=false;$('trgo').scrollIntoView({block:'nearest',behavior:'smooth'})}
-  catch(err){TR.blobs=[];$('trframes').innerHTML='<p class="empty">この動画は読み込めませんでした。別の動画（mp4やmov）で試してください。</p>'}
+  $('trout').innerHTML='';$('trprev').hidden=false;$('trrange').hidden=true;$('trframes').innerHTML='<p class="empty" style="grid-column:1/-1">動画を読み込み中…</p>';$('trgo').disabled=true;
+  try{
+    const v=await loadVid(f),d=v.duration;
+    const [t0,t1]=await findActive(v,p=>{$('trframes').innerHTML=`<p class="empty" style="grid-column:1/-1">筋トレしている部分を探しています… ${Math.round(p*100)}%</p>`});
+    const auto=t1-t0<d-.5;
+    for(const id of ['trs','tre'])$(id).max=d.toFixed(1);$('trs').value=t0.toFixed(1);$('tre').value=t1.toFixed(1);showRange();
+    $('trauto').textContent=auto?'筋トレをしている部分を自動で見つけました。ずれていたら動かしてください。':'動画全体から切り出しました。筋トレしている部分だけにしたい時は動かしてください。';
+    $('trrange').hidden=false;await cutFrames();$('trgo').scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'});
+  }catch(err){TR.blobs=[];$('trframes').innerHTML='<p class="empty" style="grid-column:1/-1">この動画は読み込めませんでした。別の動画（mp4やmov）で試してください。</p>'}
 }
+$('trs').addEventListener('input',()=>{if(+$('trs').value>+$('tre').value-1)$('trs').value=Math.max(0,+$('tre').value-1);showRange();$('trvid').currentTime=+$('trs').value});
+$('tre').addEventListener('input',()=>{if(+$('tre').value<+$('trs').value+1)$('tre').value=Math.min(+$('tre').max,+$('trs').value+1);showRange();$('trvid').currentTime=+$('tre').value});
+$('trre').addEventListener('click',cutFrames);
 $('trcam').addEventListener('change',onVideo);$('trlib').addEventListener('change',onVideo);
 function trPrompt(ex,n){const g=GUIDE[gkey(ex)];
   return `あなたは筋トレアプリ「ツヅキン」のAIトレーナーです。添付の画像${n}枚は、ユーザーが「${ex}」を行っている動画から時間順に切り出した静止画です。
@@ -1433,15 +1472,23 @@ function showResult(ex,j){
 }
 $('trgo').addEventListener('click',trCheck);
 async function trWeb(ex){
-  // ウェブ版：6コマを1枚の画像にまとめて保存し、質問文入りのChatGPTを開く
-  const imgs=await Promise.all(TR.blobs.map(b=>createImageBitmap(b))),w=imgs[0].width,h=imgs[0].height,c=document.createElement('canvas');c.width=w*3;c.height=h*2;const ctx=c.getContext('2d');
-  imgs.forEach((im,i)=>{ctx.drawImage(im,(i%3)*w,Math.floor(i/3)*h,w,h);ctx.fillStyle='#e0301e';ctx.fillRect((i%3)*w,Math.floor(i/3)*h,40,40);ctx.fillStyle='#fff';ctx.font='bold 28px sans-serif';ctx.fillText(String(i+1),(i%3)*w+11,Math.floor(i/3)*h+31)});
-  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85)),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`ツヅキン_${ex}_フォーム.jpg`;document.body.append(a);a.click();a.remove();
+  // ウェブ版：コマを1枚の画像にまとめ、共有メニューからChatGPTアプリへ画像と質問文を一緒に送る
+  const imgs=await Promise.all(TR.blobs.map(b=>createImageBitmap(b))),cols=4,rows=Math.ceil(imgs.length/cols),w=imgs[0].width,h=imgs[0].height,c=document.createElement('canvas');c.width=w*cols;c.height=h*rows;const ctx=c.getContext('2d');ctx.fillStyle='#000';ctx.fillRect(0,0,c.width,c.height);
+  imgs.forEach((im,i)=>{const x=(i%cols)*w,y=Math.floor(i/cols)*h;ctx.drawImage(im,x,y,w,h);ctx.fillStyle='#e0301e';ctx.fillRect(x,y,44,44);ctx.fillStyle='#fff';ctx.font='bold 30px sans-serif';ctx.fillText(String(i+1),x+13,y+33)});
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85)),file=new File([blob],`tsuzukin_form.jpg`,{type:'image/jpeg'}),url=URL.createObjectURL(blob);
   const g=GUIDE[gkey(ex)];
-  const p=`添付した画像は、私が「${ex}」をしている動画から時間順に切り出した6コマ（左上から1→6）です。筋トレのトレーナーとしてフォームを判定してください。\n${g?`正しいやり方：${g.st.join(' / ')}\nよくあるNG：${g.ng.join(' / ')}\n`:''}答え方：1行目に「点数：○点（100点満点）」、次に「良いところ」を最大3つ、「直すところと直し方」を重要な順に最大3つ、最後に「次のセットで意識する一言」。画像で確認できることだけを書き、ケガにつながりそうな点があれば注意してください。日本語で。`;
-  $('trout').innerHTML=`<div class="card trres"><b>ChatGPTでフォームを見てもらう</b><ol style="margin:8px 0 0;padding-left:20px;font-size:14px"><li>6コマをまとめた画像を保存しました（保存されない時は下の画像を長押しして保存）</li><li>下のボタンでChatGPTを開く（質問文は入力済み）</li><li>保存した画像を添付して送信</li></ol><img src="${url}" alt="6コマの画像" style="width:100%;border-radius:10px;margin-top:10px"><a class="big" style="display:grid;place-items:center;text-decoration:none" href="${gptURL(p)}" target="_blank" rel="noopener">ChatGPTを開く</a></div>`;
+  const p=`この画像は、私が「${ex}」をしている動画から時間順に切り出した${imgs.length}コマです（番号の順）。筋トレのトレーナーとしてフォームを判定してください。\n${g?`正しいやり方：${g.st.join(' / ')}\nよくあるNG：${g.ng.join(' / ')}\n`:''}答え方：1行目に「点数：○点（100点満点）」、次に「良いところ」を最大3つ、「直すところと直し方」を重要な順に最大3つ、最後に「次のセットで意識する一言」。画像で確認できることだけを書き、ケガにつながりそうな点があれば注意してください。日本語で。`;
+  const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+  $('trout').innerHTML=`<div class="card trres"><b>ChatGPTでフォームを見てもらう</b>
+  <p style="font-size:13px;color:var(--mute);margin:6px 0 0">ChatGPTのサイトには動画を直接送れないので、筋トレしている部分から切り出した${imgs.length}コマを1枚の画像にまとめました。</p>
+  ${canShare?`<ol style="margin:8px 0 0;padding-left:20px;font-size:14px"><li>下の「ChatGPTに送る」を押す</li><li>出てきたメニューから<b>ChatGPT</b>を選ぶ（アプリが必要です）</li><li>画像と質問文が入った状態になるので、そのまま送信</li></ol><button class="big" id="trshare" type="button">ChatGPTに送る</button><p style="font-size:12px;color:var(--mute);margin:6px 0 0">質問文が入っていない時は、入力欄を長押しして「ペースト」してください（コピー済みです）。</p>`
+  :`<ol style="margin:8px 0 0;padding-left:20px;font-size:14px"><li>下の画像を長押しして保存（パソコンは「画像を保存」を押す）</li><li>「ChatGPTを開く」を押す（質問文は入力済み）</li><li>保存した画像を添付して送信</li></ol>`}
+  <img src="${url}" alt="切り出したコマをまとめた画像" style="width:100%;border-radius:10px;margin-top:10px">
+  <div class="trbtns" style="margin-top:8px"><a class="ghost" style="display:grid;place-items:center;text-decoration:none" href="${url}" download="tsuzukin_form.jpg">画像を保存</a><a class="ghost" style="display:grid;place-items:center;text-decoration:none" href="${gptURL(p)}" target="_blank" rel="noopener">ChatGPTを開く</a></div></div>`;
+  const sb=$('trshare');if(sb)sb.onclick=async()=>{try{await navigator.clipboard.writeText(p)}catch(e){}try{await navigator.share({files:[file],text:p})}catch(e){if(e&&e.name!=='AbortError')toast('共有できませんでした。画像を保存して送ってください')}};
   $('trout').scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'});
 }
+
 $('tsub').addEventListener('click',e=>{const b=e.target.closest('[data-ts]');if(!b)return;S.tsub=b.dataset.ts;save();renderTrainer()});
 $('trout').addEventListener('click',e=>{if(e.target.id!=='trask')return;const c=(S.checks||[]).slice(-1)[0];if(!c)return;S.tsub='chat';save();renderTrainer();
   $('q').value=`さっきの${c.ex}のフォームチェック（${c.score}点）で「${(c.fix&&c.fix[0])||'直す点'}」と言われました。直すための練習方法や、軽くする重さの目安を教えてください。`;$('q').focus();window.scrollTo(0,document.body.scrollHeight)});
