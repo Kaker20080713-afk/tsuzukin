@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ツヅキン</title>
-<meta name="description" content="筋トレを続けるための習慣化アプリ。今日のメニュー、AIトレーナーのフォームチェック、トレに合わせた献立まで無料で使えます。">
+<meta name="description" content="AIトレーナーがあなたのフォームを直す筋トレアプリ。動画を撮るだけで100点満点の採点と直し方がわかる。休んでも続く記録、種目ごとの成長グラフ、トレに合わせたごはんも。無料・登録なし。">
 <meta name="theme-color" content="#e0301e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -13,8 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ツヅキン">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta property="og:title" content="ツヅキン｜筋トレ記録・習慣化アプリ">
-<meta property="og:description" content="動画を撮るとAIがフォームをチェック。休む日も責めない、続けるための筋トレアプリ。">
+<meta property="og:title" content="ツヅキン｜AIトレーナーがフォームを直す筋トレアプリ">
+<meta property="og:description" content="AIトレーナーがあなたのフォームを直す。動画を撮るだけで採点と改善ポイントがわかる、続けるための筋トレアプリ。">
 <meta property="og:image" content="https://kaker20080713-afk.github.io/tsuzukin/og-image.png">
 <meta property="og:url" content="https://kaker20080713-afk.github.io/tsuzukin/">
 <meta property="og:type" content="website">
@@ -79,7 +79,7 @@ ul.log .w{font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
 .back{background:var(--red2);border-radius:16px;padding:12px 14px;margin-top:12px;font-size:15px}
 .back b{font:18px/1.2 "Dela Gothic One",sans-serif;display:block;margin-bottom:2px}
 .heat{display:grid;grid-template-columns:auto repeat(12,minmax(0,1fr));gap:4px;font-size:12px;color:var(--mute)}
-.heat i{aspect-ratio:1;border-radius:4px;background:var(--line)}
+.heat i{aspect-ratio:1;border-radius:4px;background:var(--line);cursor:pointer}.heat i.sel{outline:2px solid var(--red);outline-offset:1px}.prevh{margin-top:10px;padding:10px 12px;border-radius:12px;background:#f3eee8;font-size:13px}.prevh b{font-size:14px}.prevh .pb{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.prevh .pb button{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font:700 13px "Noto Sans JP";color:var(--ink);cursor:pointer}.plates{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:8px}.plates i{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 4px;border-radius:6px;font:700 11px "Noto Sans JP";font-style:normal;color:#fff}.vol{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--mute)}.vol b{color:var(--ink);font-size:15px}.exsel{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font:15px "Noto Sans JP";padding:0 10px;color:var(--ink)}.exstat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;text-align:center}.exstat div{background:#f3eee8;border-radius:10px;padding:8px 4px}.exstat b{display:block;font:20px "Dela Gothic One"}.exstat span{font-size:11px;color:var(--mute)}.exhist{list-style:none;padding:0;margin:10px 0 0;font-size:13px}.exhist li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.exhist li span:last-child{text-align:right;color:var(--mute)}.dayv{margin-top:10px;font-size:14px}.dayv ul{list-style:none;padding:0;margin:6px 0 0}.dayv li{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line)}
 .heat i.on{background:var(--red)}.heat i.today{outline:2px solid var(--ink)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .goal button{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:900;font-size:20px;cursor:pointer}
@@ -301,7 +301,9 @@ nav.tabs button.tmid{white-space:nowrap}
       <button class="add" aria-label="セットを追加">＋</button>
     </form>
     <datalist id="exl"></datalist>
+    <div class="prevh" id="prevh" hidden></div>
     <ul class="log" id="sets"></ul>
+    <div class="vol" id="vol" hidden></div>
   </div>
   <p class="note">コンディションは「回復48〜72時間・2週間以上空くと落ち始める」という一般的な目安です。痛みや体調不良があるときは休んでください。</p>
 </section>
@@ -392,8 +394,10 @@ nav.tabs button.tmid{white-space:nowrap}
     </details>
     <p class="note" style="margin-top:6px">ホームでベンチプレス・スクワット・デッドリフトを記録すると自動で反映されます。推定MAXは「重量×(1＋回数÷30)」で出した目安で、1回だけ挙げられる重さの予想です。</p>
   </div>
+  <h2>種目ごとの成長</h2>
+  <div class="card"><select class="exsel" id="exsel" aria-label="種目を選ぶ"></select><div id="exview"></div></div>
   <h2>12週間の記録</h2>
-  <div class="card"><div class="heat" id="heat"></div></div>
+  <div class="card"><div class="heat" id="heat"></div><div class="dayv" id="dayv"><p class="note" style="margin:0">マスをタップすると、その日の記録が見られます。</p></div></div>
   <h2>週の目標</h2>
   <div class="card row goal">
     <span>週に何回トレする？</span>
@@ -567,6 +571,7 @@ function renderHome(){
   const used=new Set(BASE_EX);for(const k in S.logs)for(const s of S.logs[k].sets||[])used.add(s.ex);
   $('exl').innerHTML=[...used].map(e=>`<option value="${esc(e)}">`).join('');
   $('sets').innerHTML=d.sets.length?d.sets.map((s,i)=>{const pb=best(s.ex),pr=pb>0&&s.kg>pb;return `<li><span class="n">${esc(s.ex)}${pr?'<span class="pr">自己ベスト</span>':''}</span><span class="w">${esc(s.kg)}kg × ${esc(s.reps)}</span><button class="x" data-i="${i}" aria-label="削除">×</button></li>`}).join(''):'<li style="border:0"><p class="empty">セットを1つでも書けば、今日はトレ日です。</p></li>';
+  renderVol();renderPrev();
 }
 
 /* ---------- ごはん ---------- */
@@ -713,11 +718,66 @@ function renderBig3(){
     return `<div class="lift"><div><h3>${n}</h3><div class="e">${r5(e)}kg</div><div class="sm2">最高 ${x.top.kg}kg×${x.top.r}回・体重比 ×${(e/S.body.w).toFixed(2)}</div></div>${spark(x.hist)}<div class="nx">${goal?`<div class="row" style="font-size:13px"><span>${goal===pg?'3か月目標 ':''}${goal}kgまで</span><b>あと${r5(goal-e)}kg</b></div><div class="meter"><i style="width:${pct}%"></i></div>`:'<b style="font-size:13px">目標をすべて達成！</b>'}</div></div>`}).join('');
 }
 
+/* ---------- 記録：種目ごと・日ごと ---------- */
+const LG={day:null,ex:null};
+const sessions=ex=>{const out=[];for(const k of Object.keys(S.logs).sort()){const a=(S.logs[k].sets||[]).filter(x=>x.ex===ex);if(a.length)out.push({d:k,sets:a,top:a.reduce((b,x)=>x.kg>b.kg||(x.kg===b.kg&&x.reps>b.reps)?x:b),e:Math.max(...a.map(x=>e1(x.kg,x.reps))),v:a.reduce((t,x)=>t+x.kg*x.reps,0)})}return out};
+const mmdd=k=>k.slice(5).replace('-','/');
+function lineChart(pts,unit){
+  if(pts.length<2)return '<p class="note" style="margin:10px 0 0">2回以上記録するとグラフが出ます。</p>';
+  const W=320,H=130,P=26,ys=pts.map(p=>p.y),mn=Math.min(...ys),mx=Math.max(...ys),rg=mx-mn||1,X=i=>P+(W-P-8)*i/(pts.length-1),Y=v=>H-18-(H-34)*(v-mn)/rg;
+  const d=pts.map((p,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(p.y).toFixed(1)}`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;margin-top:10px" role="img" aria-label="推定MAXの推移"><text x="2" y="${Y(mx)+4}" font-size="10" fill="#8a817a">${Math.round(mx)}</text><text x="2" y="${Y(mn)+4}" font-size="10" fill="#8a817a">${Math.round(mn)}</text><path d="${d}" fill="none" stroke="#e0301e" stroke-width="2.5" stroke-linejoin="round"/>${pts.map((p,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="3" fill="#e0301e"/>`).join('')}<text x="${P}" y="${H-3}" font-size="10" fill="#8a817a">${mmdd(pts[0].d)}</text><text x="${W-8}" y="${H-3}" font-size="10" fill="#8a817a" text-anchor="end">${mmdd(pts.at(-1).d)}</text></svg>`;
+}
+function renderEx(){
+  const cnt={};for(const k in S.logs)for(const x of S.logs[k].sets||[])cnt[x.ex]=(cnt[x.ex]||0)+1;
+  const list=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+  if(!list.length){$('exsel').hidden=true;$('exview').innerHTML='<p class="empty" style="margin:0">ホームでセットを記録すると、種目ごとの伸びがここに出ます。</p>';return}
+  $('exsel').hidden=false;if(!list.includes(LG.ex))LG.ex=list[0];
+  $('exsel').innerHTML=list.map(e=>`<option ${e===LG.ex?'selected':''}>${esc(e)}</option>`).join('');
+  const ss=sessions(LG.ex),best=ss.reduce((b,x)=>x.e>b.e?x:b,ss[0]),last=ss.at(-1),first=ss[0];
+  const g=ss.length>1?Math.round((last.e-first.e)/first.e*100):0;
+  $('exview').innerHTML=`<div class="exstat"><div><b>${r5(best.e)}</b><span>推定MAX kg</span></div><div><b>${best.top.kg}</b><span>最高重量 kg</span></div><div><b style="color:${g>0?'#1a8f4c':'inherit'}">${g>0?'+':''}${g}%</b><span>最初から</span></div></div>
+  ${lineChart(ss.slice(-20).map(x=>({d:x.d,y:x.e})))}
+  <ul class="exhist">${ss.slice(-6).reverse().map(x=>`<li><span>${mmdd(x.d)}</span><span>${x.sets.map(y=>`${y.kg}×${y.reps}`).join('　')}</span></li>`).join('')}</ul>`;
+}
+function renderDay(){
+  const k=LG.day,el=$('dayv');if(!k){return}
+  const l=S.logs[k],dt=parse(k),lbl=`${dt.getMonth()+1}月${dt.getDate()}日（${'日月火水木金土'[dt.getDay()]}）`;
+  if(!l||!trained(k)){el.innerHTML=`<b>${lbl}</b><p class="empty" style="margin:4px 0 0">この日の記録はありません。</p>`;return}
+  const v=(l.sets||[]).reduce((t,x)=>t+x.kg*x.reps,0);
+  el.innerHTML=`<b>${lbl}</b>${(l.parts||[]).length?`　<span class="sub">${l.parts.join('・')}</span>`:''}${(l.sets||[]).length?`<ul>${l.sets.map(x=>`<li><span>${esc(x.ex)}</span><span>${x.kg}kg × ${x.reps}</span></li>`).join('')}</ul><p class="note" style="margin:6px 0 0">総重量 ${fmt(Math.round(v))}kg・${l.sets.length}セット</p>`:'<p class="empty" style="margin:4px 0 0">トレした日（セットの記録なし）</p>'}`;
+}
+$('exsel').addEventListener('change',e=>{LG.ex=e.target.value;renderEx()});
+$('heat').addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(!c)return;LG.day=c.dataset.k;for(const x of $('heat').querySelectorAll('.sel'))x.classList.remove('sel');c.classList.add('sel');renderDay()});
+
+/* ---------- ホーム：前回の記録・プレート計算・総重量 ---------- */
+const PLATE=[[25,'#d23b2f'],[20,'#2f6fd6'],[15,'#e3a614'],[10,'#1a8f4c'],[5,'#555'],[2.5,'#888'],[1.25,'#aaa']];
+function plates(kg,bar=20){let side=(kg-bar)/2;if(side<0)return null;const out=[];for(const [p,c] of PLATE){while(side>=p-1e-6){out.push([p,c]);side-=p}}return {out,left:Math.round(side*100)/100}}
+const isBar=ex=>/ベンチプレス|スクワット|デッドリフト|バーベル|ショルダープレス|ロウ/.test(ex)&&!/ダンベル|マシン|スミス|ケーブル/.test(ex);
+function renderPrev(){
+  const ex=$('ex').value.trim(),el=$('prevh');LG.pex=ex;if(!ex){el.hidden=true;return}
+  const ss=sessions(ex).filter(x=>x.d<today()),last=ss.at(-1),kg=parseFloat($('kg').value);
+  let h='';
+  if(last)h+=`<b>前回（${mmdd(last.d)}）</b>　${last.sets.map(y=>`${y.kg}kg×${y.reps}`).join('、')}<br><span style="color:var(--mute)">推定MAX ${r5(Math.max(...ss.map(x=>x.e)))}kg</span>`;
+  else h+=`<b>${esc(ex)}</b>　はじめての記録です`;
+  h+='<div class="pb">';if(last)h+=`<button type="button" id="same">前回と同じ（${last.top.kg}kg×${last.top.reps}）</button>`;
+  if(isBar(ex)&&kg>20)h+=`<button type="button" id="plbtn" aria-expanded="false">プレート計算</button>`;h+='</div>';
+  if(isBar(ex)&&kg>20&&LG.pl){const r=plates(kg);if(r)h+=`<div class="plates"><span style="font-size:12px">片側（バー20kg）：</span>${r.out.map(([p,c])=>`<i style="background:${c}">${p}</i>`).join('')||'なし'}${r.left?`<span style="font-size:12px;color:var(--mute)">＋${r.left}kg 足りない</span>`:''}</div>`}
+  el.innerHTML=h;el.hidden=false;
+}
+function renderVol(){const d=curDay(),el=$('vol');if(!d.sets.length){el.hidden=true;return}
+  const v=d.sets.reduce((t,x)=>t+x.kg*x.reps,0),exs=new Set(d.sets.map(x=>x.ex)).size;
+  el.innerHTML=`<span>今日：${exs}種目・${d.sets.length}セット</span><span>総重量 <b>${fmt(Math.round(v))}kg</b></span>`;el.hidden=false}
+$('ex').addEventListener('input',renderPrev);$('ex').addEventListener('change',()=>{if($('ex').value.trim()!==LG.pex)renderPrev()});$('kg').addEventListener('input',()=>{if(LG.pl||$('plbtn')||isBar($('ex').value))renderPrev()});
+$('prevh').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='same'){const l=sessions($('ex').value.trim()).filter(x=>x.d<today()).at(-1);if(l){$('kg').value=l.top.kg;$('reps').value=l.top.reps;renderPrev();$('reps').focus()}}
+  if(b.id==='plbtn'){LG.pl=!LG.pl;renderPrev()}});
+
 /* ---------- 記録 ---------- */
 function renderLog(){
   const m=monday(new Date()),start=addD(m,-77),t=today();let h='';
-  ['月','火','水','木','金','土','日'].forEach((w,r)=>{h+=`<span>${w}</span>`;for(let c=0;c<12;c++){const k=dkey(addD(start,c*7+r));h+=`<i class="${trained(k)?'on':''} ${k===t?'today':''}" title="${k}"></i>`}});
-  $('heat').innerHTML=h;renderBig3();renderShare();renderWeight();
+  ['月','火','水','木','金','土','日'].forEach((w,r)=>{h+=`<span>${w}</span>`;for(let c=0;c<12;c++){const k=dkey(addD(start,c*7+r));h+=`<i class="${trained(k)?'on':''} ${k===t?'today':''} ${k===LG.day?'sel':''}" title="${k}" data-k="${k}"></i>`}});
+  $('heat').innerHTML=h;renderEx();renderDay();renderBig3();renderShare();renderWeight();
   const pf=S.profile;$('myplan').innerHTML=pf?`<div class="row"><b>週${pf.days}回・${PLACES[pf.place][0]}</b><span class="sub">${GOALS[pf.goal][0]}</span></div><ul class="sched">${[1,2,3,4,5,6,0].map(wd=>{const i=DAYMAP[pf.days].indexOf(wd),ws=buildWorkouts(pf);return `<li><b>${WD[wd]}</b>${i<0?'<span class="off">休み</span>':`<span>${ws[i].name}：${ws[i].parts.join('・')}</span>`}</li>`}).join('')}</ul><button class="ghost" id="redo" style="margin-top:10px">質問に答え直して計画を作り直す</button>`:`<p class="empty" style="margin-top:0">まだ計画がありません。</p><button class="big" id="redo">1分で計画を作る</button>`;$('goal').textContent=S.goal+'回';
   $('want').textContent=S.want?'「使いたい」を記録しました':'リリースされたら使いたい';
 }
@@ -758,7 +818,7 @@ $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComp
 $('gm').addEventListener('click',()=>{S.goal=Math.max(1,S.goal-1);save();render()});
 $('gp').addEventListener('click',()=>{S.goal=Math.min(7,S.goal+1);save();render()});
 document.addEventListener('click',e=>{const t=e.target.closest('#redo,#obstart');if(t)openOB(t.id==='redo'&&S.profile?'name':'welcome')});
-$('menu').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(!b)return;const ex=b.dataset.ex,w=todayWorkout()?.w.ex.find(x=>x.n===ex),tg=w?nextTarget(ex,w.sr):null,last=tg;$('ex').value=ex;$('kg').value=tg?tg.kg:'';$('reps').value=tg?tg.reps:'';$('setf').scrollIntoView({behavior:calm()?'auto':'smooth',block:'center'});setTimeout(()=>$(last?'reps':'kg').focus({preventScroll:true}),300)});
+$('menu').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(!b)return;const ex=b.dataset.ex,w=todayWorkout()?.w.ex.find(x=>x.n===ex),tg=w?nextTarget(ex,w.sr):null,last=tg;$('ex').value=ex;$('kg').value=tg?tg.kg:'';$('reps').value=tg?tg.reps:'';renderPrev();$('setf').scrollIntoView({behavior:calm()?'auto':'smooth',block:'center'});setTimeout(()=>$(last?'reps':'kg').focus({preventScroll:true}),300)});
 {let armed=false;$('wipe').addEventListener('click',e=>{if(!armed){armed=true;e.target.textContent='本当に消す？もう一度押すと消えます';setTimeout(()=>{armed=false;e.target.textContent='すべてのデータを消す'},4000);return}try{localStorage.removeItem(KEY)}catch(x){}location.hash='';location.reload()})}
 $('want').addEventListener('click',()=>{S.want=true;save();render();toast('ありがとう！')});
 
@@ -788,7 +848,7 @@ const WORRIES={habit:['続かない','三日坊主になりがち'],what:['何�
 const TIPS={habit:'まずは週の回数ぶんプレートを埋めるだけでOK。休んでも連続記録は切れません。10日あいても「おかえり」と迎えます。',what:'ホームに毎日「今日のメニュー」が出ます。上から順にやって、重さと回数を書くだけです。',food:'「ごはん」タブで冷蔵庫の食材を選ぶと、今日のトレに合うごはんと1週間の献立が出ます。',plateau:'BIG3の推定MAXと3か月目標を記録タブに出しました。前回より1回・2.5kgでも増やせたら勝ちです。'};
 let OB=null;
 const draft=()=>OB.d;
-function obSteps(){const d=draft(),s=['welcome','f1','f2','f3','name','goal','exp','place','days','body'];if(d.place==='gym')s.push('big3');s.push('worry','build','result');return s}
+function obSteps(){const d=draft(),s=['welcome','f0','f1','f2','f3','name','goal','exp','place','days','body'];if(d.place==='gym')s.push('big3');s.push('worry','build','result');return s}
 function openOB(from='welcome'){
   const pf=S.profile||{};
   OB={d:{name:pf.name||'',goal:pf.goal||'',exp:pf.exp??null,place:pf.place||'',days:pf.days||null,sex:pf.sex||'',age:pf.age||'',h:pf.h||'',w:S.body.w||'',bench:'',squat:'',dead:'',worry:pf.worry||''},i:0,dir:1};
@@ -804,13 +864,14 @@ function obRender(){
   const st=obSteps(),key=st[OB.i],d=draft(),body=$('obbody'),qs=st.slice(4,-2),qi=qs.indexOf(key);
   $('obprog').style.width=key==='welcome'?'0%':Math.round(OB.i/(st.length-1)*100)+'%';
   $('obback').disabled=OB.i===0||key==='build'||key==='result';
-  $('obskip').hidden=!['f1','f2','f3'].includes(key);
+  $('obskip').hidden=!['f0','f1','f2','f3'].includes(key);
   let h='',btn='次へ',ok=true;
   const q=t=>`<p class="lead" style="margin:0 0 4px">質問 ${qi+1} / ${qs.length}</p><h1>${t}</h1>`;
-  if(key==='welcome'){h=`<div class="welcome"><svg class="plate-spin" width="120" height="120" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#e0301e"/><circle cx="100" cy="100" r="70" fill="none" stroke="#fff" stroke-width="22" stroke-dasharray="100 10"/><circle cx="100" cy="100" r="18" fill="#fff"/></svg><div class="logo">ツヅキン</div><p class="lead" style="font-size:18px;margin:4px 0 0">休む日も、続いてる。</p><p class="lead">筋トレを「続ける」ためのアプリ</p></div>`;btn='はじめる'}
-  else if(key==='f1'){h=`<span class="feat">できること 1</span><h1>どこを鍛えるか、もう迷わない</h1><div class="art">${ART.f1}</div><p class="lead">胸・背中・脚など部位ごとに「最後に鍛えてから何日か」を出して、鍛えどきとピンチを教えます。毎日「今日のメニュー」も出ます。</p>`}
-  else if(key==='f2'){h=`<span class="feat">できること 2</span><h1>休んでも、連続記録は切れない</h1><div class="art">${ART.f2}</div><p class="lead">毎日ではなく「週◯回」でプレートを埋めていきます。BIG3の推定MAXと合計も、伸びるたびにお知らせします。</p>`}
-  else if(key==='f3'){h=`<span class="feat">できること 3</span><h1>トレに合わせて、ごはんも決まる</h1><div class="art">${ART.f3}</div><p class="lead">冷蔵庫の食材から今日のごはんと1週間の献立・買い物リストを作ります。食事や睡眠、やる気の悩みはAIトレーナーに相談できます。</p>`;btn='計画を作る'}
+  if(key==='welcome'){h=`<div class="welcome"><svg class="plate-spin" width="120" height="120" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#e0301e"/><circle cx="100" cy="100" r="70" fill="none" stroke="#fff" stroke-width="22" stroke-dasharray="100 10"/><circle cx="100" cy="100" r="18" fill="#fff"/></svg><div class="logo">ツヅキン</div><p class="lead" style="font-size:19px;margin:6px 0 0;color:var(--ink);font-weight:800">AIトレーナーが、<br>あなたのフォームを直す。</p><p class="lead">動画を撮るだけ。休んでも続く筋トレアプリ</p></div>`;btn='はじめる'}
+  else if(key==='f0'){h=`<span class="feat">できること 1</span><h1>AIトレーナーが、あなたのフォームを直す</h1><div class="art"><svg viewBox="0 0 240 150" width="100%" style="max-width:300px" aria-hidden="true"><rect x="20" y="10" width="92" height="130" rx="14" fill="#1a1614"/><rect x="27" y="20" width="78" height="110" rx="8" fill="#3a3330"/><circle cx="66" cy="44" r="8" fill="#fff"/><path d="M66 52v30M66 82l-14 26M66 82l12 26M66 60l-16 10M66 60l16 10" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M50 98l-6 12" stroke="#e0301e" stroke-width="6" stroke-linecap="round"/><circle cx="44" cy="112" r="9" fill="none" stroke="#e0301e" stroke-width="3"/><path d="M118 75h22" stroke="#e0301e" stroke-width="4" stroke-linecap="round"/><path d="M134 67l8 8-8 8" fill="none" stroke="#e0301e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="148" y="14" width="84" height="122" rx="14" fill="#fff" stroke="#e8e1d9" stroke-width="2"/><circle cx="190" cy="50" r="24" fill="none" stroke="#f3eee8" stroke-width="8"/><circle cx="190" cy="50" r="24" fill="none" stroke="#1a8f4c" stroke-width="8" stroke-dasharray="122 151" transform="rotate(-90 190 50)" stroke-linecap="round"/><text x="190" y="57" text-anchor="middle" font-family="Dela Gothic One" font-size="18" fill="#1a1614">81</text><rect x="160" y="86" width="60" height="8" rx="4" fill="#e8e1d9"/><rect x="160" y="100" width="48" height="8" rx="4" fill="#e8e1d9"/><rect x="160" y="114" width="56" height="8" rx="4" fill="#fde3df"/></svg></div><p class="lead">トレーニングの動画を撮るだけ。AIがフォームを100点満点で採点して、「どこを・どう直すか」を教えてくれます。点数の伸びも記録されるので、上達が目に見えます。</p>`}
+  else if(key==='f1'){h=`<span class="feat">できること 2</span><h1>どこを鍛えるか、もう迷わない</h1><div class="art">${ART.f1}</div><p class="lead">胸・背中・脚など部位ごとに「最後に鍛えてから何日か」を出して、鍛えどきとピンチを教えます。毎日「今日のメニュー」も出ます。</p>`}
+  else if(key==='f2'){h=`<span class="feat">できること 3</span><h1>休んでも、連続記録は切れない</h1><div class="art">${ART.f2}</div><p class="lead">毎日ではなく「週◯回」でプレートを埋めていきます。BIG3の推定MAXと合計も、伸びるたびにお知らせします。</p>`}
+  else if(key==='f3'){h=`<span class="feat">できること 4</span><h1>トレに合わせて、ごはんも決まる</h1><div class="art">${ART.f3}</div><p class="lead">冷蔵庫の食材から今日のごはんと1週間の献立・買い物リストを作ります。食事や睡眠、やる気の悩みはAIトレーナーに相談できます。</p>`;btn='計画を作る'}
   else if(key==='name'){h=q('なんて呼べばいい？')+`<p class="lead">ニックネームでOK。空欄でも進めます。</p><input id="obname" maxlength="12" placeholder="例：たろう" value="${esc(d.name)}" autocomplete="nickname">`}
   else if(key==='goal'){h=q('いちばんの目的は？')+`<div class="opts">${Object.entries(GOALS).map(([k,v])=>opt('goal',k,v)).join('')}</div>`;ok=!!d.goal}
   else if(key==='exp'){h=q('筋トレ歴は？')+`<div class="opts">${EXPS.map((t,i)=>opt('exp',i,[t])).join('')}</div>`;ok=d.exp!==null}
