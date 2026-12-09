@@ -1420,7 +1420,11 @@ async function cutFrames(){
   $('trframes').innerHTML=TR.blobs.map((b,i)=>`<img alt="${i+1}コマ目" src="${URL.createObjectURL(b)}">`).join('');$('trgo').disabled=!TR.blobs.length;
 }
 async function onVideo(e){
-  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;TR.file=f;
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;TR.file=f;TR.range=null;
+  if(!sample&&webOnly()){// ウェブ版：画像に切り出さず、動画をそのままChatGPTへ
+    $('trout').innerHTML='';$('trprev').hidden=false;$('trrange').hidden=true;$('trframes').innerHTML='';TR.blobs=[];
+    const v=$('trvid');if(v.dataset.url)URL.revokeObjectURL(v.dataset.url);const u=URL.createObjectURL(f);v.dataset.url=u;v.src=u;
+    $('trgo').disabled=false;$('trgo').scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'});return}
   $('trout').innerHTML='';$('trprev').hidden=false;$('trrange').hidden=true;$('trframes').innerHTML='<p class="empty" style="grid-column:1/-1">動画を読み込み中…</p>';$('trgo').disabled=true;
   try{
     const v=await loadVid(f),d=v.duration;
@@ -1435,7 +1439,7 @@ $('trs').addEventListener('input',()=>{if(+$('trs').value>+$('tre').value-1)$('t
 $('tre').addEventListener('input',()=>{if(+$('tre').value<+$('trs').value+1)$('tre').value=Math.min(+$('tre').max,+$('trs').value+1);showRange();$('trvid').currentTime=+$('tre').value});
 $('trre').addEventListener('click',cutFrames);
 $('trcam').addEventListener('change',onVideo);
-if(webOnly()){$('trgo').textContent='ChatGPTでフォームをチェック';const nt=$('trnote');if(nt)nt.textContent='動画はこのサイトのサーバーには送られません。「ChatGPTに動画を送る」を押した時だけ、あなたの操作でChatGPTに送られます。AIの判定は目安です。痛みがある時はすぐ中止し、専門家に相談してください。'}$('trlib').addEventListener('change',onVideo);
+if(webOnly()){$('trgo').textContent='ChatGPTに動画を送る';const nt=$('trnote');if(nt)nt.textContent='動画はこのサイトのサーバーには送られません。「ChatGPTに動画を送る」を押した時だけ、あなたの操作でChatGPTに送られます。AIの判定は目安です。痛みがある時はすぐ中止し、専門家に相談してください。'}$('trlib').addEventListener('change',onVideo);
 function trPrompt(ex,n){const g=GUIDE[gkey(ex)];
   return `あなたは筋トレアプリ「ツヅキン」のAIトレーナーです。添付の画像${n}枚は、ユーザーが「${ex}」を行っている動画から時間順に切り出した静止画です。
 ${g?`この種目の正しいやり方：${g.st.join(' / ')}\nコツ：${g.pt.join(' / ')}\nよくあるNG：${g.ng.join(' / ')}\n`:''}
@@ -1452,8 +1456,8 @@ function parseJSON(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)th
 async function trCheck(){
   const ex=$('trex').value.trim();
   if(!ex){toast('種目を入れてください');$('trex').focus();return}
+  if(!sample&&webOnly()){if(!TR.file){toast('先に動画を撮ってください');return}trWeb(ex,true);return}
   if(!TR.blobs.length){toast('先に動画を撮ってください');return}
-  if(!sample&&webOnly()){trWeb(ex);return}
   if(!sample){toast('AIトレーナーはこの画面ではまだ使えません');return}
   if(TR.busy)return;TR.busy=true;$('trgo').disabled=true;
   let n=TR.blobs.length;try{const L=sample.limits?await sample.limits():null;if(L&&L.images===false){throw {code:'noimg'}}if(L&&typeof L.images==='number')n=Math.min(n,L.images)}catch(e){if(e&&e.code==='noimg'){toast('この画面では画像をAIに送れません');TR.busy=false;$('trgo').disabled=false;return}}
@@ -1509,20 +1513,22 @@ function parseGPT(t){
   const safety=items(sec('注意',ALL)).join(' ');
   return {ok:true,score:num(m[1]),good:items(sec('良いところ',ALL)).slice(0,3),fix,safety:safety==='なし'?'':safety,cue:items(sec('意識する一言',ALL))[0]||''};
 }
-async function trWeb(ex){
+function trWeb(ex,auto){
   const p=trWebPrompt(ex),vf=TR.file?new File([TR.file],TR.file.name||'tsuzukin_form.mp4',{type:TR.file.type||'video/mp4'}):null;
   const canVid=!!(vf&&navigator.canShare&&navigator.canShare({files:[vf]}));
   $('trout').innerHTML=`<div class="card trres"><b>ChatGPTで動画をフォームチェック</b>
   <ol style="margin:8px 0 0;padding-left:20px;font-size:14px">${canVid
-   ?`<li>下の「ChatGPTに動画を送る」を押し、出てきたメニューから<b>ChatGPT</b>を選ぶ</li><li>動画と質問文が入るので、そのまま送信（質問文が入っていない時は、入力欄を長押しして「ペースト」。コピー済みです）</li>`
+   ?`<li>出てきたメニューから<b>ChatGPT</b>を選ぶ（閉じてしまった時は「もう一度ChatGPTに送る」）</li><li>動画と質問文が入るので、そのまま送信（質問文が入っていない時は、入力欄を長押しして「ペースト」。コピー済みです）</li>`
    :`<li>「ChatGPTを開く」を押す（質問文は入力済み）</li><li>撮った動画をChatGPTに添付して送信</li>`}
    <li>ChatGPTの答えを<b>全部コピー</b>して、下に貼り付けて「結果を記録する」</li></ol>
-  ${canVid?`<button class="big" id="trsharev" type="button">ChatGPTに動画を送る</button>`:`<a class="big" id="tropen" style="display:grid;place-items:center;text-decoration:none" href="${gptURL(p)}" target="_blank" rel="noopener">ChatGPTを開く</a>`}
+  ${canVid?`<button class="ghost" id="trsharev" type="button" style="width:100%;margin-top:10px">もう一度ChatGPTに送る</button>`:`<a class="big" id="tropen" style="display:grid;place-items:center;text-decoration:none" href="${gptURL(p)}" target="_blank" rel="noopener">ChatGPTを開く</a>`}
   <label class="lbl" for="trpaste" style="display:block;margin-top:14px">ChatGPTの答えを貼り付け</label>
   <textarea id="trpaste" rows="5" placeholder="点数：75点&#10;良いところ：…" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px;font:15px 'Noto Sans JP';background:var(--card);color:var(--ink)"></textarea>
   <button class="ghost" id="trsave" type="button" style="width:100%;margin-top:8px">結果を記録する</button>
   ${canVid?`<p style="font-size:12px;color:var(--mute);margin:8px 0 0">メニューにChatGPTが出ない時は、ChatGPTアプリを入れてください。<a href="${gptURL(p)}" target="_blank" rel="noopener">ブラウザのChatGPTを開く</a>こともできます（動画は自分で添付）。</p>`:''}
   </div>`;
+  const send=async()=>{try{await navigator.share({files:[vf],text:p})}catch(e){if(e&&e.name!=='AbortError'){toast('共有できませんでした。ChatGPTを開いて動画を添付してください');window.open(gptURL(p),'_blank','noopener')}}};
+  if(auto&&canVid){navigator.clipboard&&navigator.clipboard.writeText(p).catch(()=>{});send()}
   const sv=$('trsharev');if(sv)sv.onclick=async()=>{try{await navigator.clipboard.writeText(p)}catch(e){}try{await navigator.share({files:[vf],text:p})}catch(e){if(e&&e.name!=='AbortError'){toast('共有できませんでした。ChatGPTを開いて動画を添付してください');window.open(gptURL(p),'_blank','noopener')}}};
   $('trsave').onclick=()=>{const j=parseGPT($('trpaste').value);if(!j){toast('「点数：○点」が見つかりません。答えを全部貼り付けてください');return}showResult(ex,j)};
   $('trout').scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'});
