@@ -15,7 +15,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta property="og:title" content="ツヅキン｜筋トレ記録・習慣化アプリ">
 <meta property="og:description" content="動画を撮るとAIがフォームをチェック。休む日も責めない、続けるための筋トレアプリ。">
-<meta property="og:image" content="icon-512.png">
+<meta property="og:image" content="https://kaker20080713-afk.github.io/tsuzukin/og-image.png">
+<meta property="og:url" content="https://kaker20080713-afk.github.io/tsuzukin/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ツヅキン">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://kaker20080713-afk.github.io/tsuzukin/">
 <meta name="claude:search" content="ツヅキンは筋トレを続けるための習慣化アプリの試作版です。最初にできること3つの紹介と、目的・経験・場所・週の日数・体格の質問から週のメニューと栄養目安と3か月目標を作り、毎日「今日のメニュー」と前回を超える目標重量、休憩タイマーを出します。画面下の4つのタブ（ホーム・ごはん・AIトレーナー・記録）で切り替え、今日のメニューの「やり方」から、各種目の手順・コツ・NGを確認できます。部位ごとの鍛えどき、休んでも途切れない週単位の連続記録、セット記録と自己ベスト、冷蔵庫の食材から今日のごはんと1週間の献立・買い物リストを作る機能、動画でフォームを判定し、トレーニングや食事・睡眠の相談にも答えるAIトレーナー、ベンチプレス・スクワット・デッドリフトの推定MAXと合計を伸ばすBIG3記録があります。赤と白の力強いジム風デザインです。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
@@ -107,7 +113,7 @@ ul.log .w{font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
 .shop input{width:22px;min-height:22px;accent-color:var(--red)}
 .shop .q{margin-left:auto;font-variant-numeric:tabular-nums;font-size:14px;color:var(--mute);text-align:right}
 .shop li.got span:first-of-type{text-decoration:line-through;color:var(--mute)}
-.ghost{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px "Noto Sans JP";cursor:pointer}
+.note a{color:#c0291a}.ghost{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px "Noto Sans JP";cursor:pointer}
 .coachhead{display:flex;gap:12px;align-items:center;background:var(--iron);color:#fff;border-radius:18px;padding:12px 14px;margin-top:8px}
 .coachhead svg{flex:none}
 .coachhead p{margin:0;font-size:14px}
@@ -399,7 +405,13 @@ nav.tabs button.tmid{white-space:nowrap}
     <ul><li>AIトレーナーのフォームチェックと相談が何回でも（無料版は1日3回の予定）</li><li>1週間の献立と買い物リストを毎週自動で作成</li><li>「背中があと3日でピンチ」などの部位別のお知らせ</li><li>部位別の成長グラフと推定1RM</li></ul>
     <button class="big" id="want">リリースされたら使いたい</button>
   </div>
-  <p class="note">試作版：記録はこの端末のブラウザにだけ保存されます。</p>
+  <h2>データの引き継ぎ</h2>
+  <div class="card">
+    <p class="sub" style="margin:0 0 10px">記録はこの端末の中だけに保存されます。機種変更の前や、ブラウザのデータを消す前に「保存する」でバックアップを残してください。新しい端末では「読み込んで戻す」でそのファイルを選びます。</p>
+    <div class="trbtns" style="grid-template-columns:1fr 1fr;margin-top:0;font-size:13px"><button class="ghost" id="bk-save" type="button">保存する</button><label class="ghost" style="display:grid;place-items:center;cursor:pointer">読み込んで戻す<input id="bk-load" type="file" accept="application/json,.json,.txt" hidden></label></div>
+    <p class="note" id="bk-info" style="margin-top:8px"></p>
+  </div>
+  <p class="note"><a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>　<a href="terms.html" target="_blank" rel="noopener">利用規約</a>　<a href="https://github.com/Kaker20080713-afk/tsuzukin/issues" target="_blank" rel="noopener">お問い合わせ</a></p>
   <button class="ghost danger" id="wipe" style="margin-top:4px">すべてのデータを消す</button>
 </section>
 </div>
@@ -412,7 +424,7 @@ nav.tabs button.tmid{white-space:nowrap}
 <div class="ob" id="ob" hidden role="dialog" aria-modal="true" aria-label="はじめての設定">
   <div class="obtop"><button class="obb" id="obback" aria-label="戻る">‹</button><div class="obbar"><i id="obprog"></i></div><button class="obs" id="obskip">スキップ</button></div>
   <div class="obbody" id="obbody"></div>
-  <div class="obfoot"><button class="big" id="obnext">次へ</button></div>
+  <div class="obfoot"><button class="big" id="obnext">次へ</button><p class="note" style="text-align:center;margin:8px 0 0">使い始めると<a href="terms.html" target="_blank" rel="noopener">利用規約</a>と<a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>に同意したことになります。痛みがある時はトレーニングを中止してください。</p></div>
 </div>
 <div class="rest" id="rest" hidden role="timer" aria-live="off"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="5"/><circle id="restc" cx="22" cy="22" r="18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" transform="rotate(-90 22 22)" stroke-dasharray="113.1" stroke-dashoffset="0"/></svg><span><span style="font-size:12px;display:block;opacity:.8">休憩</span><b id="restt">1:30</b></span><button id="rest30">+30秒</button><button id="restx" aria-label="休憩を終える">×</button></div>
 <nav class="tabs" aria-label="メニュー"><div id="tabs">
@@ -716,7 +728,7 @@ function render(){
   for(const v of VIEWS)$('v-'+v).hidden=S.tab!==v;
   for(const b of $('tabs').children)b.toggleAttribute('aria-current',false),b.dataset.t===S.tab&&b.setAttribute('aria-current','page');
   $('hsub').textContent=SUB[S.tab];
-  ({home:renderHome,trainer:renderTrainer,meal:renderMeal,log:renderLog})[S.tab]();
+  ({home:renderHome,trainer:renderTrainer,meal:renderMeal,log:()=>{renderLog();if(typeof bkInfo==="function"&&$("bk-info"))bkInfo()}})[S.tab]();
 }
 function go(t){if(t==='coach'){S.tsub='chat';t='trainer'}if(!VIEWS.includes(t))t='home';S.tab=t;save();render();window.scrollTo(0,0);if(location.hash!=='#'+t)history.replaceState(null,'','#'+t)}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)go(b.dataset.t)});
@@ -1494,6 +1506,26 @@ $('trout').addEventListener('click',e=>{if(e.target.id!=='trask')return;const c=
   $('q').value=`さっきの${c.ex}のフォームチェック（${c.score}点）で「${(c.fix&&c.fix[0])||'直す点'}」と言われました。直すための練習方法や、軽くする重さの目安を教えてください。`;$('q').focus();window.scrollTo(0,document.body.scrollHeight)});
 
 let h=location.hash.slice(1);if(h==='guide')h='trainer';if(h==='coach'){h='trainer';S.tsub='chat'}if(VIEWS.includes(h))S.tab=h;if(S.tab==='guide')S.tab='trainer';if(S.tab==='coach'){S.tab='trainer';S.tsub='chat'}
+/* ---------- バックアップ ---------- */
+function bkInfo(){const n=Object.keys(S.logs).filter(trained).length,c=Object.values(S.logs).reduce((a,l)=>a+(l.sets||[]).length,0);$('bk-info').textContent=`今の記録：トレ日${n}日・${c}セット${S.lastBackup?`　最後のバックアップ：${S.lastBackup}`:''}`}
+$('bk-save').addEventListener('click',async()=>{
+  const data=JSON.stringify({app:'tsuzukin',v:1,at:new Date().toISOString(),S},null,0),name=`tsuzukin-backup-${today()}.json`;
+  const file=new File([data],name,{type:'application/json'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'ツヅキンのバックアップ'})}
+    else if(window.claude){await navigator.clipboard.writeText(data);toast('バックアップをコピーしました。メモ等に貼って保存してください');S.lastBackup=today();save();bkInfo();return}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove()}
+    S.lastBackup=today();save();bkInfo();toast('バックアップを保存しました');
+  }catch(e){if(!e||e.name!=='AbortError')toast('保存できませんでした')}
+});
+$('bk-load').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  try{const j=JSON.parse(await f.text());const v=j&&j.app==='tsuzukin'?j.S:j;if(!v||typeof v!=='object'||typeof v.logs!=='object')throw 0;
+    const n=Object.keys(v.logs).length;if(!confirm(`バックアップ（記録${n}日分）で今のデータを置きかえます。よろしいですか？`))return;
+    S={...S,...v,body:{...S.body,...(v.body||{})}};save();render();bkInfo();toast('バックアップから戻しました');
+  }catch(err){toast('このファイルは読み込めませんでした')}
+});
+bkInfo();
 render();
 if(!S.onboarded)openOB();
 // オフライン対応（ウェブサイトとして開いたときだけ）
