@@ -37,7 +37,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
 header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 0 4px}
-.logo{font:28px/1.05 "Dela Gothic One",sans-serif;color:var(--red)}
+.logo{font:28px/1.05 "Dela Gothic One",sans-serif;color:var(--red)}header .logo{white-space:nowrap;flex-shrink:0}header .sub{text-align:right;min-width:0}.toast:not(.show){opacity:0;pointer-events:none}
 .sub{color:var(--mute);font-size:13px}
 .view[hidden]{display:none}
 .hero{background:var(--red);color:#fff;border-radius:22px;padding:14px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;margin-top:8px}
@@ -424,7 +424,7 @@ nav.tabs button.tmid{white-space:nowrap}
 <div class="ob" id="ob" hidden role="dialog" aria-modal="true" aria-label="はじめての設定">
   <div class="obtop"><button class="obb" id="obback" aria-label="戻る">‹</button><div class="obbar"><i id="obprog"></i></div><button class="obs" id="obskip">スキップ</button></div>
   <div class="obbody" id="obbody"></div>
-  <div class="obfoot"><button class="big" id="obnext">次へ</button><p class="note" style="text-align:center;margin:8px 0 0">使い始めると<a href="terms.html" target="_blank" rel="noopener">利用規約</a>と<a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>に同意したことになります。痛みがある時はトレーニングを中止してください。</p></div>
+  <div class="obfoot"><button class="big" id="obnext">次へ</button><p class="note" id="obterms" style="text-align:center;margin:8px 0 0">使い始めると<a href="terms.html" target="_blank" rel="noopener">利用規約</a>と<a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>に同意したことになります。痛みがある時はトレーニングを中止してください。</p></div>
 </div>
 <div class="rest" id="rest" hidden role="timer" aria-live="off"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="5"/><circle id="restc" cx="22" cy="22" r="18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" transform="rotate(-90 22 22)" stroke-dasharray="113.1" stroke-dashoffset="0"/></svg><span><span style="font-size:12px;display:block;opacity:.8">休憩</span><b id="restt">1:30</b></span><button id="rest30">+30秒</button><button id="restx" aria-label="休憩を終える">×</button></div>
 <nav class="tabs" aria-label="メニュー"><div id="tabs">
@@ -822,7 +822,7 @@ function obRender(){
   else if(key==='build'){h=`<h1>${d.name?esc(d.name)+'さんの':'あなたの'}計画を作っています</h1><div class="building">${['週のスケジュール','今日からのメニュー','1日の栄養の目安','3か月の目標'].map((t,i)=>`<div id="bd${i}"><i>✓</i>${t}</div>`).join('')}</div>`;btn='';setTimeout(()=>{[0,1,2,3].forEach(i=>setTimeout(()=>{const e=$('bd'+i);if(e)e.classList.add('on')},i*380));setTimeout(()=>{if(OB&&obSteps()[OB.i]==='build'){commitPlan();OB.dir=1;OB.i++;obRender()}},1700)},50)}
   else if(key==='result'){h=resultHTML();btn='この計画でスタート'}
   body.innerHTML=`<div class="step ${OB.dir<0?'back-dir':''}">${h}</div>`;body.scrollTop=0;
-  const nb=$('obnext');nb.textContent=btn;nb.hidden=!btn;nb.disabled=!ok;
+  const nb=$('obnext');nb.textContent=btn;$('obterms').hidden=key!=='welcome';nb.hidden=!btn;nb.disabled=!ok;
 }
 function commitPlan(){
   const d=draft(),pf={name:d.name.trim(),goal:d.goal,exp:+d.exp,place:d.place,days:+d.days,sex:d.sex,age:+d.age,h:+d.h,worry:d.worry,created:today(),b3goal:{}};
@@ -1420,7 +1420,7 @@ async function cutFrames(){
   $('trframes').innerHTML=TR.blobs.map((b,i)=>`<img alt="${i+1}コマ目" src="${URL.createObjectURL(b)}">`).join('');$('trgo').disabled=!TR.blobs.length;
 }
 async function onVideo(e){
-  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;TR.file=f;
   $('trout').innerHTML='';$('trprev').hidden=false;$('trrange').hidden=true;$('trframes').innerHTML='<p class="empty" style="grid-column:1/-1">動画を読み込み中…</p>';$('trgo').disabled=true;
   try{
     const v=await loadVid(f),d=v.duration;
@@ -1491,12 +1491,19 @@ async function trWeb(ex){
   const g=GUIDE[gkey(ex)];
   const p=`この画像は、私が「${ex}」をしている動画から時間順に切り出した${imgs.length}コマです（番号の順）。筋トレのトレーナーとしてフォームを判定してください。\n${g?`正しいやり方：${g.st.join(' / ')}\nよくあるNG：${g.ng.join(' / ')}\n`:''}答え方：1行目に「点数：○点（100点満点）」、次に「良いところ」を最大3つ、「直すところと直し方」を重要な順に最大3つ、最後に「次のセットで意識する一言」。画像で確認できることだけを書き、ケガにつながりそうな点があれば注意してください。日本語で。`;
   const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
-  $('trout').innerHTML=`<div class="card trres"><b>ChatGPTでフォームを見てもらう</b>
-  <p style="font-size:13px;color:var(--mute);margin:6px 0 0">ChatGPTのサイトには動画を直接送れないので、筋トレしている部分から切り出した${imgs.length}コマを1枚の画像にまとめました。</p>
+  const vf=TR.file?new File([TR.file],TR.file.name||'tsuzukin_form.mp4',{type:TR.file.type||'video/mp4'}):null;
+  const canVid=!!(vf&&navigator.canShare&&navigator.canShare({files:[vf]}));
+  const [r0,r1]=TR.range||[0,0];
+  const pv=`添付した動画は、私が「${ex}」をしている様子です。${r1>r0?`特に${fmtT(r0)}〜${fmtT(r1)}の部分を見てください。`:''}筋トレのトレーナーとして、動画の動きからフォームを判定してください。\n${g?`正しいやり方：${g.st.join(' / ')}\nよくあるNG：${g.ng.join(' / ')}\n`:''}答え方：1行目に「点数：○点（100点満点）」、次に「良いところ」を最大3つ、「直すところと直し方」を重要な順に最大3つ（何秒あたりか分かれば書く）、最後に「次のセットで意識する一言」。動画で確認できることだけを書き、ケガにつながりそうな点があれば注意してください。日本語で。`;
+  $('trout').innerHTML=`<div class="card trres"><b>${canVid?"Gemini・ChatGPTでフォームを見てもらう":"ChatGPTでフォームを見てもらう"}</b>
+  ${canVid?'':`<p style="font-size:13px;color:var(--mute);margin:6px 0 0">ChatGPTのサイトには動画を直接送れないので、筋トレしている部分から切り出した${imgs.length}コマを1枚の画像にまとめました。</p>`}
+  ${canVid?`<div style="margin-top:12px;padding:12px;border-radius:12px;background:#fde3df"><b>動画のまま見てもらう</b><p style="font-size:13px;margin:4px 0 0">動きそのものを見てもらえるので、より正確です。共有メニューで<b>Gemini</b>（動画の判定が得意）か<b>ChatGPT</b>のアプリを選び、送信してください。質問文はコピー済みなので、入っていなければ長押しで「ペースト」します。</p><button class="big" id="trsharev" type="button" style="margin-top:8px">動画のまま送る</button></div><p style="font-size:13px;color:var(--mute);margin:12px 0 0"><b>動画が送れない時</b>は、切り出した画像で見てもらえます：</p>`:''}
+
   ${canShare?`<ol style="margin:8px 0 0;padding-left:20px;font-size:14px"><li>下の「ChatGPTに送る」を押す</li><li>出てきたメニューから<b>ChatGPT</b>を選ぶ（アプリが必要です）</li><li>画像と質問文が入った状態になるので、そのまま送信</li></ol><button class="big" id="trshare" type="button">ChatGPTに送る</button><p style="font-size:12px;color:var(--mute);margin:6px 0 0">質問文が入っていない時は、入力欄を長押しして「ペースト」してください（コピー済みです）。</p>`
   :`<ol style="margin:8px 0 0;padding-left:20px;font-size:14px"><li>下の画像を長押しして保存（パソコンは「画像を保存」を押す）</li><li>「ChatGPTを開く」を押す（質問文は入力済み）</li><li>保存した画像を添付して送信</li></ol>`}
   <img src="${url}" alt="切り出したコマをまとめた画像" style="width:100%;border-radius:10px;margin-top:10px">
   <div class="trbtns" style="margin-top:8px"><a class="ghost" style="display:grid;place-items:center;text-decoration:none" href="${url}" download="tsuzukin_form.jpg">画像を保存</a><a class="ghost" style="display:grid;place-items:center;text-decoration:none" href="${gptURL(p)}" target="_blank" rel="noopener">ChatGPTを開く</a></div></div>`;
+  const sv=$('trsharev');if(sv)sv.onclick=async()=>{try{await navigator.clipboard.writeText(pv)}catch(e){}try{await navigator.share({files:[vf],text:pv})}catch(e){if(e&&e.name!=='AbortError')toast('動画を共有できませんでした。画像のほうで送ってください')}};
   const sb=$('trshare');if(sb)sb.onclick=async()=>{try{await navigator.clipboard.writeText(p)}catch(e){}try{await navigator.share({files:[file],text:p})}catch(e){if(e&&e.name!=='AbortError')toast('共有できませんでした。画像を保存して送ってください')}};
   $('trout').scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'});
 }
