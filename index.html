@@ -170,7 +170,7 @@ nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2
 .obfoot{max-width:560px;width:100%;margin:0 auto;padding:8px 20px 16px}
 .obfoot .big{margin:0}.obfoot .big:disabled{opacity:.35}
 .step{animation:stepin .35s cubic-bezier(.2,.8,.2,1)}
-.step.back-dir{animation-name:stepback}
+.step.back-dir{animation-name:stepback}.step.still{animation:none}.opts.row4.d7{grid-template-columns:repeat(4,minmax(0,1fr))}
 @keyframes stepin{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 @keyframes stepback{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
 .ob h1{font:30px/1.2 "Dela Gothic One",sans-serif;margin:8px 0 10px;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
@@ -205,7 +205,7 @@ nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2
 .opt b{display:block;font-size:17px}.opt small{color:var(--mute);font-size:13px}
 .opt .ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:#fff;font-weight:900}
 .opt[aria-pressed=true]{border-color:var(--red)}.opt[aria-pressed=true] .ck{background:var(--red);border-color:var(--red)}
-.opt:active{transform:scale(.98)}
+.opt:active{background:#fdf2f0}
 .opts.row4{grid-template-columns:repeat(4,minmax(0,1fr))}.opts.row4 .opt{grid-template-columns:1fr;text-align:center;justify-items:center;min-height:84px}.opts.row4 .ck{display:none}.opts.row4 b{font:28px "Dela Gothic One",sans-serif}
 .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
 .building{display:grid;gap:12px;margin-top:20px}
@@ -846,7 +846,7 @@ function renderLog(){
   const m=monday(new Date()),start=addD(m,-77),t=today();let h='';
   ['月','火','水','木','金','土','日'].forEach((w,r)=>{h+=`<span>${w}</span>`;for(let c=0;c<12;c++){const k=dkey(addD(start,c*7+r));h+=`<i class="${trained(k)?'on':''} ${k===t?'today':''} ${k===LG.day?'sel':''}" title="${k}" data-k="${k}"></i>`}});
   $('heat').innerHTML=h;renderProfile();renderRank();renderEx();renderDay();renderBig3();renderShare();renderWeight();
-  const pf=S.profile;$('myplan').innerHTML=pf?`<div class="row"><b>週${pf.days}回・${PLACES[pf.place][0]}</b><span class="sub">${GOALS[pf.goal][0]}</span></div><ul class="sched">${[1,2,3,4,5,6,0].map(wd=>{const i=DAYMAP[pf.days].indexOf(wd),ws=buildWorkouts(pf);return `<li><b>${WD[wd]}</b>${i<0?'<span class="off">休み</span>':`<span>${ws[i].name}：${ws[i].parts.join('・')}</span>`}</li>`}).join('')}</ul><button class="ghost" id="redo" style="margin-top:10px">質問に答え直して計画を作り直す</button>`:`<p class="empty" style="margin-top:0">まだ計画がありません。</p><button class="big" id="redo">1分で計画を作る</button>`;$('goal').textContent=S.goal+'回';
+  const pf=S.profile;$('myplan').innerHTML=pf?`<div class="row"><b>週${pf.days}回・${PLACES[pf.place][0]}</b><span class="sub">${GOALS[pf.goal][0]}</span></div><ul class="sched">${[1,2,3,4,5,6,0].map(wd=>{const i=schedWds(pf).indexOf(wd),ws=buildWorkouts(pf);return `<li><b>${WD[wd]}</b>${i<0?'<span class="off">休み</span>':`<span>${ws[i].name}：${ws[i].parts.join('・')}</span>`}</li>`}).join('')}</ul><button class="ghost" id="redo" style="margin-top:10px">質問に答え直して計画を作り直す</button>`:`<p class="empty" style="margin-top:0">まだ計画がありません。</p><button class="big" id="redo">1分で計画を作る</button>`;$('goal').textContent=S.goal+'回';
   $('want').textContent=S.want?'「使いたい」を記録しました':'リリースされたら使いたい';
 }
 
@@ -897,17 +897,37 @@ const EXDB={
   body:{胸:['腕立て伏せ','椅子ディップス'],背中:['タオルロウ','バックエクステンション'],脚:['自重スクワット','ブルガリアンスクワット'],肩:['パイクプッシュアップ','壁ハンドスタンド'],腕:['ナロー腕立て伏せ','椅子ディップス'],腹:['プランク','クランチ'],デッド:'ヒップリフト'}};
 const EX_OF={};for(const pl in EXDB)for(const pt in EXDB[pl]){const v=EXDB[pl][pt];for(const n of [].concat(v))EX_OF[n]=pt==='デッド'?(pl==='body'?'脚':'背中'):pt}
 const MAIN=/ベンチ|^スクワット|デッド|ダンベルプレス|ゴブレット|ショルダープレス|ロウ|ラット|腕立て伏せ$|自重スクワット/;
+const plk=p=>({homegym:'gym'}[p]||p);
+const SUBS={back:{デッドリフト:'バックエクステンション',ダンベルルーマニアンデッドリフト:'ヒップリフト'},knee:{スクワット:'レッグプレス',ゴブレットスクワット:'ヒップリフト',ダンベルランジ:'ヒップリフト',自重スクワット:'ヒップリフト',ブルガリアンスクワット:'ヒップリフト',レッグプレス:'ヒップリフト'},shoulder:{ショルダープレス:'サイドレイズ',ダンベルショルダープレス:'サイドレイズ',パイクプッシュアップ:'プランク',壁ハンドスタンド:'プランク',椅子ディップス:'ナロー腕立て伏せ'},wrist:{腕立て伏せ:'ダンベルプレス',ナロー腕立て伏せ:'クランチ',パイクプッシュアップ:'プランク'}};
+const FOCUSX={gym:{胸:'インクラインダンベルプレス',背中:'シーテッドロウ',脚:'レッグプレス',肩:'サイドレイズ',腕:'ダンベルカール',腹:'プランク',お尻:'ヒップリフト'},dumbbell:{胸:'ダンベルプレス',背中:'ワンハンドダンベルロウ',脚:'ダンベルランジ',肩:'サイドレイズ',腕:'ダンベルカール',腹:'クランチ',お尻:'ヒップリフト'},body:{胸:'腕立て伏せ',背中:'タオルロウ',脚:'ブルガリアンスクワット',肩:'パイクプッシュアップ',腕:'ナロー腕立て伏せ',腹:'プランク',お尻:'ヒップリフト'}};
 function buildWorkouts(pf){
-  const X=EXDB[pf.place],sr=n=>/プランク|ハンドスタンド/.test(n)?'3×30〜60秒':MAIN.test(n)&&pf.exp>=2?'4×6〜8':MAIN.test(n)?'3×8〜12':'3×10〜15';
-  const W=(name,list)=>({name,ex:list.map(n=>({n,part:EX_OF[n],sr:sr(n)})),parts:[...new Set(list.map(n=>EX_OF[n]))]});
-  const fullA=W('全身A',[X.脚[0],X.胸[0],X.背中[0],X.肩[1],X.腹[0]]),fullB=W('全身B',[X.デッド,X.胸[1],X.背中[1],X.肩[0],X.腕[0]]);
-  const push=W('押す日',[X.胸[0],X.胸[1],X.肩[0],X.肩[1],X.腕[1]]),pull=W('引く日',[X.デッド,X.背中[0],X.背中[1],X.腕[0]]),legs=W('脚の日',[X.脚[0],X.脚[1],X.腹[0],X.腹[1]]);
-  const up=W('上半身',[X.胸[0],X.背中[0],X.肩[0],X.腕[0],X.腕[1]]),lo=W('下半身',[X.脚[0],X.デッド,X.脚[1],X.腹[0]]);
-  return {2:[fullA,fullB],3:pf.exp<=1?[fullA,fullB,fullA]:[push,pull,legs],4:[up,lo,up,lo],5:[push,pull,legs,up,lo]}[pf.days];
+  if(pf.ai&&pf.ai.days&&pf.ai.days.length)return pf.ai.days;
+  const pl=plk(pf.place),X=EXDB[pl],ex=pf.exp,g=pf.goal,short=(pf.time||60)<=30;
+  const sr=n=>{if(/プランク|ハンドスタンド/.test(n))return '3×30〜60秒';const st=short?2:3;
+    if(MAIN.test(n)){if(g==='power')return ex>=3?'5×3〜5':'5×5回';if(g==='sport')return '4×4〜6';if(ex>=3)return '4×6〜8';if(g==='bulk')return `${st+1}×8〜10`;return `${st}×8〜12`}
+    return g==='cut'?`${st}×12〜15`:`${st}×10〜15`};
+  const lim=pf.limits||[],sub=n=>{for(const l of lim){const m=SUBS[l]?.[n];if(m)n=m}return n};
+  const maxEx={30:3,45:4,60:5,90:6,120:7}[pf.time||60]||5;
+  const W=(name,list)=>{let l=[...new Set(list.map(sub))];
+    for(const f of pf.focus||[]){const fx=sub(FOCUSX[pl][f]);const has=l.some(n=>(EX_OF[n]||PART_X[n])===(f==='お尻'?'脚':f));if((has||f==='お尻'||f==='腹')&&!l.includes(fx)&&l.length<maxEx+1)l.splice(Math.min(l.length,2),0,fx)}
+    l=l.slice(0,maxEx);return {name,ex:l.map(n=>({n,part:EX_OF[n]||PART_X[n]||'全身',sr:sr(n)})),parts:[...new Set(l.map(n=>EX_OF[n]||PART_X[n]||'全身'))]}};
+  const fullA=W('全身A',[X.脚[0],X.胸[0],X.背中[0],X.肩[1],X.腹[0],X.腕[0]]),fullB=W('全身B',[X.デッド,X.胸[1],X.背中[1],X.肩[0],X.腕[0],X.腹[1]]);
+  const push=W('押す日',[X.胸[0],X.肩[0],X.胸[1],X.肩[1],X.腕[1]]),pull=W('引く日',[X.背中[0],X.デッド,X.背中[1],X.腕[0],X.腹[0]]),legs=W('脚の日',[X.脚[0],X.脚[1],X.腹[0],X.腹[1]]);
+  const up=W('上半身',[X.胸[0],X.背中[0],X.肩[0],X.腕[0],X.腕[1],X.肩[1]]),lo=W('下半身',[X.脚[0],X.デッド,X.脚[1],X.腹[0],X.腹[1]]);
+  const rec=W('回復の日（軽め）',[X.腹[1],X.腹[0]]);
+  const n=pf.days||3;
+  return {1:[fullA],2:[fullA,fullB],3:ex<=2?[fullA,fullB,fullA]:[push,pull,legs],4:[up,lo,up,lo],5:[push,pull,legs,up,lo],6:[push,pull,legs,push,pull,legs],7:[push,pull,legs,up,lo,fullA,rec]}[n]||[fullA,fullB,fullA];
 }
-const DAYMAP={2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,5,6]};
+const DAYMAP={1:[3],2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,5,6],6:[1,2,3,4,5,6],7:[1,2,3,4,5,6,0]};
+const monF=w=>(w+6)%7;
+function schedWds(pf){
+  if(pf.ai&&pf.ai.days&&pf.ai.days.length)return pf.ai.days.map(d=>d.wd);
+  const n=pf.days||3,w=(pf.wds||[]).slice().sort((a,b)=>monF(a)-monF(b));
+  if(w.length>=n){if(w.length===n)return w;let best=null,bs=-1;const rec=(st,pick)=>{if(pick.length===n){const g=pick.map((x,i)=>((monF(pick[(i+1)%n])-monF(x)+7)%7)||7),sc=Math.min(...g)*10-Math.max(...g);if(sc>bs){bs=sc;best=pick.slice()}return}for(let i=st;i<w.length;i++){pick.push(w[i]);rec(i+1,pick);pick.pop()}};rec(0,[]);return best}
+  return DAYMAP[n]||DAYMAP[3];
+}
 /* ---------- ルーティン（初心者向けの定番メニュー） ---------- */
-const PART_X={};
+const PART_X={ヒップリフト:'脚',バックエクステンション:'背中'};
 const RW=(name,list)=>({name,ex:list.map(([n,sr])=>({n,part:EX_OF[n]||PART_X[n]||'全身',sr})),parts:[...new Set(list.map(([n])=>EX_OF[n]||PART_X[n]||'全身'))]});
 const ROUTINES=[
  {id:'gym1',name:'はじめての全身（ジム）',lv:0,place:'ジム',freq:'週2〜3回',desc:'AとBを交互に。全身を毎回まんべんなく鍛える、ジム初心者の最初の3か月に。',days:[
@@ -936,30 +956,38 @@ function renderRoutines(){
 }
 function openRT(){renderRoutines();$('rts').hidden=false;document.body.style.overflow='hidden';$('rtx').focus()}
 function closeRT(){$('rts').hidden=true;document.body.style.overflow=''}
-function todayWorkout(off=0){if(S.routine&&ROUTINES.some(x=>x.id===S.routine.id))return routineWorkout(off);const pf=S.profile;if(!pf)return null;const d=addD(t0(),off),wd=d.getDay(),i=DAYMAP[pf.days].indexOf(wd);return i<0?null:{w:buildWorkouts(pf)[i],d}}
+function todayWorkout(off=0){if(S.routine&&ROUTINES.some(x=>x.id===S.routine.id))return routineWorkout(off);const pf=S.profile;if(!pf)return null;const d=addD(t0(),off),wd=d.getDay(),i=schedWds(pf).indexOf(wd);return i<0?null:{w:buildWorkouts(pf)[i],d}}
 function nextWorkout(){for(let i=1;i<8;i++){const t=todayWorkout(i);if(t)return t}return null}
-function tdee(){const pf=S.profile||{},w=S.body.w;if(!pf.h||!pf.age)return w*33;const b=10*w+6.25*pf.h-5*pf.age+(pf.sex==='m'?5:pf.sex==='f'?-161:-78);return b*((pf.days||3)>=4?1.55:1.375)}
-const GOALS={bulk:['筋肉を大きくしたい','体重を増やしながら筋肉をつける'],cut:['引き締めたい・やせたい','脂肪を落として筋肉は残す'],power:['BIG3を伸ばしたい','ベンチ・スクワット・デッドを強く'],keep:['健康・体力づくり','いまの体を保ちながら習慣にする']};
-const EXPS=['はじめて・ほぼ初心者','1年未満','1〜3年','3年以上'];
-const PLACES={gym:['ジム','バーベルやマシンがある'],dumbbell:['自宅（ダンベルあり）','ダンベルや器具が少しある'],body:['自宅（器具なし）','自分の体重だけでやる']};
-const WORRIES={habit:['続かない','三日坊主になりがち'],what:['何をすればいいかわからない','メニューを決めてほしい'],food:['食事がわからない','何を食べればいいか迷う'],plateau:['伸び悩んでいる','重量や体が変わらない']};
-const TIPS={habit:'まずは週の回数ぶんプレートを埋めるだけでOK。休んでも連続記録は切れません。10日あいても「おかえり」と迎えます。',what:'ホームに毎日「今日のメニュー」が出ます。上から順にやって、重さと回数を書くだけです。',food:'「ごはん」タブで冷蔵庫の食材を選ぶと、今日のトレに合うごはんと1週間の献立が出ます。',plateau:'BIG3の推定MAXと3か月目標を記録タブに出しました。前回より1回・2.5kgでも増やせたら勝ちです。'};
+function tdee(){const pf=S.profile||{},w=S.body.w;if(!pf.h||!pf.age)return w*33;const b=10*w+6.25*pf.h-5*pf.age+(pf.sex==='m'?5:pf.sex==='f'?-161:-78);return b*([1.3,1.42,1.55][pf.act??1]+Math.min(7,pf.days||3)*0.025)}
+const GOALS={bulk:['筋肉を大きくしたい','体重を増やしながら筋肉をつける'],cut:['引き締めたい・やせたい','脂肪を落として筋肉は残す'],shape:['見た目を整えたい','細マッチョ・メリハリのある体に'],power:['BIG3を伸ばしたい','ベンチ・スクワット・デッドを強く'],sport:['スポーツに活かしたい','競技の力アップ・ケガ予防'],keep:['健康・体力づくり','いまの体を保ちながら習慣にする']};
+const EXPS=['はじめて','3か月未満','3か月〜1年','1〜3年','3年以上'];
+const PLACES={gym:['ジム','バーベルやマシンがある'],homegym:['自宅ジム','バーベルやラックが家にある'],dumbbell:['自宅（ダンベルあり）','ダンベルや器具が少しある'],body:['自宅（器具なし）','自分の体重だけでやる']};
+const TIMES={30:['30分以内','スキマ時間でサクッと'],45:['30〜45分','短めでしっかり'],60:['45〜60分','いちばん標準的'],90:['60〜90分','じっくり追い込む'],120:['90分以上','時間はたっぷりある']};
+const FOCUS=['胸','背中','脚','肩','腕','腹','お尻'];
+const LIMITS={back:'腰',knee:'膝',shoulder:'肩',wrist:'手首'};
+const ACTS=[['座っていることが多い','デスクワーク・授業中心'],['立ったり歩いたりが多い','接客・立ち仕事・通学で歩く'],['体をよく動かす','力仕事・部活・運動が多い']];
+const SLEEPS=[['5時間未満',''],['5〜6時間',''],['6〜7時間',''],['7時間以上','']];
+const WORRIES={habit:['続かない','三日坊主になりがち'],what:['何をすればいいかわからない','メニューを決めてほしい'],food:['食事がわからない','何を食べればいいか迷う'],plateau:['伸び悩んでいる','重量や体が変わらない'],time:['時間がない','忙しくて行けない日が多い'],form:['フォームが不安','ケガやフォームの崩れが心配'],motiv:['やる気が出ない','ジムに行くまでが大変']};
+const TIPS={habit:'まずは週の回数ぶんプレートを埋めるだけでOK。休んでも連続記録は切れません。10日あいても「おかえり」と迎えます。',what:'ホームに毎日「今日のメニュー」が出ます。上から順にやって、重さと回数を書くだけです。',food:'「ごはん」タブで冷蔵庫の食材を選ぶと、今日のトレに合うごはんと1週間の献立が出ます。',plateau:'BIG3の推定MAXと3か月目標を記録タブに出しました。前回より1回・2.5kgでも増やせたら勝ちです。',time:'時間がない日は、ルーティンの「忙しい日の15分」に切り替えればOK。ゼロの日を作らないのがコツです。',form:'AIトレーナーのフォームチェックで、動画から直すところがわかります。最初は軽い重さで、点数を上げることを目標に。',motiv:'行く前に「1種目だけやる」と決めると、始めてしまえば続きます。週の目標を達成するたびに連続記録が伸びます。'};
 let OB=null;
 const draft=()=>OB.d;
-function obSteps(){const d=draft(),s=['welcome','f0','f1','f2','f3','name','goal','exp','place','days','body'];if(d.place==='gym')s.push('big3');s.push('worry','build','result');return s}
+const Q_ORDER=['name','goal','exp','place','days','wds','time','focus','limits','body','act','sleep','big3','worry'];
+function obSteps(){const d=draft(),s=['welcome','f0','f1','f2','f3'];for(const k of Q_ORDER){if(k==='big3'&&plk(d.place)!=='gym')continue;s.push(k)}s.push('build','result');return s}
 function openOB(from='welcome'){
   const pf=S.profile||{};
-  OB={d:{name:pf.name||'',goal:pf.goal||'',exp:pf.exp??null,place:pf.place||'',days:pf.days||null,sex:pf.sex||'',age:pf.age||'',h:pf.h||'',w:S.body.w||'',bench:'',squat:'',dead:'',worry:pf.worry||''},i:0,dir:1};
+  OB={d:{name:pf.name||'',goal:pf.goal||'',exp:pf.exp??null,place:pf.place||'',days:pf.days||null,wds:pf.wds||[],time:pf.time||null,focus:pf.focus||[],limits:pf.limits||[],sex:pf.sex||'',age:pf.age||'',h:pf.h||'',w:S.body.w||'',act:pf.act??null,sleep:pf.sleep??null,bench:'',squat:'',dead:'',worry:pf.worry||''},i:0,dir:1,last:null};
   OB.i=obSteps().indexOf(from);if(OB.i<0)OB.i=0;$('ob').hidden=false;document.body.style.overflow='hidden';obRender();
 }
 function closeOB(){$('ob').hidden=true;document.body.style.overflow='';OB=null;render()}
 const opt=(key,val,[t,s])=>`<button class="opt" data-k="${key}" data-v="${val}" aria-pressed="${String(draft()[key])===String(val)}"><span><b>${t}</b>${s?`<small>${s}</small>`:''}</span><span class="ck">✓</span></button>`;
+const chip=(key,val,t)=>`<button class="chip" data-m="${key}" data-v="${val}" aria-pressed="${draft()[key].map(String).includes(String(val))}">${t}</button>`;
+const bodyOK=d=>!!d.sex&&d.age>=13&&d.age<=90&&d.h>=120&&d.h<=220&&d.w>=30&&d.w<=200;
 const ART={
  f1:`<svg viewBox="0 0 300 200"><g>${['胸','背中','脚','肩','腕','腹'].map((p,i)=>{const x=20+(i%3)*90,y=20+Math.floor(i/3)*90,c=['#e0301e','#2f6fd6','#2a2422','#e0301e','#b86e00','#2f6fd6'][i];return `<g style="animation:rise .5s ${i*0.08}s both"><rect x="${x}" y="${y}" width="80" height="78" rx="14" fill="${i===2?'#2a2422':'#fff'}" stroke="${c}" stroke-width="3"/><text x="${x+12}" y="${y+28}" font-size="16" font-weight="900" fill="${i===2?'#fff':'#1a1614'}">${p}</text><text x="${x+12}" y="${y+56}" font-size="13" fill="${c==='#2a2422'?'#fff':c}" font-weight="700">${['鍛えどき','回復中','ピンチ！','鍛えどき','あと3日','回復中'][i]}</text></g>`}).join('')}</g></svg>`,
  f2:`<svg viewBox="0 0 300 200"><circle cx="100" cy="100" r="86" fill="#e0301e"/>${[0,1,2].map(i=>{const a0=i*120+4,a1=(i+1)*120-4,pt=a=>[100+62*Math.cos((a-90)*Math.PI/180),100+62*Math.sin((a-90)*Math.PI/180)],[x0,y0]=pt(a0),[x1,y1]=pt(a1);return `<path d="M${x0} ${y0}A62 62 0 0 1 ${x1} ${y1}" fill="none" stroke="#fff" stroke-width="22" stroke-dasharray="140" stroke-dashoffset="140" style="animation:draw .5s ${0.2+i*0.3}s forwards"/>`}).join('')}<text x="100" y="112" text-anchor="middle" font-size="34" fill="#fff" font-family="Dela Gothic One">3/3</text><g transform="translate(200 40)"><rect width="92" height="120" rx="14" fill="#2a2422"/><text x="46" y="34" text-anchor="middle" fill="#fff" font-size="12">BIG3合計</text><text x="46" y="70" text-anchor="middle" fill="#fff" font-size="24" font-family="Dela Gothic One">300</text><text x="46" y="96" text-anchor="middle" fill="#f0a640" font-size="12" font-weight="900">+12.5kg</text></g><style>@keyframes draw{to{stroke-dashoffset:0}}</style></svg>`,
  f3:`<svg viewBox="0 0 300 200"><ellipse cx="95" cy="150" rx="80" ry="14" fill="#000" opacity=".08"/><path d="M20 100h150a75 50 0 0 1-150 0z" fill="#e0301e"/><circle cx="70" cy="92" r="20" fill="#fff"/><circle cx="70" cy="92" r="8" fill="#f0a640"/><rect x="98" y="80" width="50" height="16" rx="8" fill="#fde3df"/><path d="M70 60c0-12 10-12 10-24M100 60c0-12 10-12 10-24" stroke="#bbb" stroke-width="4" fill="none" stroke-linecap="round"/><g transform="translate(180 30)" style="animation:rise .5s .3s both"><rect width="112" height="60" rx="14" fill="#2a2422"/><text x="14" y="26" fill="#fff" font-size="12" font-weight="700">AIトレーナー</text><text x="14" y="46" fill="#fff" font-size="11">夜食は何がいい？</text></g><g transform="translate(180 104)" style="animation:rise .5s .6s both"><rect width="112" height="60" rx="14" fill="#fff" stroke="#e7e1db" stroke-width="2"/><text x="14" y="26" fill="#1a1614" font-size="11">ゆで卵2個と</text><text x="14" y="44" fill="#1a1614" font-size="11">ギリシャヨーグルト…</text></g></svg>`};
 function obRender(){
-  const st=obSteps(),key=st[OB.i],d=draft(),body=$('obbody'),qs=st.slice(4,-2),qi=qs.indexOf(key);
+  const st=obSteps(),key=st[OB.i],d=draft(),body=$('obbody'),qs=st.filter(k=>Q_ORDER.includes(k)),qi=qs.indexOf(key);
   $('obprog').style.width=key==='welcome'?'0%':Math.round(OB.i/(st.length-1)*100)+'%';
   $('obback').disabled=OB.i===0||key==='build'||key==='result';
   $('obskip').hidden=!['f0','f1','f2','f3'].includes(key);
@@ -974,52 +1002,102 @@ function obRender(){
   else if(key==='goal'){h=q('いちばんの目的は？')+`<div class="opts">${Object.entries(GOALS).map(([k,v])=>opt('goal',k,v)).join('')}</div>`;ok=!!d.goal}
   else if(key==='exp'){h=q('筋トレ歴は？')+`<div class="opts">${EXPS.map((t,i)=>opt('exp',i,[t])).join('')}</div>`;ok=d.exp!==null}
   else if(key==='place'){h=q('どこでトレする？')+`<div class="opts">${Object.entries(PLACES).map(([k,v])=>opt('place',k,v)).join('')}</div>`;ok=!!d.place}
-  else if(key==='days'){h=q('週に何日トレできる？')+`<p class="lead">無理なく続けられる数がいちばん。あとから変えられます。</p><div class="opts row4">${[2,3,4,5].map(n=>opt('days',n,[n,'日'])).join('')}</div><p class="lead" style="margin-top:14px">${d.days?{2:'全身を2回。忙しい人の最短コース',3:'いちばん人気。続けやすく、伸びやすい',4:'上半身と下半身を交互に',5:'部位を分けてしっかり鍛える'}[d.days]:''}</p>`;ok=!!d.days}
-  else if(key==='body'){h=q('いまの体を教えて')+`<p class="lead">1日に必要なタンパク質とカロリーの計算に使います。</p><div class="seg" id="obsex">${[['m','男性'],['f','女性'],['n','答えない']].map(([k,t])=>`<button data-sex="${k}" aria-pressed="${d.sex===k}">${t}</button>`).join('')}</div><div class="fields"><label>年齢<input id="obage" type="number" inputmode="numeric" min="13" max="90" value="${d.age}"></label><label>身長 cm<input id="obh" type="number" inputmode="decimal" min="120" max="220" value="${d.h}"></label><label>体重 kg<input id="obw" type="number" inputmode="decimal" min="30" max="200" step="0.1" value="${d.w}"></label></div>`;ok=!!d.sex&&d.age>=13&&d.h>=120&&d.w>=30}
+  else if(key==='days'){h=q('週に何日トレできる？')+`<p class="lead">無理なく続けられる数がいちばん。あとから変えられます。</p><div class="opts row4">${[1,2,3,4,5,6,7].map(n=>opt('days',n,[n,'日'])).join('')}</div>`;ok=!!d.days}
+  else if(key==='wds'){const n=d.days||3,c=d.wds.length;h=q('トレできる曜日は？')+`<p class="lead">行けそうな曜日をすべて選んでね（${n}日以上）。その中から、回復しやすい間隔で${n}日を選びます。</p><div class="chips" style="margin-top:10px">${[1,2,3,4,5,6,0].map(w=>chip('wds',w,WD[w])).join('')}</div><button class="ghost" data-any="wds" type="button" style="width:100%;margin-top:12px">決まっていない（おまかせ）</button><p class="lead" style="margin-top:10px">${c&&c<n?`あと${n-c}日選んでください`:''}</p>`;ok=c===0||c>=n;btn=c?'次へ':'おまかせで次へ'}
+  else if(key==='time'){h=q('1回に使える時間は？')+`<div class="opts">${Object.entries(TIMES).map(([k,v])=>opt('time',k,v)).join('')}</div>`;ok=!!d.time}
+  else if(key==='focus'){h=q('特に鍛えたい部位は？')+`<p class="lead">いくつでも。選んだ部位の種目をメニューに足します。</p><div class="chips" style="margin-top:10px">${FOCUS.map(p=>chip('focus',p,p)).join('')}</div>`;btn=d.focus.length?'次へ':'特になし'}
+  else if(key==='limits'){h=q('痛みや不安がある所は？')+`<p class="lead">選んだ所に負担が大きい種目を、やさしい種目に入れかえます。</p><div class="chips" style="margin-top:10px">${Object.entries(LIMITS).map(([k,t])=>chip('limits',k,t)).join('')}</div><p class="note" style="margin-top:10px">強い痛みがある時は、トレーニングの前に医師に相談してください。</p>`;btn=d.limits.length?'次へ':'特になし'}
+  else if(key==='body'){h=q('いまの体を教えて')+`<p class="lead">1日に必要なタンパク質とカロリーの計算に使います。</p><div class="seg" id="obsex">${[['m','男性'],['f','女性'],['n','答えない']].map(([k,t])=>`<button data-sex="${k}" aria-pressed="${d.sex===k}">${t}</button>`).join('')}</div><div class="fields"><label>年齢<input id="obage" type="number" inputmode="numeric" min="13" max="90" value="${d.age}"></label><label>身長 cm<input id="obh" type="number" inputmode="decimal" min="120" max="220" value="${d.h}"></label><label>体重 kg<input id="obw" type="number" inputmode="decimal" min="30" max="200" step="0.1" value="${d.w}"></label></div>`;ok=bodyOK(d)}
+  else if(key==='act'){h=q('ふだんの生活は？')+`<p class="lead">トレ以外の1日の動きで、必要なカロリーが変わります。</p><div class="opts">${ACTS.map((v,i)=>opt('act',i,v)).join('')}</div>`;ok=d.act!==null}
+  else if(key==='sleep'){h=q('ふだんの睡眠時間は？')+`<p class="lead">筋肉は寝ている間に育ちます。回復に合わせて量を調整します。</p><div class="opts">${SLEEPS.map((v,i)=>opt('sleep',i,v)).join('')}</div>`;ok=d.sleep!==null}
   else if(key==='big3'){h=q('いまのBIG3は？')+`<p class="lead">わかる種目だけでOK。1回挙げられる重さ（だいたいで可）。3か月の目標を作ります。</p><div class="fields">${[['bench','ベンチ'],['squat','スクワット'],['dead','デッド']].map(([k,t])=>`<label>${t} kg<input data-b3="${k}" type="number" inputmode="decimal" min="0" step="2.5" value="${d[k]}"></label>`).join('')}</div>`;btn=d.bench||d.squat||d.dead?'次へ':'わからないので飛ばす'}
   else if(key==='worry'){h=q('いちばんの悩みは？')+`<div class="opts">${Object.entries(WORRIES).map(([k,v])=>opt('worry',k,v)).join('')}</div>`;ok=!!d.worry;btn='計画を作る'}
-  else if(key==='build'){h=`<h1>${d.name?esc(d.name)+'さんの':'あなたの'}計画を作っています</h1><div class="building">${['週のスケジュール','今日からのメニュー','1日の栄養の目安','3か月の目標'].map((t,i)=>`<div id="bd${i}"><i>✓</i>${t}</div>`).join('')}</div>`;btn='';setTimeout(()=>{[0,1,2,3].forEach(i=>setTimeout(()=>{const e=$('bd'+i);if(e)e.classList.add('on')},i*380));setTimeout(()=>{if(OB&&obSteps()[OB.i]==='build'){commitPlan();OB.dir=1;OB.i++;obRender()}},1700)},50)}
+  else if(key==='build'){const ai=!!(sample);h=`<h1>${d.name?esc(d.name)+'さんの':'あなたの'}計画を${ai?'AIが':''}作っています</h1>${ai?'<p class="lead">答えてくれた14の質問をもとに、AIトレーナーがメニューを組んでいます（10〜30秒）</p>':''}<div class="building">${['週のスケジュール','今日からのメニュー','1日の栄養の目安','3か月の目標'].map((t,i)=>`<div id="bd${i}"><i>✓</i>${t}</div>`).join('')}</div>`;btn='';
+    if(OB.last!=='build')setTimeout(()=>buildPlan(),50)}
   else if(key==='result'){h=resultHTML();btn='この計画でスタート'}
-  body.innerHTML=`<div class="step ${OB.dir<0?'back-dir':''}">${h}</div>`;body.scrollTop=0;
+  const same=OB.last===key;OB.last=key;
+  body.innerHTML=`<div class="step ${same?'still':OB.dir<0?'back-dir':''}">${h}</div>`;if(!same)body.scrollTop=0;
   const nb=$('obnext');nb.textContent=btn;$('obterms').hidden=key!=='welcome';nb.hidden=!btn;nb.disabled=!ok;
 }
+async function buildPlan(){
+  const tick=i=>{const e=$('bd'+i);if(e)e.classList.add('on')},alive=()=>OB&&obSteps()[OB.i]==='build';
+  commitPlan();let ai=null;
+  if(sample){tick(0);try{ai=await Promise.race([aiPlan(S.profile),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),45000))])}catch(e){ai=null}}
+  if(!alive())return;
+  if(ai){S.profile.ai=ai;save()}else if(sample)toast('AIの計画作りに時間がかかったので、ツヅキンの標準プランで作りました');
+  [0,1,2,3].forEach(i=>setTimeout(()=>tick(i),i*300));
+  setTimeout(()=>{if(alive()){OB.dir=1;OB.i++;obRender()}},1300);
+}
+function exCatalog(pf){const pl=plk(pf.place),set=new Set();for(const pt in EXDB[pl])for(const n of [].concat(EXDB[pl][pt]))set.add(n);for(const n of Object.values(FOCUSX[pl]))set.add(n);
+  if(pl==='gym')for(const k of Object.keys(GUIDE)){if(!/ダンベル|自重|腕立て/.test(k)||/ダンベル/.test(k))set.add(k)}return [...set].slice(0,90)}
+async function aiPlan(pf){
+  const n=pf.days,wds=schedWds({...pf,ai:null});
+  const prof=`ニックネーム:${pf.name||'なし'} / 目的:${GOALS[pf.goal][0]}（${GOALS[pf.goal][1]}） / 筋トレ歴:${EXPS[pf.exp]} / 場所:${PLACES[pf.place][0]} / 週${n}日（曜日:${wds.map(w=>WD[w]).join('・')}） / 1回の時間:${TIMES[pf.time][0]} / 特に鍛えたい部位:${(pf.focus||[]).join('・')||'なし'} / 痛みや不安:${(pf.limits||[]).map(l=>LIMITS[l]).join('・')||'なし'} / 性別:${{m:'男性',f:'女性',n:'答えない'}[pf.sex]} / 年齢:${pf.age} / 身長:${pf.h}cm / 体重:${S.body.w}kg / 生活:${ACTS[pf.act][0]} / 睡眠:${SLEEPS[pf.sleep][0]} / 悩み:${WORRIES[pf.worry][0]}${Object.keys(pf.b3goal||{}).length?` / BIG3の1回MAX:${['bench','squat','dead'].map(k=>S.b3manual.find(m=>m.l===k)?.kg).map((v,i)=>v?['ベンチ','スクワット','デッド'][i]+v+'kg':'').filter(Boolean).join('・')}`:''}`;
+  const input=`あなたは経験豊富なパーソナルトレーナーです。次の人のための1週間の筋トレ計画を作ってください。
+【この人】${prof}
+【使える種目】${exCatalog(pf).join('、')}
+【ルール】
+・トレする曜日はちょうど${n}日。曜日は ${wds.map(w=>`${w}(${WD[w]})`).join(', ')} を使う（0=日〜6=土）。
+・1日の種目数は1回の時間に合わせる（30分以内→3、45分→4、60分→5、90分→6、90分以上→7が上限）。
+・種目名は【使える種目】から選ぶ（同じ名前で書く）。痛みや不安がある部位に負担の大きい種目は入れない。
+・同じ部位を連続した日に強く鍛えない。目的・筋トレ歴・特に鍛えたい部位を反映する。
+・sr は「3×8〜12」「5×5回」「3×30〜60秒」のような「セット数×回数」の形。
+次の形のJSONだけを返してください（前後に文章を書かない）。
+{"days":[{"wd":1,"name":"上半身（押す）","ex":[{"n":"ベンチプレス","sr":"4×6〜8"}]}],"goal3m":"3か月後の目標（30字以内）","tips":["この人に合わせたアドバイス（40字以内）を3つ"]}`;
+  const r=await sample(input,{cache:false,modelTier:'complex'});const j=parseJSON(r.text);
+  const cat=new Set(exCatalog(pf));if(!j||!Array.isArray(j.days))throw new Error('bad');
+  const seen=new Set(),days=[];
+  for(const d of j.days){const wd=+d.wd;if(!(wd>=0&&wd<=6)||seen.has(wd))continue;const ex=(Array.isArray(d.ex)?d.ex:[]).filter(x=>x&&x.n&&/\d+×/.test(String(x.sr||''))).slice(0,8).map(x=>({n:String(x.n).slice(0,30),sr:String(x.sr).slice(0,14)}));if(!ex.length)continue;seen.add(wd);
+    days.push({wd,name:String(d.name||'トレ').slice(0,16),ex:ex.map(x=>({...x,part:EX_OF[x.n]||PART_X[x.n]||'全身'})),parts:[...new Set(ex.map(x=>EX_OF[x.n]||PART_X[x.n]||'全身'))]})}
+  if(days.length!==n)throw new Error('days');
+  if(days.some(d=>d.ex.some(x=>!cat.has(x.n)&&!GUIDE[gkey(x.n)])))throw new Error('ex');
+  days.sort((a,b)=>monF(a.wd)-monF(b.wd));
+  return {days,goal3m:String(j.goal3m||'').slice(0,40),tips:(Array.isArray(j.tips)?j.tips:[]).slice(0,3).map(t=>String(t).slice(0,60)),at:today()};
+}
 function commitPlan(){
-  const d=draft(),pf={name:d.name.trim(),goal:d.goal,exp:+d.exp,place:d.place,days:+d.days,sex:d.sex,age:+d.age,h:+d.h,worry:d.worry,created:today(),b3goal:{}};
-  S.body.w=+d.w;S.weights[today()]=+d.w;S.body.aim=d.goal==='power'?'keep':d.goal;S.goal=pf.days;
-  const gain=[0.15,0.1,0.06,0.03][pf.exp];
+  const d=draft(),pf={name:d.name.trim(),goal:d.goal,exp:+d.exp,place:d.place,days:+d.days,wds:d.wds.map(Number),time:+d.time||60,focus:d.focus,limits:d.limits,sex:d.sex,age:+d.age,h:+d.h,act:+(d.act??1),sleep:+(d.sleep??2),worry:d.worry,created:today(),b3goal:{},v:2};
+  S.body.w=+d.w;S.weights[today()]=+d.w;S.body.aim={bulk:'bulk',cut:'cut'}[d.goal]||'keep';S.goal=Math.min(pf.days,7);S.routine=null;
+  const gain=[0.15,0.12,0.08,0.05,0.03][pf.exp]??0.08;
   for(const k of ['bench','squat','dead']){const v=parseFloat(d[k]);if(v>0){S.b3manual=S.b3manual.filter(m=>!(m.l===k&&m.d===today()));S.b3manual.push({l:k,kg:v,r:1,d:today()});pf.b3goal[k]=Math.ceil(v*(1+gain)/2.5)*2.5}}
   S.profile=pf;save();
 }
 function resultHTML(){
-  const pf=S.profile,ws=buildWorkouts(pf),T=targets(true),Tr=targets(false),days=DAYMAP[pf.days];
+  const pf=S.profile,ws=buildWorkouts(pf),T=targets(true),Tr=targets(false),days=schedWds(pf),ai=pf.ai;
   let goalTxt;
-  if(Object.keys(pf.b3goal).length)goalTxt=Object.entries(pf.b3goal).map(([k,v])=>`${{bench:'ベンチ',squat:'スクワット',dead:'デッド'}[k]} ${v}kg`).join('・');
-  else goalTxt={bulk:'体重 +2〜3kg（筋肉を中心に）',cut:'体重 −4〜6kg（週0.5kgペース）',keep:'週'+pf.days+'回を12週続ける',power:'全種目の推定MAXを1割アップ'}[pf.goal];
-  return `<h1>${pf.name?esc(pf.name)+'さんの':'あなたの'}<wbr>計画が<wbr>できました</h1><div class="res">
-  <div class="card"><div class="k">トレーニング</div><div class="v">週${pf.days}回・${PLACES[pf.place][0]}</div><ul class="sched">${[1,2,3,4,5,6,0].map(wd=>{const i=days.indexOf(wd);return `<li><b>${WD[wd]}</b>${i<0?'<span class="off">休み</span>':`<span>${ws[i].name}：${ws[i].parts.join('・')}</span>`}</li>`}).join('')}</ul></div>
+  if(ai&&ai.goal3m)goalTxt=esc(ai.goal3m);
+  else if(Object.keys(pf.b3goal).length)goalTxt=Object.entries(pf.b3goal).map(([k,v])=>`${{bench:'ベンチ',squat:'スクワット',dead:'デッド'}[k]} ${v}kg`).join('・');
+  else goalTxt={bulk:'体重 +2〜3kg（筋肉を中心に）',cut:'体重 −4〜6kg（週0.5kgペース）',keep:'週'+pf.days+'回を12週続ける',shape:'ウエスト −3cm・肩と背中にメリハリ',sport:'全身の力とケガをしにくい体',power:'全種目の推定MAXを1割アップ'}[pf.goal];
+  const sl=pf.sleep<=1?'<li>睡眠が短めです。まずは今より30分早く寝ると、回復と伸びが変わります。</li>':'';
+  return `<h1>${pf.name?esc(pf.name)+'さんの':'あなたの'}<wbr>計画が<wbr>できました</h1>${ai?'<p class="lead" style="margin:4px 0 0"><span style="display:inline-block;background:#fde3df;color:var(--red);font-weight:800;font-size:12px;padding:3px 10px;border-radius:999px">AIトレーナーが作成</span></p>':''}<div class="res">
+  <div class="card"><div class="k">トレーニング</div><div class="v">週${pf.days}回・${PLACES[pf.place][0]}・${TIMES[pf.time]?TIMES[pf.time][0]:''}</div><ul class="sched">${[1,2,3,4,5,6,0].map(wd=>{const i=days.indexOf(wd);return `<li><b>${WD[wd]}</b>${i<0?'<span class="off">休み</span>':`<span>${esc(ws[i].name)}：${ws[i].ex.map(x=>esc(x.n)).join('・')}</span>`}</li>`}).join('')}</ul></div>
   <div class="card"><div class="k">1日の栄養の目安</div><div class="v">タンパク質 ${T.p}g</div><div class="k">トレ日 ${fmt(T.k)}kcal ・ 休みの日 ${fmt(Tr.k)}kcal</div></div>
   <div class="card"><div class="k">3か月後の目標</div><div class="v" style="font-size:20px">${goalTxt}</div></div>
-  <div class="card"><div class="k">${WORRIES[pf.worry][0]}あなたへ</div><p style="margin:4px 0 0">${TIPS[pf.worry]}</p></div>
+  <div class="card"><div class="k">${ai?'AIトレーナーからのアドバイス':WORRIES[pf.worry][0]+'あなたへ'}</div>${ai&&ai.tips.length?`<ul style="margin:4px 0 0;padding-left:18px">${ai.tips.map(t=>`<li>${esc(t)}</li>`).join('')}${sl}</ul>`:`<p style="margin:4px 0 0">${TIPS[pf.worry]}</p>${sl?`<ul style="margin:6px 0 0;padding-left:18px">${sl}</ul>`:''}`}</div>
   </div><p class="note">目安の計算です。持病のある方やケガをしている方は、医師に相談してから始めてください。</p>`;
 }
 function obNext(){
-  const st=obSteps(),key=st[OB.i];
-  if(key==='name')draft().name=$('obname').value;
+  if(!OB)return;const st=obSteps(),key=st[OB.i];
+  if(key==='name'){const e=$('obname');if(e)draft().name=e.value}
   if(key==='result'){closeOB();S.onboarded=true;S.tab='home';save();render();confetti();toast('計画スタート！今日のメニューはホームに');return}
   OB.dir=1;OB.i=Math.min(OB.i+1,obSteps().length-1);obRender();
 }
-$('obnext').addEventListener('click',obNext);
-$('obback').addEventListener('click',()=>{if(OB.i>0){OB.dir=-1;OB.i--;obRender()}});
+let obAuto=null;const autoNext=()=>{clearTimeout(obAuto);const at=OB.i;obAuto=setTimeout(()=>{if(OB&&OB.i===at&&!$('obnext').disabled)obNext()},280)};
+$('obnext').addEventListener('click',()=>{clearTimeout(obAuto);obNext()});
+$('obback').addEventListener('click',()=>{clearTimeout(obAuto);if(OB.i>0){OB.dir=-1;OB.i--;obRender()}});
 $('obskip').addEventListener('click',()=>{OB.dir=1;OB.i=obSteps().indexOf('name');obRender()});
 $('obbody').addEventListener('click',e=>{
-  const o=e.target.closest('.opt');if(o){draft()[o.dataset.k]=o.dataset.k==='exp'||o.dataset.k==='days'?+o.dataset.v:o.dataset.v;const at=OB.i,k0=obSteps()[at];obRender();if(!['days','worry'].includes(k0))setTimeout(()=>{if(OB&&OB.i===at&&!$('obnext').disabled)obNext()},260);return}
-  const s=e.target.closest('[data-sex]');if(s){draft().sex=s.dataset.sex;obRender()}
+  const o=e.target.closest('.opt');if(o){const k=o.dataset.k;draft()[k]=['exp','days','time','act','sleep'].includes(k)?+o.dataset.v:o.dataset.v;if(k==='days'&&draft().wds.length&&draft().wds.length<draft().days)draft().wds=[];obRender();autoNext();return}
+  const m=e.target.closest('[data-m]');if(m){const k=m.dataset.m,v=k==='wds'?+m.dataset.v:m.dataset.v,a=draft()[k];draft()[k]=a.includes(v)?a.filter(x=>x!==v):[...a,v];obRender();return}
+  const any=e.target.closest('[data-any]');if(any){draft()[any.dataset.any]=[];obRender();obNext();return}
+  const s=e.target.closest('[data-sex]');if(s){draft().sex=s.dataset.sex;obRender();if(bodyOK(draft()))autoNext()}
 });
 $('obbody').addEventListener('input',e=>{const t=e.target,d=draft();if(!d)return;if(t.id==='obage')d.age=t.value;if(t.id==='obh')d.h=t.value;if(t.id==='obw')d.w=t.value;if(t.dataset.b3)d[t.dataset.b3]=t.value;if(t.id==='obname')d.name=t.value;
-  const key=obSteps()[OB.i];if(key==='body')$('obnext').disabled=!(d.sex&&d.age>=13&&d.h>=120&&d.w>=30);if(key==='big3')$('obnext').textContent=d.bench||d.squat||d.dead?'次へ':'わからないので飛ばす'});
+  const key=obSteps()[OB.i];if(key==='body')$('obnext').disabled=!bodyOK(d);if(key==='big3')$('obnext').textContent=d.bench||d.squat||d.dead?'次へ':'わからないので飛ばす'});
+// 体の情報は、全部入れ終わったら（入力欄を離れた時に）自動で次へ
+$('obbody').addEventListener('change',e=>{if(!OB||obSteps()[OB.i]!=='body')return;if(bodyOK(draft())&&['obage','obh','obw'].includes(e.target.id)){const empty=['obage','obh','obw'].some(id=>!$(id).value);if(!empty)autoNext()}});
 $('obbody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&!e.isComposing&&!$('obnext').disabled){e.preventDefault();obNext()}});
-{let sx=null;$('obbody').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});$('obbody').addEventListener('touchend',e=>{if(sx===null||!OB)return;const dx=e.changedTouches[0].clientX-sx;sx=null;const k=obSteps()[OB.i];if(!['welcome','f1','f2','f3'].includes(k))return;if(dx<-60)obNext();else if(dx>60&&OB.i>0){OB.dir=-1;OB.i--;obRender()}})}
-document.addEventListener('keydown',e=>{if(!OB||e.target.tagName==='INPUT')return;const k=obSteps()[OB.i];if(!['welcome','f1','f2','f3'].includes(k))return;if(e.key==='ArrowRight')obNext();if(e.key==='ArrowLeft'&&OB.i>0){OB.dir=-1;OB.i--;obRender()}});
+{let sx=null;$('obbody').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});$('obbody').addEventListener('touchend',e=>{if(sx===null||!OB)return;const dx=e.changedTouches[0].clientX-sx;sx=null;const k=obSteps()[OB.i];if(!['welcome','f0','f1','f2','f3'].includes(k))return;if(dx<-60)obNext();else if(dx>60&&OB.i>0){OB.dir=-1;OB.i--;obRender()}})}
+document.addEventListener('keydown',e=>{if(!OB||e.target.tagName==='INPUT')return;const k=obSteps()[OB.i];if(!['welcome','f0','f1','f2','f3'].includes(k))return;if(e.key==='ArrowRight')obNext();if(e.key==='ArrowLeft'&&OB.i>0){OB.dir=-1;OB.i--;obRender()}});
 
 /* ---------- 演出 ---------- */
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1039,7 +1117,7 @@ function nextTarget(ex,sr){
 /* ---------- 休憩タイマー ---------- */
 let RT=null,AC=null;
 function beep(){try{if(!AC)return;[0,0.22].forEach(t=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.setValueAtTime(0.2,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+t+0.18);o.connect(g).connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+0.2)})}catch(e){}}
-function restSec(ex){const pf=S.profile;return MAIN.test(ex)||/ベンチ|スクワット|デッド/.test(ex)?(pf&&pf.exp>=2?150:90):60}
+function restSec(ex){const pf=S.profile;return MAIN.test(ex)||/ベンチ|スクワット|デッド/.test(ex)?(pf&&pf.exp>=3?150:90):60}
 function startRest(sec){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
   RT={end:Date.now()+sec*1000,total:sec,done:false};$('rest').hidden=false;document.body.classList.add('resting');$('rest').classList.remove('end');clearInterval(RT.iv);tickRest();RT.iv=setInterval(tickRest,250)}
 function tickRest(){if(!RT)return;const left=Math.max(0,Math.ceil((RT.end-Date.now())/1000));$('restt').textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;$('restc').setAttribute('stroke-dashoffset',(113.1*(1-left/RT.total)).toFixed(1));
