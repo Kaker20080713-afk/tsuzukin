@@ -170,7 +170,7 @@ nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2
 .obfoot{max-width:560px;width:100%;margin:0 auto;padding:8px 20px 16px}
 .obfoot .big{margin:0}.obfoot .big:disabled{opacity:.35}
 .step{animation:stepin .35s cubic-bezier(.2,.8,.2,1)}
-.step.back-dir{animation-name:stepback}.step.still{animation:none}.opts.row4.d7{grid-template-columns:repeat(4,minmax(0,1fr))}
+.step.back-dir{animation-name:stepback}.step.still{animation:none}.feats{display:grid;gap:10px;margin-top:14px}.ft{display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);animation:rise .4s both}.ft.hi{border:2px solid var(--red);background:#fff7f5}.ft .fn{flex-shrink:0;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#1a1614;color:#fff;font:16px 'Dela Gothic One'}.ft.hi .fn{background:var(--red)}.ft b{display:block;font-size:15px}.ft small{color:var(--mute);font-size:12px}.opts.row4.d7{grid-template-columns:repeat(4,minmax(0,1fr))}
 @keyframes stepin{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 @keyframes stepback{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
 .ob h1{font:30px/1.2 "Dela Gothic One",sans-serif;margin:8px 0 10px;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
@@ -971,8 +971,9 @@ const WORRIES={habit:['続かない','三日坊主になりがち'],what:['何�
 const TIPS={habit:'まずは週の回数ぶんプレートを埋めるだけでOK。休んでも連続記録は切れません。10日あいても「おかえり」と迎えます。',what:'ホームに毎日「今日のメニュー」が出ます。上から順にやって、重さと回数を書くだけです。',food:'「ごはん」タブで冷蔵庫の食材を選ぶと、今日のトレに合うごはんと1週間の献立が出ます。',plateau:'BIG3の推定MAXと3か月目標を記録タブに出しました。前回より1回・2.5kgでも増やせたら勝ちです。',time:'時間がない日は、ルーティンの「忙しい日の15分」に切り替えればOK。ゼロの日を作らないのがコツです。',form:'AIトレーナーのフォームチェックで、動画から直すところがわかります。最初は軽い重さで、点数を上げることを目標に。',motiv:'行く前に「1種目だけやる」と決めると、始めてしまえば続きます。週の目標を達成するたびに連続記録が伸びます。'};
 let OB=null;
 const draft=()=>OB.d;
+const SINGLE=['goal','exp','place','days','time','act','sleep','worry'];
 const Q_ORDER=['name','goal','exp','place','days','wds','time','focus','limits','body','act','sleep','big3','worry'];
-function obSteps(){const d=draft(),s=['welcome','f0','f1','f2','f3'];for(const k of Q_ORDER){if(k==='big3'&&plk(d.place)!=='gym')continue;s.push(k)}s.push('build','result');return s}
+function obSteps(){const d=draft(),s=['welcome','feat'];for(const k of Q_ORDER){if(k==='big3'&&plk(d.place)!=='gym')continue;s.push(k)}s.push('build','result');return s}
 function openOB(from='welcome'){
   const pf=S.profile||{};
   OB={d:{name:pf.name||'',goal:pf.goal||'',exp:pf.exp??null,place:pf.place||'',days:pf.days||null,wds:pf.wds||[],time:pf.time||null,focus:pf.focus||[],limits:pf.limits||[],sex:pf.sex||'',age:pf.age||'',h:pf.h||'',w:S.body.w||'',act:pf.act??null,sleep:pf.sleep??null,bench:'',squat:'',dead:'',worry:pf.worry||''},i:0,dir:1,last:null};
@@ -990,7 +991,7 @@ function obRender(){
   const st=obSteps(),key=st[OB.i],d=draft(),body=$('obbody'),qs=st.filter(k=>Q_ORDER.includes(k)),qi=qs.indexOf(key);
   $('obprog').style.width=key==='welcome'?'0%':Math.round(OB.i/(st.length-1)*100)+'%';
   $('obback').disabled=OB.i===0||key==='build'||key==='result';
-  $('obskip').hidden=!['f0','f1','f2','f3'].includes(key);
+  $('obskip').hidden=true;
   let h='',btn='次へ',ok=true;
   const q=t=>`<p class="lead" style="margin:0 0 4px">質問 ${qi+1} / ${qs.length}</p><h1>${t}</h1>`;
   if(key==='welcome'){h=`<div class="welcome"><svg class="plate-spin" width="120" height="120" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#e0301e"/><circle cx="100" cy="100" r="70" fill="none" stroke="#fff" stroke-width="22" stroke-dasharray="100 10"/><circle cx="100" cy="100" r="18" fill="#fff"/></svg><div class="logo">ツヅキン</div><p class="lead" style="font-size:19px;margin:6px 0 0;color:var(--ink);font-weight:800">AIトレーナーが、<br>あなたのフォームを直す。</p><p class="lead">動画を撮るだけ。休んでも続く筋トレアプリ</p></div>`;btn='はじめる'}
@@ -998,8 +999,13 @@ function obRender(){
   else if(key==='f1'){h=`<span class="feat">できること 2</span><h1>どこを鍛えるか、もう迷わない</h1><div class="art">${ART.f1}</div><p class="lead">胸・背中・脚など部位ごとに「最後に鍛えてから何日か」を出して、鍛えどきとピンチを教えます。毎日「今日のメニュー」も出ます。</p>`}
   else if(key==='f2'){h=`<span class="feat">できること 3</span><h1>休んでも、連続記録は切れない</h1><div class="art">${ART.f2}</div><p class="lead">毎日ではなく「週◯回」でプレートを埋めていきます。BIG3の推定MAXと合計も、伸びるたびにお知らせします。</p>`}
   else if(key==='f3'){h=`<span class="feat">できること 4</span><h1>トレに合わせて、ごはんも決まる</h1><div class="art">${ART.f3}</div><p class="lead">冷蔵庫の食材から今日のごはんと1週間の献立・買い物リストを作ります。食事や睡眠、やる気の悩みはAIトレーナーに相談できます。</p>`;btn='計画を作る'}
+  else if(key==='feat'){h=`<h1>ツヅキンでできること</h1><div class="feats">${[
+   ['AIトレーナーが、あなたのフォームを直す','動画を撮るだけで100点満点の採点と直し方',1],
+   ['あなた専用のメニューが毎日出る','質問の答えから、AIが曜日ごとに組み立て',0],
+   ['休んでも、連続記録は切れない','毎日ではなく「週◯回」で積み上げる',0],
+   ['トレに合わせて、ごはんも決まる','冷蔵庫の食材から献立と買い物リスト',0]].map(([t,s2,hi],i)=>`<div class="ft${hi?' hi':''}" style="animation-delay:${i*.06}s"><span class="fn">${i+1}</span><div><b>${t}</b><small>${s2}</small></div></div>`).join('')}</div><p class="lead" style="margin-top:14px">このあと約2分の質問に答えると、あなたの計画ができます。</p>`;btn='質問に答えて計画を作る'}
   else if(key==='name'){h=q('なんて呼べばいい？')+`<p class="lead">ニックネームでOK。空欄でも進めます。</p><input id="obname" maxlength="12" placeholder="例：たろう" value="${esc(d.name)}" autocomplete="nickname">`}
-  else if(key==='goal'){h=q('いちばんの目的は？')+`<div class="opts">${Object.entries(GOALS).map(([k,v])=>opt('goal',k,v)).join('')}</div>`;ok=!!d.goal}
+  else if(key==='goal'){h=q('いちばんの目的は？')+`<p class="lead">タップするとそのまま次の質問に進みます。まちがえた時は左上の「‹」で戻れます。</p><div class="opts">${Object.entries(GOALS).map(([k,v])=>opt('goal',k,v)).join('')}</div>`;ok=!!d.goal}
   else if(key==='exp'){h=q('筋トレ歴は？')+`<div class="opts">${EXPS.map((t,i)=>opt('exp',i,[t])).join('')}</div>`;ok=d.exp!==null}
   else if(key==='place'){h=q('どこでトレする？')+`<div class="opts">${Object.entries(PLACES).map(([k,v])=>opt('place',k,v)).join('')}</div>`;ok=!!d.place}
   else if(key==='days'){h=q('週に何日トレできる？')+`<p class="lead">無理なく続けられる数がいちばん。あとから変えられます。</p><div class="opts row4">${[1,2,3,4,5,6,7].map(n=>opt('days',n,[n,'日'])).join('')}</div>`;ok=!!d.days}
@@ -1011,13 +1017,13 @@ function obRender(){
   else if(key==='act'){h=q('ふだんの生活は？')+`<p class="lead">トレ以外の1日の動きで、必要なカロリーが変わります。</p><div class="opts">${ACTS.map((v,i)=>opt('act',i,v)).join('')}</div>`;ok=d.act!==null}
   else if(key==='sleep'){h=q('ふだんの睡眠時間は？')+`<p class="lead">筋肉は寝ている間に育ちます。回復に合わせて量を調整します。</p><div class="opts">${SLEEPS.map((v,i)=>opt('sleep',i,v)).join('')}</div>`;ok=d.sleep!==null}
   else if(key==='big3'){h=q('いまのBIG3は？')+`<p class="lead">わかる種目だけでOK。1回挙げられる重さ（だいたいで可）。3か月の目標を作ります。</p><div class="fields">${[['bench','ベンチ'],['squat','スクワット'],['dead','デッド']].map(([k,t])=>`<label>${t} kg<input data-b3="${k}" type="number" inputmode="decimal" min="0" step="2.5" value="${d[k]}"></label>`).join('')}</div>`;btn=d.bench||d.squat||d.dead?'次へ':'わからないので飛ばす'}
-  else if(key==='worry'){h=q('いちばんの悩みは？')+`<div class="opts">${Object.entries(WORRIES).map(([k,v])=>opt('worry',k,v)).join('')}</div>`;ok=!!d.worry;btn='計画を作る'}
-  else if(key==='build'){const ai=!!(sample);h=`<h1>${d.name?esc(d.name)+'さんの':'あなたの'}計画を${ai?'AIが':''}作っています</h1>${ai?'<p class="lead">答えてくれた14の質問をもとに、AIトレーナーがメニューを組んでいます（10〜30秒）</p>':''}<div class="building">${['週のスケジュール','今日からのメニュー','1日の栄養の目安','3か月の目標'].map((t,i)=>`<div id="bd${i}"><i>✓</i>${t}</div>`).join('')}</div>`;btn='';
+  else if(key==='worry'){h=q('いちばんの悩みは？')+`<div class="opts">${Object.entries(WORRIES).map(([k,v])=>opt('worry',k,v)).join('')}</div>`;ok=!!d.worry}
+  else if(key==='build'){const ai=!!(sample);h=`<h1>${d.name?esc(d.name)+'さんの':'あなたの'}計画を${ai?'AIが':''}作っています</h1>${ai?'<p class="lead">質問の答えをもとに、AIトレーナーがメニューを組んでいます（10〜30秒）</p>':''}<div class="building">${['週のスケジュール','今日からのメニュー','1日の栄養の目安','3か月の目標'].map((t,i)=>`<div id="bd${i}"><i>✓</i>${t}</div>`).join('')}</div>`;btn='';
     if(OB.last!=='build')setTimeout(()=>buildPlan(),50)}
   else if(key==='result'){h=resultHTML();btn='この計画でスタート'}
   const same=OB.last===key;OB.last=key;
   body.innerHTML=`<div class="step ${same?'still':OB.dir<0?'back-dir':''}">${h}</div>`;if(!same)body.scrollTop=0;
-  const nb=$('obnext');nb.textContent=btn;$('obterms').hidden=key!=='welcome';nb.hidden=!btn;nb.disabled=!ok;
+  const nb=$('obnext');nb.textContent=btn;$('obterms').hidden=key!=='welcome';nb.hidden=!btn||SINGLE.includes(key);nb.disabled=!ok;
 }
 async function buildPlan(){
   const tick=i=>{const e=$('bd'+i);if(e)e.classList.add('on')},alive=()=>OB&&obSteps()[OB.i]==='build';
@@ -1096,8 +1102,8 @@ $('obbody').addEventListener('input',e=>{const t=e.target,d=draft();if(!d)return
 // 体の情報は、全部入れ終わったら（入力欄を離れた時に）自動で次へ
 $('obbody').addEventListener('change',e=>{if(!OB||obSteps()[OB.i]!=='body')return;if(bodyOK(draft())&&['obage','obh','obw'].includes(e.target.id)){const empty=['obage','obh','obw'].some(id=>!$(id).value);if(!empty)autoNext()}});
 $('obbody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&!e.isComposing&&!$('obnext').disabled){e.preventDefault();obNext()}});
-{let sx=null;$('obbody').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});$('obbody').addEventListener('touchend',e=>{if(sx===null||!OB)return;const dx=e.changedTouches[0].clientX-sx;sx=null;const k=obSteps()[OB.i];if(!['welcome','f0','f1','f2','f3'].includes(k))return;if(dx<-60)obNext();else if(dx>60&&OB.i>0){OB.dir=-1;OB.i--;obRender()}})}
-document.addEventListener('keydown',e=>{if(!OB||e.target.tagName==='INPUT')return;const k=obSteps()[OB.i];if(!['welcome','f0','f1','f2','f3'].includes(k))return;if(e.key==='ArrowRight')obNext();if(e.key==='ArrowLeft'&&OB.i>0){OB.dir=-1;OB.i--;obRender()}});
+{let sx=null;$('obbody').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});$('obbody').addEventListener('touchend',e=>{if(sx===null||!OB)return;const dx=e.changedTouches[0].clientX-sx;sx=null;const k=obSteps()[OB.i];if(!['welcome','feat'].includes(k))return;if(dx<-60)obNext();else if(dx>60&&OB.i>0){OB.dir=-1;OB.i--;obRender()}})}
+document.addEventListener('keydown',e=>{if(!OB||e.target.tagName==='INPUT')return;const k=obSteps()[OB.i];if(!['welcome','feat'].includes(k))return;if(e.key==='ArrowRight')obNext();if(e.key==='ArrowLeft'&&OB.i>0){OB.dir=-1;OB.i--;obRender()}});
 
 /* ---------- 演出 ---------- */
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
