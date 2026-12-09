@@ -79,7 +79,18 @@ ul.log .w{font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
 .back{background:var(--red2);border-radius:16px;padding:12px 14px;margin-top:12px;font-size:15px}
 .back b{font:18px/1.2 "Dela Gothic One",sans-serif;display:block;margin-bottom:2px}
 .heat{display:grid;grid-template-columns:auto repeat(12,minmax(0,1fr));gap:4px;font-size:12px;color:var(--mute)}
-.heat i{aspect-ratio:1;border-radius:4px;background:var(--line);cursor:pointer}.heat i.sel{outline:2px solid var(--red);outline-offset:1px}.prevh{margin-top:10px;padding:10px 12px;border-radius:12px;background:#f3eee8;font-size:13px}.prevh b{font-size:14px}.prevh .pb{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.prevh .pb button{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font:700 13px "Noto Sans JP";color:var(--ink);cursor:pointer}.plates{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:8px}.plates i{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 4px;border-radius:6px;font:700 11px "Noto Sans JP";font-style:normal;color:#fff}.vol{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--mute)}.vol b{color:var(--ink);font-size:15px}.exsel{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font:15px "Noto Sans JP";padding:0 10px;color:var(--ink)}.exstat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;text-align:center}.exstat div{background:#f3eee8;border-radius:10px;padding:8px 4px}.exstat b{display:block;font:20px "Dela Gothic One"}.exstat span{font-size:11px;color:var(--mute)}.exhist{list-style:none;padding:0;margin:10px 0 0;font-size:13px}.exhist li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.exhist li span:last-child{text-align:right;color:var(--mute)}.dayv{margin-top:10px;font-size:14px}.dayv ul{list-style:none;padding:0;margin:6px 0 0}.dayv li{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line)}
+.heat i{aspect-ratio:1;border-radius:4px;background:var(--line);cursor:pointer}.heat i.sel{outline:2px solid var(--red);outline-offset:1px}.rtbtn{margin-left:auto;min-height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);font:700 12px "Noto Sans JP";color:var(--ink);cursor:pointer}
+.rts{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:0 16px calc(24px + env(safe-area-inset-bottom))}.rts .gdtop{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;gap:10px;padding:14px 0 10px;z-index:1}.rts h1{font:20px "Dela Gothic One";margin:0}
+.rtc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}.rtc.cur{border:2px solid var(--red)}.rtc h3{margin:0;font-size:17px}.rtc p{margin:6px 0 0;font-size:13px;color:var(--mute)}.rtb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.rtb span{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:#f3eee8}.rtb span.lv0{background:#dff3e6;color:#1a6b3c}.rtb span.lv1{background:#fde8c8;color:#8a5a00}.rtb span.lv2{background:#fde3df;color:#b52414}
+.rtc details{margin-top:8px;font-size:13px}.rtc summary{cursor:pointer;font-weight:700}.rtc ol{margin:6px 0 0;padding-left:18px}.rtc ol li{margin:2px 0}.rtc .big{margin-top:10px}
+.pfh{display:flex;align-items:center;gap:12px}.pfav{width:58px;height:58px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:26px "Dela Gothic One";flex-shrink:0}.pfh b{font-size:18px;display:block}.pfh .ttl{display:inline-block;margin-top:2px;font-size:12px;font-weight:700;color:var(--red);background:#fde3df;border-radius:999px;padding:2px 10px}
+.pfst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;text-align:center}.pfst div{background:#f3eee8;border-radius:10px;padding:8px 2px}.pfst b{display:block;font:18px "Dela Gothic One"}.pfst span{font-size:11px;color:var(--mute)}
+.pfg h3{font-size:13px;margin:14px 0 6px;color:var(--mute)}.bars{display:flex;align-items:flex-end;gap:6px;height:90px}.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;color:var(--mute)}.bars i{display:block;width:100%;background:var(--red);border-radius:5px 5px 0 0;min-height:2px}.bars div.now i{background:#1a1614}
+.hbar{display:grid;grid-template-columns:34px 1fr 40px;align-items:center;gap:8px;font-size:12px;margin:4px 0}.hbar i{display:block;height:10px;border-radius:5px;background:var(--red)}.hbar span:last-child{text-align:right;color:var(--mute)}
+.lvl{display:grid;grid-template-columns:86px 1fr;gap:8px;align-items:center;margin:8px 0;font-size:13px}.lvl .tr{position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,#dff3e6,#fde8c8,#fde3df,#e0301e)}.lvl .tr i{position:absolute;top:-4px;width:4px;height:20px;border-radius:2px;background:#1a1614;transform:translateX(-2px)}.lvl small{grid-column:2;color:var(--mute);margin-top:-4px}
+.rank{list-style:none;padding:0;margin:8px 0 0}.rank li{display:grid;grid-template-columns:28px 1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.rank li.me{font-weight:700;background:#fff7f5}.rank .no{font:16px "Dela Gothic One";text-align:center}.rank li:nth-child(1) .no{color:#d4a017}.rank small{color:var(--mute);font-size:11px;display:block;font-weight:400}.rank .x{border:0;background:none;color:var(--mute);font-size:16px;cursor:pointer;padding:0 4px}
+.seg2{display:flex;gap:6px;margin-top:8px}.seg2 button{flex:1;min-height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);font:700 13px "Noto Sans JP";color:var(--ink);cursor:pointer}.seg2 button[aria-pressed=true]{background:#1a1614;color:#fff;border-color:#1a1614}
+.prevh{margin-top:10px;padding:10px 12px;border-radius:12px;background:#f3eee8;font-size:13px}.prevh b{font-size:14px}.prevh .pb{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.prevh .pb button{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font:700 13px "Noto Sans JP";color:var(--ink);cursor:pointer}.plates{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:8px}.plates i{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 4px;border-radius:6px;font:700 11px "Noto Sans JP";font-style:normal;color:#fff}.vol{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--mute)}.vol b{color:var(--ink);font-size:15px}.exsel{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font:15px "Noto Sans JP";padding:0 10px;color:var(--ink)}.exstat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;text-align:center}.exstat div{background:#f3eee8;border-radius:10px;padding:8px 4px}.exstat b{display:block;font:20px "Dela Gothic One"}.exstat span{font-size:11px;color:var(--mute)}.exhist{list-style:none;padding:0;margin:10px 0 0;font-size:13px}.exhist li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.exhist li span:last-child{text-align:right;color:var(--mute)}.dayv{margin-top:10px;font-size:14px}.dayv ul{list-style:none;padding:0;margin:6px 0 0}.dayv li{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line)}
 .heat i.on{background:var(--red)}.heat i.today{outline:2px solid var(--ink)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .goal button{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:900;font-size:20px;cursor:pointer}
@@ -374,6 +385,7 @@ nav.tabs button.tmid{white-space:nowrap}
 
 <!-- 記録 -->
 <section class="view" id="v-log" hidden>
+  <div class="card" id="pfcard" style="margin-top:8px"></div>
   <div class="share" id="share" style="margin-top:8px"></div>
   <p class="note" style="margin-top:6px">スクショしてSNSに貼ろう。#ツヅキン #筋トレ記録</p>
   <h2>体重</h2>
@@ -394,6 +406,8 @@ nav.tabs button.tmid{white-space:nowrap}
     </details>
     <p class="note" style="margin-top:6px">ホームでベンチプレス・スクワット・デッドリフトを記録すると自動で反映されます。推定MAXは「重量×(1＋回数÷30)」で出した目安で、1回だけ挙げられる重さの予想です。</p>
   </div>
+  <h2>強さレベルとランキング</h2>
+  <div class="card" id="rkcard"></div>
   <h2>種目ごとの成長</h2>
   <div class="card"><select class="exsel" id="exsel" aria-label="種目を選ぶ"></select><div id="exview"></div></div>
   <h2>12週間の記録</h2>
@@ -424,6 +438,11 @@ nav.tabs button.tmid{white-space:nowrap}
   <div class="gdtop"><button class="ghost" id="gdx" aria-label="閉じる">閉じる</button></div>
   <div class="gdbody" id="gdbody"></div>
   <div class="gdfoot"><button class="big" id="gdgo">この種目を記録する</button></div>
+</div>
+<div class="rts" id="rts" hidden role="dialog" aria-modal="true" aria-label="ルーティンを選ぶ">
+  <div class="gdtop"><button class="ghost" id="rtx" type="button">閉じる</button><h1>ルーティンを選ぶ</h1></div>
+  <p class="sub" style="margin:0">迷ったら、レベルと場所が合うものを選ぶだけでOK。選ぶとホームの「今日のメニュー」に毎回の種目と回数が出ます。決まった曜日はなく、トレした日ごとに次のメニューに進みます。</p>
+  <div id="rtlist"></div>
 </div>
 <div class="ob" id="ob" hidden role="dialog" aria-modal="true" aria-label="はじめての設定">
   <div class="obtop"><button class="obb" id="obback" aria-label="戻る">‹</button><div class="obbar"><i id="obprog"></i></div><button class="obs" id="obskip">スキップ</button></div>
@@ -750,6 +769,55 @@ function renderDay(){
 $('exsel').addEventListener('change',e=>{LG.ex=e.target.value;renderEx()});
 $('heat').addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(!c)return;LG.day=c.dataset.k;for(const x of $('heat').querySelectorAll('.sel'))x.classList.remove('sel');c.classList.add('sel');renderDay()});
 
+/* ---------- プロフィール ---------- */
+function totals(){let days=0,vol=0,sets=0;for(const k in S.logs){if(trained(k))days++;for(const x of S.logs[k].sets||[]){vol+=x.kg*x.reps;sets++}}return {days,vol,sets}}
+const TITLES=[[0,'ビギナー'],[10,'ルーキー'],[30,'レギュラー'],[60,'ハードワーカー'],[100,'鉄人'],[200,'レジェンド']];
+function renderProfile(){
+  const T=totals(),nm=S.profile?.name||S.nick||'',ti=TITLES.filter(x=>T.days>=x[0]).pop(),nx=TITLES.find(x=>x[0]>T.days);
+  const now=new Date(),mons=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);mons.push({y:d.getFullYear(),m:d.getMonth()+1,v:0,n:0})}
+  for(const k in S.logs){const [y,m]=k.split('-').map(Number),o=mons.find(x=>x.y===y&&x.m===m);if(o){o.n+=trained(k)?1:0;for(const x of S.logs[k].sets||[])o.v+=x.kg*x.reps}}
+  const mx=Math.max(1,...mons.map(x=>x.n));
+  const since=dkey(addD(t0(),-30)),pc={};for(const k in S.logs){if(k<since)continue;const l=S.logs[k];for(const x of l.sets||[]){const p=EX_OF[x.ex]||PART_X[x.ex]||null;if(p)pc[p]=(pc[p]||0)+1}if(!(l.sets||[]).length)for(const p of l.parts||[])pc[p]=(pc[p]||0)+1}
+  const pm=Math.max(1,...Object.values(pc));
+  $('pfcard').innerHTML=`<div class="pfh"><div class="pfav">${esc((nm||'ツ').slice(0,1))}</div><div style="min-width:0"><b>${nm?esc(nm):'ゲスト'} <button type="button" id="pfname" class="rtbtn" style="margin-left:4px;vertical-align:middle">${nm?'変更':'名前を決める'}</button></b><span class="ttl">${ti[1]}</span>${nx?`<div class="sub" style="font-size:12px;margin-top:2px">「${nx[1]}」まであと${nx[0]-T.days}日</div>`:''}</div></div>
+  <div class="pfst"><div><b>${T.days}</b><span>トレ日数</span></div><div><b>${T.vol>=10000?(T.vol/1000).toFixed(T.vol>=100000?0:1)+'t':fmt(Math.round(T.vol))+'kg'}</b><span>総挙上量</span></div><div><b>${streak()}週</b><span>連続達成</span></div></div>
+  <div class="pfg"><h3>月ごとのトレ日数</h3><div class="bars">${mons.map((x,i)=>`<div class="${i===5?'now':''}"><span>${x.n||''}</span><i style="height:${Math.round(x.n/mx*70)}px"></i>${x.m}月</div>`).join('')}</div>
+  <h3>最近30日の部位バランス（セット数）</h3>${PARTS.filter(p=>p!=='有酸素').map(p=>`<div class="hbar"><span>${p}</span><i style="width:${Math.round((pc[p]||0)/pm*100)}%;${pc[p]?'':'background:var(--line);width:4px'}"></i><span>${pc[p]||0}</span></div>`).join('')}</div>`;
+}
+/* ---------- 強さレベル・ランキング ---------- */
+// 体重比の目安（男性／女性）：初心者・初級・中級・上級・エリートの境目
+const STD={bench:{m:[.5,.75,1,1.5,2],f:[.25,.5,.75,1,1.4]},squat:{m:[.75,1.25,1.5,2.25,2.75],f:[.5,.75,1.25,1.75,2.25]},dead:{m:[1,1.5,2,2.5,3],f:[.5,1,1.25,1.75,2.5]}};
+const LVN=['入門','初心者','初級','中級','上級','エリート'];
+function level(id,e){const sx=S.profile?.sex==='f'?'f':'m',st=STD[id][sx],r=e/S.body.w;let i=0;while(i<st.length&&r>=st[i])i++;const lo=i?st[i-1]:0,hi=st[i]??st[st.length-1]*1.2;const pos=Math.min(1,(i+(Math.min(r,hi)-lo)/Math.max(.01,hi-lo))/6);return {i,r,pos,next:st[i]}}
+const SITE='https://kaker20080713-afk.github.io/tsuzukin/';
+function myCard(){const b=big3();if(!S.uid){S.uid=Math.random().toString(36).slice(2,10);save()}return {i:S.uid,n:(S.profile?.name||S.nick||'').slice(0,12),b:Math.round(b.bench.best?.e||0),s:Math.round(b.squat.best?.e||0),d:Math.round(b.dead.best?.e||0),w:S.body.w,t:today()}}
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
+function renderRank(){
+  const b=big3(),fr=S.friends||[],me=myCard(),mode=S.rkmode||'total';
+  let h='<b>強さレベル</b><span class="sub" style="font-size:12px">　体重比の推定MAX（一般的な目安）</span>';
+  let any=false;for(const [id,n] of LIFTS){const x=b[id];if(!x.best)continue;any=true;const L=level(id,x.best.e);h+=`<div class="lvl"><span><b>${n.replace('プレス','')}</b><br><small style="color:var(--red);font-weight:700">${LVN[L.i]}</small></span><div class="tr"><i style="left:${(L.pos*100).toFixed(1)}%"></i></div><small>体重比 ×${L.r.toFixed(2)}${L.next?`　次の「${LVN[L.i+1]}」は ×${L.next}（${r5(L.next*S.body.w)}kg）`:''}</small></div>`}
+  if(!any)h+='<p class="empty" style="margin:6px 0 0">ベンチプレス・スクワット・デッドリフトを記録すると、体重比で強さのレベルが出ます。</p>';
+  const rows=[{...me,me:true},...fr].map(x=>({...x,tot:x.b+x.s+x.d,rt:(x.b+x.s+x.d)/(x.w||65)})).sort((a,c)=>mode==='total'?c.tot-a.tot:c.rt-a.rt);
+  h+=`<b style="display:block;margin-top:16px">友だちランキング</b><p class="sub" style="font-size:12px;margin:2px 0 0">自分のカードを送り合うと、BIG3の合計で競えます。サーバーを使わないので、記録が外に保存されることはありません。</p>
+  <div class="seg2"><button type="button" data-rk="total" aria-pressed="${mode==='total'}">BIG3合計</button><button type="button" data-rk="ratio" aria-pressed="${mode==='ratio'}">体重比</button></div>
+  <ul class="rank">${rows.map((x,i)=>`<li class="${x.me?'me':''}"><span class="no">${i+1}</span><span>${esc(x.n||'名前なし')}${x.me?'（あなた）':''}<small>B${x.b}・S${x.s}・D${x.d}${x.me?'':`　${mmdd(x.t)}時点`}</small></span><b>${mode==='total'?x.tot+'kg':'×'+x.rt.toFixed(2)}</b>${x.me?'<span></span>':`<button class="x" data-del="${esc(x.i)}" aria-label="${esc(x.n)}さんを外す">×</button>`}</li>`).join('')}</ul>
+  ${fr.length?'':'<p class="empty" style="margin:6px 0 0">まだ友だちがいません。下のボタンで自分のカードを送ってみよう。</p>'}
+  <button class="big" id="rkshare" type="button">自分のカードを友だちに送る</button>`;
+  $('rkcard').innerHTML=h;
+}
+async function shareCard(){
+  if(!(S.profile?.name||S.nick)){const n=prompt('ランキングに出す名前（ニックネーム）を入れてください');if(!n||!n.trim())return;S.nick=n.trim().slice(0,12);save()}
+  const c=myCard(),url=SITE+'#vs='+enc(c),tot=c.b+c.s+c.d,text=`ツヅキンでBIG3の合計を競おう💪 ${c.n}：${tot}kg（B${c.b}・S${c.s}・D${c.d}）\nこのリンクを開くと、あなたの友だちランキングに追加されます`;
+  try{if(navigator.share){await navigator.share({text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text+'\n'+url);toast('リンクをコピーしました。LINEなどに貼って送ってね')}catch(e){prompt('このリンクをコピーして送ってください',url)}
+}
+function takeVS(){const m=location.hash.match(/^#vs=([\w-]+)/);if(!m)return false;history.replaceState(null,'','#log');
+  try{const c=dec(m[1]);if(!c||!c.i||typeof c.b!=='number')throw 0;if(c.i===S.uid){toast('これはあなた自身のカードです');return true}
+    const fr=(S.friends||[]).filter(x=>x.i!==c.i);const old=(S.friends||[]).find(x=>x.i===c.i);
+    if(confirm(`${c.n||'友だち'}さん（BIG3合計 ${c.b+c.s+c.d}kg）を友だちランキングに${old?'更新':'追加'}しますか？`)){S.friends=[...fr,{i:String(c.i).slice(0,12),n:String(c.n||'').slice(0,12),b:+c.b||0,s:+c.s||0,d:+c.d||0,w:+c.w||65,t:String(c.t||today()).slice(0,10)}].slice(-50);S.tab='log';save();toast('友だちランキングに追加しました')}
+  }catch(e){toast('このリンクは読み込めませんでした')}return true}
+
 /* ---------- ホーム：前回の記録・プレート計算・総重量 ---------- */
 const PLATE=[[25,'#d23b2f'],[20,'#2f6fd6'],[15,'#e3a614'],[10,'#1a8f4c'],[5,'#555'],[2.5,'#888'],[1.25,'#aaa']];
 function plates(kg,bar=20){let side=(kg-bar)/2;if(side<0)return null;const out=[];for(const [p,c] of PLATE){while(side>=p-1e-6){out.push([p,c]);side-=p}}return {out,left:Math.round(side*100)/100}}
@@ -777,7 +845,7 @@ $('prevh').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 function renderLog(){
   const m=monday(new Date()),start=addD(m,-77),t=today();let h='';
   ['月','火','水','木','金','土','日'].forEach((w,r)=>{h+=`<span>${w}</span>`;for(let c=0;c<12;c++){const k=dkey(addD(start,c*7+r));h+=`<i class="${trained(k)?'on':''} ${k===t?'today':''} ${k===LG.day?'sel':''}" title="${k}" data-k="${k}"></i>`}});
-  $('heat').innerHTML=h;renderEx();renderDay();renderBig3();renderShare();renderWeight();
+  $('heat').innerHTML=h;renderProfile();renderRank();renderEx();renderDay();renderBig3();renderShare();renderWeight();
   const pf=S.profile;$('myplan').innerHTML=pf?`<div class="row"><b>週${pf.days}回・${PLACES[pf.place][0]}</b><span class="sub">${GOALS[pf.goal][0]}</span></div><ul class="sched">${[1,2,3,4,5,6,0].map(wd=>{const i=DAYMAP[pf.days].indexOf(wd),ws=buildWorkouts(pf);return `<li><b>${WD[wd]}</b>${i<0?'<span class="off">休み</span>':`<span>${ws[i].name}：${ws[i].parts.join('・')}</span>`}</li>`}).join('')}</ul><button class="ghost" id="redo" style="margin-top:10px">質問に答え直して計画を作り直す</button>`:`<p class="empty" style="margin-top:0">まだ計画がありません。</p><button class="big" id="redo">1分で計画を作る</button>`;$('goal').textContent=S.goal+'回';
   $('want').textContent=S.want?'「使いたい」を記録しました':'リリースされたら使いたい';
 }
@@ -792,7 +860,7 @@ function render(){
 }
 function go(t){if(t==='coach'){S.tsub='chat';t='trainer'}if(!VIEWS.includes(t))t='home';S.tab=t;save();render();window.scrollTo(0,0);if(location.hash!=='#'+t)history.replaceState(null,'','#'+t)}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)go(b.dataset.t)});
-window.addEventListener('hashchange',()=>{let h=location.hash.slice(1);if(h==='coach'){S.tsub='chat';h='trainer'}if(VIEWS.includes(h)&&h!==S.tab)go(h)});
+window.addEventListener('hashchange',()=>{if(takeVS()){go('log');return}let h=location.hash.slice(1);if(h==='coach'){S.tsub='chat';h='trainer'}if(VIEWS.includes(h)&&h!==S.tab)go(h)});
 
 $('parts').addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(!p)return;const d=day(),v=p.dataset.p;d.parts=d.parts.includes(v)?d.parts.filter(x=>x!==v):[...d.parts,v];save();render()});
 $('check').addEventListener('click',()=>{const d=day(),was=weekCount(monday(new Date()))>=S.goal;d.done=!d.done;save();render();if(d.done){popPlate();const met=weekCount(monday(new Date()))>=S.goal&&!was;if(met)confetti();toast(met?'今週の目標達成！連続記録キープ':'ナイス！プレートが1枚増えた')}});
@@ -838,7 +906,37 @@ function buildWorkouts(pf){
   return {2:[fullA,fullB],3:pf.exp<=1?[fullA,fullB,fullA]:[push,pull,legs],4:[up,lo,up,lo],5:[push,pull,legs,up,lo]}[pf.days];
 }
 const DAYMAP={2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,5,6]};
-function todayWorkout(off=0){const pf=S.profile;if(!pf)return null;const d=addD(t0(),off),wd=d.getDay(),i=DAYMAP[pf.days].indexOf(wd);return i<0?null:{w:buildWorkouts(pf)[i],d}}
+/* ---------- ルーティン（初心者向けの定番メニュー） ---------- */
+const PART_X={};
+const RW=(name,list)=>({name,ex:list.map(([n,sr])=>({n,part:EX_OF[n]||PART_X[n]||'全身',sr})),parts:[...new Set(list.map(([n])=>EX_OF[n]||PART_X[n]||'全身'))]});
+const ROUTINES=[
+ {id:'gym1',name:'はじめての全身（ジム）',lv:0,place:'ジム',freq:'週2〜3回',desc:'AとBを交互に。全身を毎回まんべんなく鍛える、ジム初心者の最初の3か月に。',days:[
+   RW('全身A',[['スクワット','3×8〜10'],['ベンチプレス','3×8〜10'],['ラットプルダウン','3×10〜12'],['サイドレイズ','2×12〜15'],['プランク','3×30〜60秒']]),
+   RW('全身B',[['デッドリフト','3×5〜8'],['ショルダープレス','3×8〜10'],['シーテッドロウ','3×10〜12'],['レッグプレス','3×10〜12'],['クランチ','2×12〜15']])]},
+ {id:'home1',name:'自宅ダンベル全身',lv:0,place:'自宅（ダンベル）',freq:'週2〜3回',desc:'ダンベル1組でできる全身メニュー。重さが足りなくなったら回数を増やす。',days:[
+   RW('全身A',[['ゴブレットスクワット','3×10〜15'],['ダンベルプレス','3×8〜12'],['ワンハンドダンベルロウ','3×10〜12'],['ダンベルショルダープレス','3×10〜12'],['プランク','3×30〜60秒']]),
+   RW('全身B',[['ダンベルルーマニアンデッドリフト','3×10〜12'],['腕立て伏せ','3×10〜15'],['ダンベルプルオーバー','3×10〜12'],['ダンベルランジ','3×10〜12'],['ダンベルカール','2×10〜15']])]},
+ {id:'body1',name:'器具なし自重トレ',lv:0,place:'自宅（器具なし）',freq:'週3回',desc:'道具ゼロ・どこでもできる。まずは「休まず続ける」ことを目標に。',days:[
+   RW('自重A',[['自重スクワット','3×15〜20'],['腕立て伏せ','3×8〜15'],['タオルロウ','3×10〜15'],['ヒップリフト','3×15〜20'],['プランク','3×30〜60秒']]),
+   RW('自重B',[['ブルガリアンスクワット','3×8〜12'],['椅子ディップス','3×8〜12'],['バックエクステンション','3×12〜15'],['パイクプッシュアップ','3×6〜10'],['クランチ','3×12〜20']])]},
+ {id:'quick',name:'忙しい日の15分',lv:0,place:'どこでも',freq:'毎日でもOK',desc:'時間がない日のための最低限メニュー。「ゼロにしない」ことが続けるコツ。',days:[
+   RW('15分メニュー',[['腕立て伏せ','3×10〜15'],['自重スクワット','3×15〜20'],['プランク','3×30〜60秒']])]},
+ {id:'ul1',name:'上半身・下半身の分割',lv:1,place:'ジム',freq:'週4回',desc:'全身メニューに慣れたら。1回の種目を増やして、部位ごとにしっかり追い込む。',days:[
+   RW('上半身',[['ベンチプレス','4×6〜8'],['ラットプルダウン','4×8〜10'],['ショルダープレス','3×8〜10'],['ダンベルカール','3×10〜12'],['トライセプスプッシュダウン','3×10〜12']]),
+   RW('下半身',[['スクワット','4×6〜8'],['デッドリフト','3×5〜6'],['レッグプレス','3×10〜12'],['クランチ','3×12〜15']])]},
+ {id:'big3',name:'BIG3集中（5×5）',lv:2,place:'ジム',freq:'週3回',desc:'5回×5セットで重さを伸ばす。毎回スクワットから。全セット5回できたら次は2.5kg増やす。',days:[
+   RW('BIG3 A',[['スクワット','5×5回'],['ベンチプレス','5×5回'],['シーテッドロウ','3×8〜10']]),
+   RW('BIG3 B',[['スクワット','5×5回'],['ショルダープレス','5×5回'],['デッドリフト','1×5回']])]}];
+function routineIdx(off=0){const r=S.routine;let n=0;for(const k in S.logs)if(k>=r.start&&k<today()&&trained(k))n++;if(off>0&&trained(today()))n++;return n+(off>0?Math.max(0,off-1):0)}
+function routineWorkout(off=0){const R=ROUTINES.find(x=>x.id===S.routine?.id);if(!R)return null;const i=routineIdx(off)%R.days.length;return {w:{...R.days[i],rname:R.name,step:`${i+1}/${R.days.length}`},d:addD(t0(),off)}}
+function renderRoutines(){
+  $('rtlist').innerHTML=ROUTINES.map(R=>{const cur=S.routine?.id===R.id;return `<div class="rtc ${cur?'cur':''}"><h3>${esc(R.name)}</h3><div class="rtb"><span class="lv${R.lv}">${['初心者','初級〜中級','中級'][R.lv]}</span><span>${R.place}</span><span>${R.freq}</span></div><p>${R.desc}</p>
+  <details><summary>メニューを見る（${R.days.length}パターン）</summary>${R.days.map(d=>`<b style="display:block;margin-top:6px">${d.name}</b><ol>${d.ex.map(x=>`<li>${esc(x.n)}　<span style="color:var(--mute)">${x.sr}</span></li>`).join('')}</ol>`).join('')}</details>
+  <button class="${cur?'ghost':'big'}" data-rt="${cur?'':R.id}" style="${cur?'width:100%;margin-top:10px':''}">${cur?'使用中（タップで解除）':'このルーティンにする'}</button></div>`}).join('')+(S.profile?`<p class="note" style="margin-top:12px">ルーティンを解除すると、最初の質問から作った「あなた専用の計画」に戻ります。</p>`:'');
+}
+function openRT(){renderRoutines();$('rts').hidden=false;document.body.style.overflow='hidden';$('rtx').focus()}
+function closeRT(){$('rts').hidden=true;document.body.style.overflow=''}
+function todayWorkout(off=0){if(S.routine&&ROUTINES.some(x=>x.id===S.routine.id))return routineWorkout(off);const pf=S.profile;if(!pf)return null;const d=addD(t0(),off),wd=d.getDay(),i=DAYMAP[pf.days].indexOf(wd);return i<0?null:{w:buildWorkouts(pf)[i],d}}
 function nextWorkout(){for(let i=1;i<8;i++){const t=todayWorkout(i);if(t)return t}return null}
 function tdee(){const pf=S.profile||{},w=S.body.w;if(!pf.h||!pf.age)return w*33;const b=10*w+6.25*pf.h-5*pf.age+(pf.sex==='m'?5:pf.sex==='f'?-161:-78);return b*((pf.days||3)>=4?1.55:1.375)}
 const GOALS={bulk:['筋肉を大きくしたい','体重を増やしながら筋肉をつける'],cut:['引き締めたい・やせたい','脂肪を落として筋肉は残す'],power:['BIG3を伸ばしたい','ベンチ・スクワット・デッドを強く'],keep:['健康・体力づくり','いまの体を保ちながら習慣にする']};
@@ -933,7 +1031,7 @@ function countUp(el,to,fmtf){if(calm()){el.textContent=fmtf(to);return}const fro
 function nextTarget(ex,sr){
   const ks=Object.keys(S.logs).filter(k=>k<today()).sort().reverse();let prev=null;
   for(const k of ks){const s=(S.logs[k].sets||[]).filter(x=>x.ex===ex);if(s.length){prev=s.reduce((a,x)=>x.kg>a.kg||(x.kg===a.kg&&x.reps>a.reps)?x:a);break}}
-  if(!prev)return null;const m=sr.match(/(\d+)〜(\d+)/),lo=m?+m[1]:8,hi=m?+m[2]:12;
+  if(!prev)return null;const m=sr.match(/(\d+)〜(\d+)/)||(sr.match(/×(\d+)回$/)?[0,RegExp.$1,RegExp.$1]:null),lo=m?+m[1]:8,hi=m?+m[2]:12;
   if(prev.kg>0&&prev.reps>=hi){const step=/スクワット|デッド|レッグプレス/.test(ex)?5:2.5;return{prev,kg:prev.kg+(prev.kg>=40?step:1),reps:lo}}
   return{prev,kg:prev.kg,reps:Math.min(prev.reps+1,hi)};
 }
@@ -973,12 +1071,12 @@ $('wf').addEventListener('submit',e=>{e.preventDefault();const v=parseFloat($('w
 
 /* ---------- 今日のメニュー ---------- */
 function renderMenu(){
-  const box=$('menu');if(!S.profile){box.innerHTML=`<div class="mhead"><b>今日のメニュー</b></div><p class="empty">最初の質問に答えると、あなた専用のメニューが毎日ここに出ます。</p><button class="big" id="obstart">1分で計画を作る</button>`;return}
+  const box=$('menu');if(!S.profile&&!todayWorkout()&&!S.routine){box.innerHTML=`<div class="mhead"><b>今日のメニュー</b></div><p class="empty">最初の質問に答えると、あなた専用のメニューが毎日ここに出ます。初心者向けの定番ルーティンから選ぶこともできます。</p><button class="big" id="obstart">1分で計画を作る</button><button class="ghost" id="rtopen" type="button" style="width:100%;margin-top:8px">ルーティンから選ぶ</button>`;return}
   const t=todayWorkout(),d=curDay(),done=new Set(d.sets.map(s=>s.ex));
-  if(!t){const n=nextWorkout();box.innerHTML=`<div class="mhead"><b>今日は休み</b><span class="sub">回復も筋トレのうち</span></div><p class="empty">次は ${n?`${n.d.getMonth()+1}/${n.d.getDate()}（${WD[n.d.getDay()]}）「${n.w.name}」：${n.w.parts.join('・')}`:'—'}。やりたい日は下から自由に記録してOK。</p>`;return}
+  if(!t){const n=nextWorkout();box.innerHTML=`<div class="mhead"><b>今日は休み</b><span class="sub">回復も筋トレのうち</span><button class="rtbtn" id="rtopen" type="button">ルーティン</button></div><p class="empty">次は ${n?`${n.d.getMonth()+1}/${n.d.getDate()}（${WD[n.d.getDay()]}）「${n.w.name}」：${n.w.parts.join('・')}`:'—'}。やりたい日は下から自由に記録してOK。</p>`;return}
   const last=x=>{const t=nextTarget(x.n,x.sr);return t?`前回 ${t.prev.kg}kg×${t.prev.reps}　→ <span class="tgt">今日 ${t.kg}kg×${t.reps}に挑戦</span>`:'はじめて。軽めの重さでフォーム確認から'};
   const n=t.w.ex.filter(x=>done.has(x.n)).length;
-  box.innerHTML=`<div class="mhead"><b>${t.w.name}</b><span class="sub">${t.w.parts.join('・')}　${n}/${t.w.ex.length}種目</span></div><ul class="menu">${t.w.ex.map(x=>`<li><button class="${done.has(x.n)?'did':''}" data-ex="${esc(x.n)}"><b>${esc(x.n)}</b><small>${last(x)}</small><span class="sr">${x.sr}</span></button></li>`).join('')}</ul>`;
+  box.innerHTML=`<div class="mhead"><b>${t.w.rname?`${esc(t.w.rname)}：`:''}${t.w.name}</b><span class="sub">${t.w.parts.join('・')}　${n}/${t.w.ex.length}種目${t.w.step?`　（${t.w.step}）`:''}</span><button class="rtbtn" id="rtopen" type="button">${t.w.rname?'変更':'ルーティン'}</button></div><ul class="menu">${t.w.ex.map(x=>`<li><button class="${done.has(x.n)?'did':''}" data-ex="${esc(x.n)}"><b>${esc(x.n)}</b><small>${last(x)}</small><span class="sr">${x.sr}</span></button></li>`).join('')}</ul>`;
 }
 
 /* ---------- 種目ガイド ---------- */
@@ -1599,7 +1697,18 @@ $('tsub').addEventListener('click',e=>{const b=e.target.closest('[data-ts]');if(
 $('trout').addEventListener('click',e=>{if(e.target.id!=='trask')return;const c=(S.checks||[]).slice(-1)[0];if(!c)return;S.tsub='chat';save();renderTrainer();
   $('q').value=`さっきの${c.ex}のフォームチェック（${c.score}点）で「${(c.fix&&c.fix[0])||'直す点'}」と言われました。直すための練習方法や、軽くする重さの目安を教えてください。`;$('q').focus();window.scrollTo(0,document.body.scrollHeight)});
 
+takeVS();
 let h=location.hash.slice(1);if(h==='guide')h='trainer';if(h==='coach'){h='trainer';S.tsub='chat'}if(VIEWS.includes(h))S.tab=h;if(S.tab==='guide')S.tab='trainer';if(S.tab==='coach'){S.tab='trainer';S.tsub='chat'}
+$('menu').addEventListener('click',e=>{if(e.target.closest('#rtopen'))openRT()});
+$('rtx').addEventListener('click',closeRT);
+$('rts').addEventListener('keydown',e=>{if(e.key==='Escape')closeRT()});
+$('rtlist').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;const id=b.dataset.rt;
+  if(id){S.routine={id,start:today()};toast('ルーティンを設定しました')}else{S.routine=null;toast(S.profile?'あなた専用の計画に戻しました':'ルーティンを解除しました')}
+  save();closeRT();go('home')});
+$('pfcard').addEventListener('click',e=>{if(!e.target.closest('#pfname'))return;const n=prompt('ニックネーム（ランキングにも出ます）',S.profile?.name||S.nick||'');if(n===null)return;const v=n.trim().slice(0,12);if(S.profile)S.profile.name=v;else S.nick=v;save();renderProfile();renderRank()});
+$('rkcard').addEventListener('click',e=>{const m=e.target.closest('[data-rk]');if(m){S.rkmode=m.dataset.rk;save();renderRank();return}
+  const d=e.target.closest('[data-del]');if(d){S.friends=(S.friends||[]).filter(x=>x.i!==d.dataset.del);save();renderRank();return}
+  if(e.target.closest('#rkshare'))shareCard()});
 /* ---------- バックアップ ---------- */
 function bkInfo(){const n=Object.keys(S.logs).filter(trained).length,c=Object.values(S.logs).reduce((a,l)=>a+(l.sets||[]).length,0);$('bk-info').textContent=`今の記録：トレ日${n}日・${c}セット${S.lastBackup?`　最後のバックアップ：${S.lastBackup}`:''}`}
 $('bk-save').addEventListener('click',async()=>{
