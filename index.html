@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ツヅキン</title>
+<title>ツヅキン｜AIトレーナーがフォームを直す筋トレアプリ</title>
 <meta name="description" content="AIトレーナーがあなたのフォームを直す筋トレアプリ。動画を撮るだけで100点満点の採点と直し方がわかる。休んでも続く記録、種目ごとの成長グラフ、トレに合わせたごはんも。無料・登録なし。">
 <meta name="theme-color" content="#e0301e">
 <link rel="manifest" href="manifest.webmanifest">
@@ -238,6 +238,7 @@ nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2
 .danger{color:var(--red);border-color:var(--red)}
 @media(max-width:420px){.ob h1{font-size:26px}.opts.row4 b{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.step,.view:not([hidden]),.res .card,.plate.pop,.welcome .logo,.welcome .plate-spin{animation:none}.obbar i{transition:none}}
+.aiform{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:14px;border:0;border-radius:18px;background:#1a1614;color:#fff;text-align:left;cursor:pointer;font:inherit}.aiform .ic{flex-shrink:0;width:48px;height:48px;border-radius:14px;background:var(--red);display:grid;place-items:center}.aiform b{display:block;font-size:15px}.aiform small{display:block;font-size:12px;opacity:.75;margin-top:2px}.aiform .go{margin-left:auto;flex-shrink:0;background:#fff;color:#1a1614;border-radius:999px;padding:8px 12px;font-weight:800;font-size:13px}.aiform .sc{font:22px "Dela Gothic One";color:#fff}
 .trhead{display:flex;gap:12px;align-items:center}.trhead p{margin:0;font-size:14px}
 .trbadge{flex:none;width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#ff5a2b,#e0301e);color:#fff;display:grid;place-items:center;font:20px "Dela Gothic One",sans-serif;box-shadow:0 0 18px rgba(255,90,43,.45)}
 .lbl{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
@@ -297,6 +298,7 @@ nav.tabs button.tmid{white-space:nowrap}
       <div><b id="total">0日</b><span id="totall">これまでのトレ日数</span></div>
     </div>
   </div>
+  <button class="aiform" id="aiform" type="button"></button>
   <div class="back" id="back" hidden></div>
   <div class="card" id="menu" style="margin-top:12px"></div>
   <h2>筋肉コンディション</h2>
@@ -321,7 +323,7 @@ nav.tabs button.tmid{white-space:nowrap}
 
 <!-- 種目 -->
 <section class="view" id="v-trainer" hidden>
-  <div class="card trhead"><div class="trbadge" aria-hidden="true">AI</div><p><b>あなた専用のAIトレーナー</b><br>動画でフォームをチェックして、トレーニングも食事も睡眠も、なんでも相談できます。</p></div>
+  <div class="card trhead"><div class="trbadge" aria-hidden="true">AI</div><p><b style="font-size:16px">AIトレーナーが、あなたのフォームを直す</b><br>動画を撮るだけで100点満点の採点と「どこを・どう直すか」。トレも食事も睡眠も相談できます。</p></div>
   <div class="seg tsub" id="tsub" role="tablist"><button data-ts="form" role="tab">フォームチェック</button><button data-ts="chat" role="tab">相談する</button></div>
   <div id="tr-form">
   <label class="lbl" for="trex">チェックする種目</label>
@@ -577,8 +579,14 @@ function ring(c,g){
     p+=`<path d="M${x0.toFixed(2)} ${y0.toFixed(2)}A${R} ${R} 0 ${a1-a0>180?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}" fill="none" stroke="${i<c?'#fff':'rgba(255,255,255,.25)'}" stroke-width="26"/>`}
   $('ring').innerHTML=`<circle cx="100" cy="100" r="97" fill="rgba(0,0,0,.18)"/>${p}<circle cx="100" cy="100" r="58" fill="rgba(0,0,0,.12)"/>`;
 }
+function renderAIForm(){
+  const c=(S.checks||[]).at(-1),t=todayWorkout(),main=t?t.w.ex.find(x=>MAIN.test(x.n))||t.w.ex[0]:null;
+  const sub=c?`前回 ${esc(c.ex)}：<span class="sc">${c.score}</span>点。もう一度撮って点数を上げよう`:main?`今日の「${esc(main.n)}」を撮ると、AIが採点して直し方を教えます`:'スクワットやベンチの動画を撮るだけ。AIが採点して直し方を教えます';
+  $('aiform').innerHTML=`<span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/><path d="M6.5 12.5l2 2 3.5-4"/></svg></span><span><b>AIトレーナーが、あなたのフォームを直す</b><small>${sub}</small></span><span class="go">撮る</span>`;
+  $('aiform').dataset.ex=main?main.n:(c?c.ex:'');
+}
 function renderHome(){
-  renderMenu();
+  renderMenu();renderAIForm();
   const m=monday(new Date()),c=weekCount(m),d=curDay();
   ring(Math.min(c,S.goal),S.goal);$('wk').textContent=c;$('wkl').textContent=`/ ${S.goal} 回 今週`;
   $('streak').textContent=streak()+'週';{const b3=big3(),t=b3.total;if(t>0){$('total').textContent=fmt(Math.round(t))+'kg';$('totall').textContent='BIG3 推定MAX合計'}else{$('total').textContent=Object.keys(S.logs).filter(trained).length+'日';$('totall').textContent='これまでのトレ日数'}}
@@ -851,7 +859,7 @@ function renderLog(){
 }
 
 /* ---------- タブ ---------- */
-const VIEWS=['home','meal','trainer','log'],SUB={trainer:'フォームも生活も、AIに相談',home:'休む日も、続いてる。',meal:'トレに合わせて、ごはんを決める',coach:'トレ以外の悩みはここで',log:'積み上げを見る'};
+const VIEWS=['home','meal','trainer','log'],SUB={trainer:'フォームも生活も、AIに相談',home:'AIトレーナーが、フォームを直す。',meal:'トレに合わせて、ごはんを決める',coach:'トレ以外の悩みはここで',log:'積み上げを見る'};
 function render(){
   for(const v of VIEWS)$('v-'+v).hidden=S.tab!==v;
   for(const b of $('tabs').children)b.toggleAttribute('aria-current',false),b.dataset.t===S.tab&&b.setAttribute('aria-current','page');
@@ -1793,6 +1801,7 @@ $('pfcard').addEventListener('click',e=>{if(!e.target.closest('#pfname'))return;
 $('rkcard').addEventListener('click',e=>{const m=e.target.closest('[data-rk]');if(m){S.rkmode=m.dataset.rk;save();renderRank();return}
   const d=e.target.closest('[data-del]');if(d){S.friends=(S.friends||[]).filter(x=>x.i!==d.dataset.del);save();renderRank();return}
   if(e.target.closest('#rkshare'))shareCard()});
+$('aiform').addEventListener('click',()=>{S.tsub='form';go('trainer');const ex=$('aiform').dataset.ex;if(ex&&!$('trex').value)$('trex').value=ex});
 /* ---------- バックアップ ---------- */
 function bkInfo(){const n=Object.keys(S.logs).filter(trained).length,c=Object.values(S.logs).reduce((a,l)=>a+(l.sets||[]).length,0);$('bk-info').textContent=`今の記録：トレ日${n}日・${c}セット${S.lastBackup?`　最後のバックアップ：${S.lastBackup}`:''}`}
 $('bk-save').addEventListener('click',async()=>{
