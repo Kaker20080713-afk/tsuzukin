@@ -98,10 +98,20 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a10}
    <div><label for="from">はじまり</label><input id="from" type="time" value="17:00"></div>
    <div><label for="to">おわり</label><input id="to" type="time" value="22:00"></div>
   </div>
+  <label for="job">勤務先</label>
+  <div style="display:flex;gap:8px"><select id="job" style="flex:1"></select><button id="addjob" style="width:auto;padding:0 14px;font-size:13px;background:#22325c;color:var(--tx);box-shadow:0 3px 0 #0a1020">＋掛け持ち</button></div>
   <div class="chips" id="chips"><button data-r="0">休憩なし</button><button data-r="30">休憩30分</button><button data-r="45">休憩45分</button><button data-r="60">休憩60分</button></div>
   <button id="add" style="margin-top:12px">⚔️ 働いた！（記録）</button>
  </div>
 
+ <div class="card">
+  <b>年収の壁チェック</b>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;color:var(--sub)"><span id="yr"></span>
+   <select id="wall" style="width:auto;font-size:13px;padding:6px 8px"><option value="0">壁を選ぶ</option><option value="1030000">103万</option><option value="1060000">106万</option><option value="1230000">123万</option><option value="1300000">130万</option><option value="1500000">150万</option><option value="1600000">160万</option></select></div>
+  <div class="goal" style="margin-top:8px"><i id="wi" style="background:linear-gradient(90deg,#4be08a,#ffc83d,#ff5a6e)"></i></div>
+  <div style="font-size:13px;margin-top:6px;font-weight:900" id="wt"></div>
+  <div class="hint">どの壁が関係するかは年齢・扶養・勤務先の条件で変わり、制度もよく変わります。最新の情報をかならず確認してね。</div>
+ </div>
  <div class="card">
   <b>実績バッジ</b>
   <div class="badges" id="badges"></div>
@@ -141,7 +151,8 @@ function calc(from,to,restMin,night){let [fh,fm]=from.split(':').map(Number),[th
  let a=fh*60+fm,b=th*60+tm;if(b<=a)b+=1440;let total=b-a-restMin;if(total<=0)return null;
  let nightMin=0;if(night){for(let m=a;m<b;m++){const h=(m/60)%24;if(h>=22||h<5)nightMin++}nightMin=Math.max(0,nightMin-Math.max(0,restMin-(b-a-nightMin)))}
  return{min:total,nightMin:Math.min(nightMin,total)}}
-function pay(s){return Math.round(s.min/60*S.cfg.wage+s.nightMin/60*S.cfg.wage*.25)}
+const wageOf=s=>{const j=(S.cfg.jobs||[])[s.j||0];return j?j.w:S.cfg.wage};
+function pay(s){const w=wageOf(s);return Math.round(s.min/60*w+s.nightMin/60*w*.25)}
 const xpOf=s=>s.min+(s.nightMin?Math.round(s.nightMin*.25):0);
 const totalXP=()=>S.shifts.reduce((a,s)=>a+xpOf(s),0);
 const BADGES=[
@@ -161,13 +172,20 @@ function render(){
  const m=mPay(),g=S.cfg.goal;$('mon').textContent=`${+month().slice(5)}月のバイト代（見込み）`;$('pay').textContent=yen(m);
  $('gi').style.width=Math.min(100,m/g*100)+'%';$('gp').textContent=`目標 ${yen(g)}`;
  $('gl').textContent=m>=g?'🎉 目標達成！':`あと ${yen(g-m)}（約${Math.ceil((g-m)/S.cfg.wage)}時間）`;
+ // jobs & wall
+ if(!S.cfg.jobs)S.cfg.jobs=[{n:'メインのバイト',w:S.cfg.wage}];S.cfg.jobs[0].w=S.cfg.wage;
+ const js=$('job'),cur=js.value;js.innerHTML=S.cfg.jobs.map((j,i)=>`<option value="${i}">${j.n}（時給${j.w}円）</option>`).join('');js.value=cur||'0';if(js.selectedIndex<0)js.value='0';
+ const y=dstr(new Date()).slice(0,4),yt=S.shifts.filter(s=>s.d.slice(0,4)===y).reduce((a,s)=>a+pay(s),0),wl=+(S.cfg.wall||0);
+ $('yr').textContent=`${y}年の合計 ${yen(yt)}`;$('wall').value=String(wl);
+ $('wi').style.width=wl?Math.min(100,yt/wl*100)+'%':'0%';$('wt').textContent=wl?(yt>=wl?`⚠️ ${yen(wl)} を超えています`:`あと ${yen(wl-yt)}（約${Math.floor((wl-yt)/S.cfg.wage)}時間）で ${wl/10000}万`):'気にしている壁を選ぶと、あといくらで超えるか出ます';
+ $('wt').style.color=wl&&yt>=wl*.9?'var(--red)':'var(--ok)';
  $('badges').innerHTML=BADGES.map(([t,f])=>`<span class="${f()?'on':''}">${f()?'🏅':'🔒'} ${t}</span>`).join('');
- $('list').innerHTML=mShifts().map((s,i)=>[s,S.shifts.indexOf(s)]).reverse().map(([s,i])=>`<li><span>${s.d.slice(5).replace('-','/')}</span><span>${s.from}〜${s.to}${s.nightMin?' 🌙':''}</span><b>${yen(pay(s))}</b><button data-i="${i}">消す</button></li>`).join('')||'<li><span>まだ記録がない</span></li>';
+ $('list').innerHTML=mShifts().map((s,i)=>[s,S.shifts.indexOf(s)]).reverse().map(([s,i])=>`<li><span>${s.d.slice(5).replace('-','/')}</span><span>${s.from}〜${s.to}${s.nightMin?' 🌙':''}${(S.cfg.jobs||[]).length>1?' '+((S.cfg.jobs[s.j||0]||{}).n||''):''}</span><b>${yen(pay(s))}</b><button data-i="${i}">消す</button></li>`).join('')||'<li><span>まだ記録がない</span></li>';
  document.querySelectorAll('#list button').forEach(b=>b.onclick=()=>{S.shifts.splice(+b.dataset.i,1);save();render()});
 }
 function add(){const r=calc($('from').value,$('to').value,rest,S.cfg.night);if(!r){alert('時間を確認してね');return}
  const beforeL=lvOf(totalXP()).l,beforeB=BADGES.filter(([,f])=>f()).length;
- const s={d:dstr(new Date()),from:$('from').value,to:$('to').value,rest,...r};S.shifts.push(s);save();
+ const s={d:dstr(new Date()),from:$('from').value,to:$('to').value,rest,j:+$('job').value||0,...r};S.shifts.push(s);save();
  const p=document.createElement('div');p.className='pop';p.textContent='+'+xpOf(s)+'XP';document.body.appendChild(p);setTimeout(()=>p.remove(),1200);
  render();$('pay').classList.remove('bump');void $('pay').offsetWidth;$('pay').classList.add('bump');
  const L=lvOf(totalXP()).l,nb=BADGES.filter(([,f])=>f());
@@ -180,10 +198,12 @@ function burst(){const cs=['#ffc83d','#5ee8ff','#4be08a','#ff5a6e','#fff'];for(l
 function plan(){const w=+$('wage').value,g=+$('goal').value;$('plan').innerHTML=w>0&&g>0?`目標まで <b style="color:var(--gold)">約${Math.ceil(g/w)}時間</b>（週${Math.ceil(g/w/4.3)}時間くらい）`:'目標と時給を入れると、あと何時間働けばいいか出ます'}
 $('wage').oninput=$('goal').oninput=plan;
 $('start').onclick=()=>{const wage=Math.round(+$('wage').value),goal=Math.round(+$('goal').value);if(!(wage>0&&goal>0)){alert('時給と目標を入れてね');return}
- S.cfg={wage,goal,night:$('night').checked};save();render()};
+ S.cfg={wage,goal,night:$('night').checked,jobs:[{n:'メインのバイト',w:wage}],wall:0};save();render()};
 $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;rest=+b.dataset.r;document.querySelectorAll('#chips button').forEach(x=>x.classList.toggle('on',x===b))};
 document.querySelector('#chips [data-r="60"]').classList.add('on');
-$('add').onclick=add;$('fxok').onclick=()=>$('fx').classList.remove('on');
+$('add').onclick=add;
+$('wall').onchange=()=>{S.cfg.wall=+$('wall').value;save();render()};
+$('addjob').onclick=()=>{if(S.cfg.jobs.length>=5){alert('勤務先は5つまで');return}const n=prompt('勤務先の名前は？（例：カフェ）');if(!n)return;const w=Math.round(+prompt('そこの時給は？'));if(!(w>0))return;S.cfg.jobs.push({n:n.slice(0,12),w});save();render();$('job').value=String(S.cfg.jobs.length-1)};$('fxok').onclick=()=>$('fx').classList.remove('on');
 $('reset').onclick=()=>{$('wage').value=S.cfg.wage;$('goal').value=S.cfg.goal;$('night').checked=S.cfg.night;S.cfg=null;save();render();plan()};
 render();
 </script>

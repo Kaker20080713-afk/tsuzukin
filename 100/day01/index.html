@@ -59,6 +59,12 @@ button.heal{background:transparent;color:var(--sub);box-shadow:none;border:2px d
 .st b{display:block;font-size:18px}.st small{font-size:11px;color:var(--sub)}
 .atk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .atk button{padding:12px 4px;font-size:15px}
+.tmr{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.tml{font-size:13px;font-weight:900}.tmh{font-size:11px;color:var(--sub);margin-top:6px}
+.tmb{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.tmb button{padding:8px 2px;font-size:12px;line-height:1.35;background:#2c2347;color:var(--tx);box-shadow:0 3px 0 #17112a;border-radius:10px}
+.pace{margin-top:10px;text-align:center;font-size:13px;font-weight:900;padding:8px;border-radius:10px;background:#0f0a1c}
+.pace.ok{color:var(--ok)}.pace.ng{color:var(--hp)}
 .row{display:flex;gap:8px;margin-top:8px}.row input{flex:1}.row button{width:auto;padding:0 18px}
 .log{list-style:none;padding:0;margin-top:8px;font-size:13px}
 .log li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);color:var(--sub)}
@@ -116,11 +122,13 @@ button.heal{background:transparent;color:var(--sub);box-shadow:none;border:2px d
   <div class="st"><b id="sper"></b><small>1日あたり</small></div>
   <div class="st"><b id="sfire"></b><small>連続で攻撃</small></div>
  </div>
+ <div class="pace" id="pace"></div>
  <div class="card">
   <div style="font-weight:900">貯金した！（＝攻撃）</div>
   <div class="atk">
    <button data-a="100">100円</button><button data-a="500">500円</button><button data-a="1000">1000円</button>
   </div>
+  <div class="tmr"><div class="tml">🧠 つもり貯金（がまんした分で攻撃）</div><div class="tmb"><button data-t="500" data-n="カフェがまん">☕ カフェ<br>¥500</button><button data-t="150" data-n="自販機がまん">🥤 自販機<br>¥150</button><button data-t="600" data-n="自炊した">🍳 自炊<br>¥600</button><button data-t="300" data-n="コンビニがまん">🏪 コンビニ<br>¥300</button></div><div class="tmh">がまんした分を、貯金箱や口座に移しておくのがコツ</div></div>
   <div class="row"><input id="amt" type="number" inputmode="numeric" placeholder="金額を入れる"><button id="go">攻撃</button></div>
   <button class="heal" id="spent" style="margin-top:12px">使っちゃった…（ボスが回復する）</button>
  </div>
@@ -197,14 +205,17 @@ function render(){
  $('blv').textContent='Lv.'+lv();$('bname').textContent=b.n;
  $('hpi').style.width=p+'%';$('hpw').style.width=p+'%';$('hptx').textContent=`${yen(h)} / ${yen(S.goal.amt)}`;
  $('sday').textContent=daysLeft()+'日';$('sper').textContent=yen(perDay());const s=streak();$('sfire').textContent=(s?'🔥':'')+s+'日';
- $('log').innerHTML=S.log.slice(-6).reverse().map(l=>`<li><span>${l.d.slice(5).replace('-','/')}</span><b class="${l.a<0?'h':''}">${l.a<0?'回復 +'+yen(-l.a):'ダメージ '+yen(l.a)}</b></li>`).join('')||'<li>まだ攻撃していない</li>';
+ {const st=new Date((S.goal.start||(S.log[0]&&S.log[0].d)||ds(today()))+'T00:00:00'),en=new Date(S.goal.date+'T00:00:00');const tot=Math.max(1,(en-st)/864e5),el=Math.min(tot,Math.max(0,(today()-st)/864e5+1));
+  const exp=S.goal.amt*el/tot,df=saved()-exp;const pc=$('pace');pc.className='pace '+(df>=0?'ok':'ng');
+  pc.textContent=h?(df>=0?`👍 計画より ${yen(df)} 先に進んでる`:`⚠️ 計画より ${yen(-df)} おくれてる（今日 ${yen(-df)} 攻撃で追いつく）`):''}
+ $('log').innerHTML=S.log.slice(-6).reverse().map(l=>`<li><span>${l.d.slice(5).replace('-','/')}</span><b class="${l.a<0?'h':''}">${l.n?l.n+' ':''}${l.a<0?'回復 +'+yen(-l.a):'ダメージ '+yen(l.a)}</b></li>`).join('')||'<li>まだ攻撃していない</li>';
  drawBoss();
 }
 function say(t){$('msg').textContent='';let i=0;clearInterval(say.t);say.t=setInterval(()=>{$('msg').textContent=t.slice(0,++i);if(i>=t.length)clearInterval(say.t)},28)}
 function pop(txt,cls){const e=document.createElement('div');e.className='dmg '+cls;e.textContent=txt;e.style.left=(30+Math.random()*40)+'%';e.style.top='35%';$('arena').appendChild(e);setTimeout(()=>e.remove(),1100)}
 function attack(a){a=Math.round(+a);if(!(a>0))return;const before=hp();if(!before)return;
  const wasRage=before<=S.goal.amt/2;const crit=a>=perDay()*2&&a>=500;
- S.log.push({d:ds(today()),a});save();
+ S.log.push({d:ds(today()),a,n:attack.note||''});attack.note='';save();
  const bs=$('boss');bs.classList.remove('hit');void bs.offsetWidth;bs.classList.add('hit');
  $('flash').classList.remove('on');void $('flash').offsetWidth;$('flash').classList.add('on');
  document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake');
@@ -232,8 +243,9 @@ $('gamt').oninput=$('gdate').oninput=planTxt;
 {const d=today();d.setDate(d.getDate()+30);$('gdate').value=ds(d)}
 $('start').onclick=()=>{const name=$('gname').value.trim()||'欲しいもの',amt=Math.round(+$('gamt').value),date=$('gdate').value;
  if(!(amt>=100)){alert('値段を入れてね（100円以上）');return}if(!date||new Date(date+'T00:00:00')<today()){alert('今日より先の日にちを選んでね');return}
- S.goal={name,amt,date};S.log=[];save();render();say(`Lv.${lv()} ${boss().n} があらわれた！ HPは ${amt.toLocaleString()}！`)};
+ S.goal={name,amt,date,start:ds(today())};S.log=[];save();render();say(`Lv.${lv()} ${boss().n} があらわれた！ HPは ${amt.toLocaleString()}！`)};
 document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>attack(b.dataset.a));
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{attack.note=b.dataset.n;attack(b.dataset.t)});
 $('go').onclick=()=>{attack($('amt').value);$('amt').value=''};
 $('spent').onclick=heal;
 $('reset').onclick=()=>{if(confirm('いまのボスから逃げて、目標を変えますか？（記録は消えます）')){S.goal=null;S.log=[];save();render()}};

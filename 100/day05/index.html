@@ -42,6 +42,8 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a10}
 .mon.para .ic{animation:wig 1.4s infinite}@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
 .mon .tag{position:absolute;top:6px;left:6px;font-size:10px;padding:2px 6px;border-radius:99px;background:var(--red);color:#fff;font-weight:900}
 .mon .nm{font-weight:900;font-size:14px;margin-top:4px;word-break:break-all}
+.mon .nx{font-size:11px;color:var(--sub);margin-top:3px}.mon .nx.warn{color:var(--red);font-weight:900}
+.mon .cal{all:unset;cursor:pointer;font-size:11px;color:var(--vio);text-decoration:underline;margin-top:4px;display:inline-block}
 .mon .pr{font:400 13px 'DotGothic16';color:var(--sub)}.mon .pr b{color:var(--gold);font-size:16px}
 .mon .bt{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:8px}
 .mon .bt button{padding:8px;font-size:12px;border-radius:10px}
@@ -82,7 +84,9 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a10}
   <button data-k="動画" class="on"><b>📺</b>動画</button><button data-k="音楽"><b>🎧</b>音楽</button><button data-k="ゲーム"><b>🎮</b>ゲーム</button><button data-k="マンガ・本"><b>📚</b>マンガ・本</button>
   <button data-k="クラウド"><b>☁️</b>クラウド</button><button data-k="アプリ"><b>📱</b>アプリ</button><button data-k="ジム・習い事"><b>🏋️</b>ジム</button><button data-k="その他"><b>📦</b>その他</button>
  </div>
- <div class="two"><input id="name" placeholder="名前（例：動画サブスク）" maxlength="16"><input id="price" type="number" inputmode="numeric" placeholder="月額 円"></div>
+ <div class="two"><input id="name" placeholder="名前（例：動画サブスク）" maxlength="16"><input id="price" type="number" inputmode="numeric" placeholder="金額 円"></div>
+ <div class="use" id="cyc" style="grid-template-columns:1fr 1fr"><button data-c="m" class="on">月額</button><button data-c="y">年額</button></div>
+ <div class="two" style="grid-template-columns:1fr 1fr"><div><div class="lbl" style="margin-top:6px">毎月の支払日（任意）</div><input id="payday" type="number" inputmode="numeric" placeholder="例：25" min="1" max="31"></div><div><div class="lbl" style="margin-top:6px">無料期間の終わり（任意）</div><input id="trial" type="date"></div></div>
  <div class="lbl">どれくらい使ってる？</div>
  <div class="use" id="use"><button data-u="3" class="on">よく使う</button><button data-u="2">たまに</button><button data-u="1">ほぼ使わない</button></div>
  <button id="add" style="margin-top:12px">＋ 追加する</button>
@@ -122,7 +126,10 @@ const today=()=>{const x=new Date();x.setMinutes(x.getMinutes()-x.getTimezoneOff
 const ICON={'動画':'📺','音楽':'🎧','ゲーム':'🎮','マンガ・本':'📚','クラウド':'☁️','アプリ':'📱','ジム・習い事':'🏋️','その他':'📦'};
 const IMG={};function img(src){if(src in IMG)return IMG[src];IMG[src]=false;const i=new Image();i.onload=()=>{IMG[src]=true;render()};i.src=src;return false}
 ['img/monster.webp','img/monster_para.webp','img/badge.webp','img/bg.webp'].forEach(img);
-let kind='動画',use=3;
+let kind='動画',use=3,cyc='m';
+const dd=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
+function nextPay(s){if(s.trial&&s.trial>=today())return{d:s.trial,t:'無料期間おわり'};if(!s.pd)return null;const n=new Date();let y=n.getFullYear(),m=n.getMonth();const dim=(y,m)=>new Date(y,m+1,0).getDate();let d=Math.min(s.pd,dim(y,m));if(d<n.getDate()){m++;if(m>11){m=0;y++}d=Math.min(s.pd,dim(y,m))}return{d:`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,t:'次の支払い'}}
+function ics(s){const np=nextPay(s);if(!np)return;const D=np.d.replace(/-/g,'');const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//100days//subdex//JA','BEGIN:VEVENT','UID:'+Date.now()+'@subdex','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;VALUE=DATE:'+D,'SUMMARY:'+s.n+' '+np.t+(s.trial?'（解約するなら今日まで）':'（'+s.p+'円）'),(s.pd&&!s.trial?'RRULE:FREQ=MONTHLY':''),'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:'+s.n,'END:VALARM','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/calendar'}));a.download='subscription.ics';a.click()}
 const mTotal=()=>S.subs.reduce((a,s)=>a+s.p,0);
 const savedY=()=>S.gone.reduce((a,s)=>a+s.p*12,0);
 const BADGES=[
@@ -141,7 +148,8 @@ function render(){
  $('cnt').textContent=S.subs.length?`${S.subs.length}体（寄生 ${S.subs.filter(s=>s.u===1).length}体）`:'';
  const subs=[...S.subs].map((s,i)=>[s,i]).sort((a,b)=>a[0].u-b[0].u||b[0].p-a[0].p);
  $('mons').innerHTML=subs.map(([s,i])=>{const para=s.u===1;const pic=para&&IMG['img/monster_para.webp']?'img/monster_para.webp':IMG['img/monster.webp']?'img/monster.webp':null;
-  return `<div class="mon ${para?'para':''}" data-i="${i}">${para?'<span class="tag">寄生</span>':''}<div class="ic">${pic?`<img src="${pic}">`:ICON[s.k]||'📦'}</div><div class="nm">${s.n}</div><div class="pr">月<b>${yen(s.p)}</b> ・ 年${yen(s.p*12)}</div><div class="bt"><button class="x" data-x="${i}">解約した！</button><button class="e" data-e="${i}">✕</button></div></div>`}).join('')||'<div class="empty" style="grid-column:1/-1">まだいない。上から追加しよう</div>';
+  return `<div class="mon ${para?'para':''}" data-i="${i}">${para?'<span class="tag">寄生</span>':''}<div class="ic">${pic?`<img src="${pic}">`:ICON[s.k]||'📦'}</div><div class="nm">${s.n}</div><div class="pr">月<b>${yen(s.p)}</b> ・ 年${yen(s.p*12)}</div>${(()=>{const np=nextPay(s);if(!np)return'';const k=dd(today(),np.d);return `<div class="nx ${k<=3?'warn':''}">${np.t} ${np.d.slice(5).replace('-','/')}（${k?'あと'+k+'日':'今日'}）</div><button class="cal" data-cal="${i}">📅 1日前に知らせる</button>`})()}<div class="bt"><button class="x" data-x="${i}">解約した！</button><button class="e" data-e="${i}">✕</button></div></div>`}).join('')||'<div class="empty" style="grid-column:1/-1">まだいない。上から追加しよう</div>';
+ document.querySelectorAll('[data-cal]').forEach(b=>b.onclick=()=>ics(S.subs[+b.dataset.cal]));
  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>kill(+b.dataset.x));
  document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{if(confirm('まちがえて入れたものとして消しますか？')){S.subs.splice(+b.dataset.e,1);save();render()}});
  $('badges').innerHTML=BADGES.map(([e,t,f])=>`<div class="bd ${f()?'on':''}">${f()&&IMG['img/badge.webp']?'<img src="img/badge.webp">':`<b>${e}</b>`}${t}</div>`).join('');
@@ -156,9 +164,10 @@ function kill(i){const s=S.subs[i];const before=BADGES.filter(([,,f])=>f()).map(
   $('fx').classList.add('on');burst()},750)}
 function burst(){const cs=['#ffc83d','#b98cff','#4be08a','#ff4d6d','#fff'];for(let i=0;i<60;i++){const c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=cs[i%5];c.style.animationDuration=(1.5+Math.random()*1.8)+'s';c.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),4000)}}
 $('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;document.querySelectorAll('#pre button').forEach(x=>x.classList.toggle('on',x===b));if(!$('name').value)$('name').placeholder=`名前（例：${kind}のサブスク）`};
+$('cyc').onclick=e=>{const b=e.target.closest('button');if(!b)return;cyc=b.dataset.c;document.querySelectorAll('#cyc button').forEach(x=>x.classList.toggle('on',x===b))};
 $('use').onclick=e=>{const b=e.target.closest('button');if(!b)return;use=+b.dataset.u;document.querySelectorAll('#use button').forEach(x=>x.classList.toggle('on',x===b))};
 $('add').onclick=()=>{const p=Math.round(+$('price').value);if(!(p>0)){alert('月額を入れてね');return}
- S.subs.push({n:$('name').value.trim()||kind,k:kind,p,u:use});save();$('name').value='';$('price').value='';render();
+ const pd=Math.round(+$('payday').value);S.subs.push({n:$('name').value.trim()||kind,k:kind,p:cyc==='y'?Math.round(p/12):p,cy:cyc,u:use,pd:pd>=1&&pd<=31?pd:0,trial:$('trial').value||''});save();$('name').value='';$('price').value='';$('payday').value='';$('trial').value='';render();
  const y=$('year');y.animate([{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:400})};
 $('fxok').onclick=()=>$('fx').classList.remove('on');
 render();

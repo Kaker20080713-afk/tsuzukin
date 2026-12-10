@@ -45,6 +45,10 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a10}
 .act{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .act button.dice{background:var(--pink);box-shadow:0 4px 0 #a8326a;color:#fff}
 .row{display:flex;gap:8px;margin-top:10px}.row input{flex:1}.row button{width:auto;padding:0 18px}
+.rules{margin-top:12px}.rl{font-size:12px;color:var(--sub);font-weight:700}
+.rb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.rb button{background:#332858;color:var(--tx);box-shadow:0 4px 0 #120d22;font-size:14px;padding:10px}
+.rb button small{display:block;font-size:10px;color:var(--sub);font-weight:500;margin-top:2px}
 .msg{margin-top:10px;font-size:14px;min-height:22px;text-align:center;color:var(--sub)}
 .dbox{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,6,20,.85);z-index:9;text-align:center;padding:24px}
 .dbox.on{display:grid}
@@ -94,6 +98,10 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a10}
   <button class="dice" id="dice">🎲 サイコロ貯金</button>
   <button id="saveb">💰 貯金した</button>
  </div>
+ <div class="rules"><div class="rl">貯金ルールで進む</div><div class="rb">
+  <button data-r="oturi">🪙 おつり貯金<small>買い物のおつりを貯金</small></button>
+  <button data-r="tsumori">🧠 つもり貯金<small>がまんした分を貯金</small></button>
+ </div></div>
  <div class="row" id="saverow" hidden><input id="amt" type="number" inputmode="numeric" placeholder="貯金した金額"><button id="go">進む</button></div>
  <div class="card">
   <b>すごろくの記録</b>
@@ -175,6 +183,9 @@ $('dice').onclick=()=>{$('dbox').classList.add('on');$('dbt').hidden=true;$('dtx
   $('dtx').innerHTML=`今日の貯金は<br><b>${dval} × ${yen(S.g.unit)} ＝ ${yen(dval*S.g.unit)}</b><br>貯金したら ${dval}マス進む！`;$('dbt').hidden=false}},70)};
 $('dok').onclick=()=>{$('dbox').classList.remove('on');move(dval*S.g.unit,true)};
 $('dno').onclick=()=>$('dbox').classList.remove('on');
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{
+ if(b.dataset.r==='oturi'){const v=Math.round(+prompt('いくらの買い物をした？（1000円単位までのおつりを貯金します）'));if(!(v>0))return;const o=(1000-v%1000)%1000;if(!o){alert('おつりなし！ぴったりでした');return}if(confirm(`おつり ${o.toLocaleString()}円 を貯金した？`))move(o)}
+ else{const v=prompt('がまんしたものの金額は？（例：カフェ 500）');const a=Math.round(+String(v||'').replace(/[^0-9]/g,''));if(a>0)move(a)}});
 $('saveb').onclick=()=>{$('saverow').hidden=!$('saverow').hidden;if(!$('saverow').hidden)$('amt').focus()};
 $('go').onclick=()=>{const a=Math.round(+$('amt').value);if(!(a>0))return;$('amt').value='';$('saverow').hidden=true;move(a)};
 $('unit').onclick=e=>{const b=e.target.closest('button');if(!b)return;unit=+b.dataset.u;document.querySelectorAll('#unit button').forEach(x=>x.classList.toggle('on',x===b));plan()};

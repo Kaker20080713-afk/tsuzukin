@@ -109,6 +109,8 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a10}
   <label>何日でやる？</label>
   <div class="seg" id="days"><button data-d="7">7日</button><button data-d="14">14日</button><button data-d="30" class="on">30日</button></div>
   <div class="hint" id="plan">金額を入れると、1日の予算が出ます</div>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:14px;color:var(--tx)"><input type="checkbox" id="carry" style="width:22px;height:22px;accent-color:#ffc83d"> 余り・使いすぎを次の日に持ちこす</label>
+  <div class="hint" style="margin-top:4px">オン：使いすぎた次の日は予算が減り、余った次の日は増える<br>オフ：毎日同じ予算。余りはゴールドとしてためる</div>
   <button id="start" style="margin-top:14px">冒険をはじめる</button>
  </div>
 </section>
@@ -120,7 +122,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a10}
    <div class="ttl pix" id="ttl"></div>
    <div class="lv pix" id="lv"></div>
    <div class="xp"><i id="xpi"></i></div>
-   <div class="gold">ためたゴールド <b class="pix" id="gold"></b></div>
+   <div class="gold">ゴールド <b class="pix" id="gold"></b></div>
   </div>
  </div>
 
@@ -181,8 +183,10 @@ const IMG={};function img(src){if(src in IMG)return IMG[src];IMG[src]=false;cons
 ['img/hero.webp','img/bg.webp','img/chest.webp','img/chest_open.webp'].forEach(img);
 
 const spent=d=>S.log.filter(l=>l.d===d).reduce((a,l)=>a+l.a,0);
+function budget(d){if(!S.plan.carry)return S.plan.daily;const before=S.log.filter(l=>l.d<d&&l.d>=S.plan.start).reduce((a,l)=>a+l.a,0);
+ const n=Math.floor((new Date(d+'T00:00:00')-new Date(S.plan.start+'T00:00:00'))/864e5);const rest=Math.max(1,S.plan.days-n);return Math.max(0,Math.floor((S.plan.total-before)/rest))}
 const QUESTS=[
- {id:'budget',t:'予算内で1日を終える',s:'記録して、予算内ならクリア',xp:50,auto:d=>spent(d)<=S.plan.daily&&S.log.some(l=>l.d===d)},
+ {id:'budget',t:'予算内で1日を終える',s:'記録して、予算内ならクリア',xp:50,auto:d=>spent(d)<=budget(d)&&S.log.some(l=>l.d===d)},
  {id:'snack',t:'おかし・ジュースを買わない',s:'「おかし」「飲み物」が0円',xp:30,auto:d=>S.log.some(l=>l.d===d)&&!S.log.some(l=>l.d===d&&(l.c==='おかし'||l.c==='飲み物'))},
  {id:'cook',t:'自炊 or 水筒を使った',s:'タップして自分でチェック',xp:30,self:1},
 ];
@@ -190,7 +194,7 @@ function qState(d){const r={};for(const q of QUESTS)r[q.id]=q.self?!!(S.q[d]&&S.
 
 function settle(){ // 過ぎた日の残りをゴールドに
  if(!S.plan)return;const t=T();let d=new Date(S.plan.start+'T00:00:00');
- while(ds(d)<t){const k=ds(d);if(!S.settled[k]){const left=S.plan.daily-spent(k);if(left>0)S.gold+=left;S.settled[k]=1}d.setDate(d.getDate()+1)}
+ while(ds(d)<t){const k=ds(d);if(!S.settled[k]){const left=budget(k)-spent(k);if(left>0&&!S.plan.carry)S.gold+=left;S.settled[k]=1}d.setDate(d.getDate()+1)}
  save()}
 function dayNo(){return Math.floor((new Date(T()+'T00:00:00')-new Date(S.plan.start+'T00:00:00'))/864e5)+1}
 
@@ -198,15 +202,15 @@ let cat='食事',days=30;
 function render(){
  if(!S.plan){$('setup').hidden=false;$('main').hidden=true;return}
  $('setup').hidden=true;$('main').hidden=false;
- const t=T(),u=spent(t),left=S.plan.daily-u,L=lvOf(S.xp);
+ const t=T(),u=spent(t),B=budget(t),left=B-u,L=lvOf(S.xp);
  $('ttl').textContent=TITLES[Math.min(L.l-1,TITLES.length-1)];$('lv').textContent='Lv.'+L.l;$('xpi').style.width=(L.x/L.need*100)+'%';
  $('gold').textContent=Math.round(S.gold+(left>0?0:0)).toLocaleString()+' G';
  if(IMG['img/hero.webp'])$('av').innerHTML='<img src="img/hero.webp" alt="">';
  if(IMG['img/bg.webp'])$('bud').style.backgroundImage="url('img/bg.webp')";
  const dn=dayNo();$('dayt').textContent=`DAY ${Math.min(dn,S.plan.days)} / ${S.plan.days}　今日あと使えるお金`;
  $('left').textContent=(left<0?'-':'')+yen(Math.abs(left));$('left').classList.toggle('over',left<0);
- const p=Math.max(0,left/S.plan.daily*100);$('bari').style.width=p+'%';$('bari').classList.toggle('low',p<30);
- $('used').textContent='使った '+yen(u);$('daily').textContent='1日の予算 '+yen(S.plan.daily);
+ const p=B?Math.max(0,left/B*100):0;$('bari').style.width=p+'%';$('bari').classList.toggle('low',p<30);
+ $('used').textContent='使った '+yen(u);$('daily').textContent=(S.plan.carry&&B!==S.plan.daily?'調整後の予算 ':'1日の予算 ')+yen(B);
  // quests
  const st=qState(t);let n=0;
  $('quests').innerHTML=QUESTS.map(q=>{const ok=st[q.id];if(ok)n++;const fail=q.id==='budget'&&left<0;
@@ -220,7 +224,7 @@ function render(){
  // week
  let w='';const base=new Date();base.setDate(base.getDate()-6);
  for(let i=0;i<7;i++){const d=new Date(base);d.setDate(base.getDate()+i);const k=ds(d);const has=S.log.some(l=>l.d===k);const inP=k>=S.plan.start;
-  const m=!inP||(!has&&k!==t)?'・':k===t?(spent(k)<=S.plan.daily?'⚔️':'💥'):(spent(k)<=S.plan.daily?'⭐':'💥');
+  const m=!inP||(!has&&k!==t)?'・':k===t?(spent(k)<=budget(k)?'⚔️':'💥'):(spent(k)<=budget(k)?'⭐':'💥');
   w+=`<div class="${k===t?'today':''}">${'日月火水木金土'[d.getDay()]}<b>${m}</b></div>`}
  $('week').innerHTML=w;
  $('log').innerHTML=S.log.map((l,i)=>[l,i]).filter(([l])=>l.d===t).reverse().map(([l,i])=>`<li><span>${l.c}</span><b>${yen(l.a)} <button data-i="${i}">消す</button></b></li>`).join('')||'<li>まだ記録がない</li>';
@@ -245,7 +249,7 @@ $('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;days=+b.da
 function plan(){const t=+$('total').value;$('plan').innerHTML=t>0?`1日の予算は <b style="color:var(--gold);font-size:18px">${yen(Math.floor(t/days))}</b>（${days}日）<br>余った分は毎日ゴールドとしてたまる`:'金額を入れると、1日の予算が出ます'}
 $('total').oninput=plan;
 $('start').onclick=()=>{const t=Math.round(+$('total').value);if(!(t>=days*10)){alert('金額を入れてね');return}
- S={plan:{total:t,days,daily:Math.floor(t/days),start:T()},log:[],q:{},xp:S.xp||0,gold:S.gold||0,opened:{},settled:{}};save();render()};
+ S={plan:{total:t,days,daily:Math.floor(t/days),start:T(),carry:$('carry').checked},log:[],q:{},xp:S.xp||0,gold:S.gold||0,opened:{},settled:{}};save();render()};
 $('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;document.querySelectorAll('#cats button').forEach(x=>x.classList.toggle('on',x===b))};
 $('add').onclick=add;$('amt').onkeydown=e=>{if(e.key==='Enter')add()};
 $('box').onclick=openChest;$('fxok').onclick=()=>$('fx').classList.remove('on');
