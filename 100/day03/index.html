@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>欲しいもの貯金すごろく｜貯金するとコマが進む</title>
+<meta name="description" content="欲しいものまでの道のりをすごろくに。貯金するとコマが進む。サイコロで今日の貯金額を決めるモードも。">
+<meta name="theme-color" content="#1b1430">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1b1430;--card:#261d42;--line:#3d3266;--tx:#fff8ec;--sub:#b9aedb;--gold:#ffc83d;--pink:#ff6fae;--sky:#5ec8ff;--ok:#4be08a}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--tx);font-family:'Noto Sans JP',sans-serif}
+body{max-width:480px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 14px 40px;min-height:100vh;overflow-x:hidden}
+.pix{font-family:'DotGothic16',monospace}
+h1{font-size:20px;text-align:center}h1 small{display:block;font-size:11px;color:var(--sub);font-weight:500}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+label{display:block;font-size:13px;color:var(--sub);margin:12px 0 6px;font-weight:700}
+input{width:100%;font:700 18px 'Noto Sans JP';padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:#120d22;color:var(--tx);outline:none}
+input:focus{border-color:var(--gold)}
+button{font:900 16px 'Noto Sans JP';border:0;border-radius:14px;padding:14px;cursor:pointer;color:#1a1200;background:var(--gold);width:100%;box-shadow:0 4px 0 #b88a10}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a10}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button{background:#332858;color:var(--tx);box-shadow:0 4px 0 #120d22;font-size:15px}
+.seg button.on{background:var(--gold);color:#1a1200;box-shadow:0 4px 0 #b88a10}
+.hint{font-size:13px;color:var(--sub);margin-top:12px;line-height:1.7}
+.top{display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px}
+.top .g{font-size:15px;font-weight:900}.top .g small{display:block;font-size:11px;color:var(--sub);font-weight:500}
+.top .r{text-align:right;font-size:12px;color:var(--sub)}.top .r b{display:block;font:400 24px 'DotGothic16';color:var(--gold)}
+.prog{height:10px;background:#120d22;border-radius:99px;overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--gold));transition:width .6s}
+.board{position:relative;margin-top:12px;border-radius:18px;padding:10px;background:#2d2350 center/cover;border:2px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;position:relative}
+.sq{aspect-ratio:1;border-radius:10px;background:rgba(255,255,255,.9);color:#3a2d63;display:grid;place-items:center;font:400 13px 'DotGothic16';position:relative;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.sq.done{background:#ffd76a;color:#6b4a00}
+.sq.cp{background:#ff9ccc;color:#6b1240}.sq.cp.done{background:#ff6fae;color:#fff}
+.sq.st{background:#5ec8ff;color:#06324a}
+.sq.go{background:linear-gradient(#ffe27a,#ffb300);font-size:22px}
+.sq.go img{width:90%;height:90%;object-fit:contain}
+.sq .ic{font-size:16px;line-height:1}
+.piece{position:absolute;width:15%;aspect-ratio:1;display:grid;place-items:center;font-size:30px;transition:left .22s,top .22s;z-index:3;pointer-events:none;filter:drop-shadow(0 4px 3px rgba(0,0,0,.5))}
+.piece img{width:120%;height:120%;object-fit:contain}
+.piece.hop{animation:hop .22s}
+@keyframes hop{50%{transform:translateY(-14px) scale(1.1)}}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.act button.dice{background:var(--pink);box-shadow:0 4px 0 #a8326a;color:#fff}
+.row{display:flex;gap:8px;margin-top:10px}.row input{flex:1}.row button{width:auto;padding:0 18px}
+.msg{margin-top:10px;font-size:14px;min-height:22px;text-align:center;color:var(--sub)}
+.dbox{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,6,20,.85);z-index:9;text-align:center;padding:24px}
+.dbox.on{display:grid}
+.die{width:120px;height:120px;margin:0 auto;border-radius:24px;background:#fff;color:#1b1430;display:grid;place-items:center;font:400 72px 'DotGothic16';box-shadow:0 8px 0 #c9bfe6}
+.die.roll{animation:roll .12s infinite}
+@keyframes roll{50%{transform:rotate(18deg) scale(.92)}}
+.dbox p{font-size:17px;line-height:1.7;margin-top:16px}
+.dbox p b{color:var(--gold);font-size:26px}
+.dbox .bt{display:grid;gap:10px;margin-top:18px;width:280px}
+.dbox .bt button.no{background:transparent;color:var(--sub);box-shadow:none;border:2px solid var(--line)}
+.win{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,6,20,.9);z-index:9;text-align:center;padding:24px}
+.win.on{display:grid;animation:fi .4s}@keyframes fi{from{opacity:0}}
+.win h2{font:400 54px 'DotGothic16';color:var(--gold);text-shadow:0 4px 0 #8a5a00;animation:zm .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes zm{from{transform:scale(3);opacity:0}}
+.win p{font-size:16px;line-height:1.8;margin-top:10px}.win button{margin-top:20px;max-width:300px}
+.cf{position:fixed;top:-20px;width:10px;height:14px;z-index:10;animation:cf linear forwards}
+@keyframes cf{to{transform:translateY(110vh) rotate(720deg)}}
+.log{list-style:none;padding:0;margin-top:6px;font-size:13px}
+.log li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);color:var(--sub)}.log li b{color:var(--tx)}
+.foot{text-align:center;font-size:11px;color:var(--sub);margin-top:22px;line-height:1.8}
+.lnk{all:unset;display:block;text-align:center;font-size:12px;color:var(--sub);margin-top:14px;cursor:pointer;text-decoration:underline}
+</style>
+</head>
+<body>
+<h1 class="pix">🎲 欲しいもの貯金すごろく<small>貯金するとコマが進む。ゴールで欲しいものGET</small></h1>
+
+<section id="setup" hidden>
+ <div class="card">
+  <label for="gname">欲しいもの</label><input id="gname" placeholder="例：新しいスニーカー" maxlength="20">
+  <label for="gamt">値段（円）</label><input id="gamt" type="number" inputmode="numeric" placeholder="例：12000">
+  <label>1マスいくら？</label>
+  <div class="seg" id="unit"><button data-u="100">100円</button><button data-u="500" class="on">500円</button><button data-u="1000">1000円</button></div>
+  <div class="hint" id="plan">値段を入れると、マスの数が出ます</div>
+  <button id="start" style="margin-top:14px">すごろくを作る</button>
+ </div>
+</section>
+
+<section id="main" hidden>
+ <div class="top">
+  <div class="g" id="gname2"></div>
+  <div class="r">ゴールまで<b id="rest"></b></div>
+ </div>
+ <div class="prog"><i id="prog"></i></div>
+ <div class="board" id="board"><div class="grid" id="grid"></div><div class="piece" id="piece">🐣</div></div>
+ <div class="msg" id="msg"></div>
+ <div class="act">
+  <button class="dice" id="dice">🎲 サイコロ貯金</button>
+  <button id="saveb">💰 貯金した</button>
+ </div>
+ <div class="row" id="saverow" hidden><input id="amt" type="number" inputmode="numeric" placeholder="貯金した金額"><button id="go">進む</button></div>
+ <div class="card">
+  <b>すごろくの記録</b>
+  <ul class="log" id="log"></ul>
+ </div>
+ <button class="lnk" id="reset">すごろくを作りなおす</button>
+</section>
+
+<div class="foot">データはこのスマホの中だけに保存されます<br>Day 3/100｜AIで毎日アプリをつくるチャレンジ</div>
+
+<div class="dbox" id="dbox"><div>
+ <div class="die" id="die">?</div>
+ <p id="dtx"></p>
+ <div class="bt" id="dbt" hidden><button id="dok">貯金した！進む</button><button class="no" id="dno">今日はやめておく</button></div>
+</div></div>
+<div class="win" id="win"><div>
+ <div id="winimg" style="font-size:90px">🎁</div>
+ <h2>GOAL!</h2>
+ <p id="wintx"></p>
+ <button id="again">次の欲しいものへ</button>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const K='sugoroku_v1';
+let S=JSON.parse(localStorage.getItem(K)||'null')||{g:null,log:[],goals:0};
+const save=()=>localStorage.setItem(K,JSON.stringify(S));
+const yen=n=>'¥'+Math.round(n).toLocaleString();
+const today=()=>{const x=new Date();x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,10)};
+const IMG={};function img(src){if(src in IMG)return IMG[src];IMG[src]=false;const i=new Image();i.onload=()=>{IMG[src]=true;render()};i.src=src;return false}
+['img/piece.webp','img/goal.webp','img/bg.webp'].forEach(img);
+let unit=500;
+const saved=()=>S.log.reduce((a,l)=>a+l.a,0);
+const pos=()=>Math.min(S.g.n,Math.floor(saved()/S.g.unit));
+const cps=n=>[Math.round(n*.25),Math.round(n*.5),Math.round(n*.75)].filter((v,i,a)=>v>0&&v<n&&a.indexOf(v)===i);
+// snake order: row r goes left->right if even
+function cellXY(i){const r=Math.floor(i/6),c=r%2?5-(i%6):i%6;return{r,c}}
+let shown=null;
+function build(){const n=S.g.n,cp=cps(n);const cells=[];
+ for(let i=0;i<=n;i++){const {r,c}=cellXY(i);cells.push({i,r,c})}
+ const rows=Math.floor(n/6)+1;const grid=$('grid');grid.style.gridTemplateRows=`repeat(${rows},1fr)`;
+ grid.innerHTML=cells.map(({i,r,c})=>{const cls=i===0?'st':i===n?'go':cp.includes(i)?'cp':'';
+  const inner=i===0?'START':i===n?(IMG['img/goal.webp']?'<img src="img/goal.webp">':'🎁'):cp.includes(i)?`<span class="ic">⭐</span>`:i;
+  return `<div class="sq ${cls}" data-i="${i}" style="grid-row:${r+1};grid-column:${c+1}">${inner}</div>`}).join('')}
+function placePiece(i,hop){const sq=$('grid').querySelector(`[data-i="${i}"]`);if(!sq)return;const pc=$('piece');
+ pc.style.left=(sq.offsetLeft+10+sq.offsetWidth/2-pc.offsetWidth/2)+'px';pc.style.top=(sq.offsetTop+10+sq.offsetHeight/2-pc.offsetHeight*.75)+'px';
+ if(hop){pc.classList.remove('hop');void pc.offsetWidth;pc.classList.add('hop')}}
+function paint(p){$('grid').querySelectorAll('.sq').forEach(s=>s.classList.toggle('done',+s.dataset.i<=p&&+s.dataset.i>0))}
+function render(){
+ if(!S.g){$('setup').hidden=false;$('main').hidden=true;return}
+ $('setup').hidden=true;$('main').hidden=false;
+ if(IMG['img/piece.webp'])$('piece').innerHTML='<img src="img/piece.webp">';
+ if(IMG['img/bg.webp'])$('board').style.backgroundImage="url('img/bg.webp')";
+ $('gname2').innerHTML=`<small>ゴールの欲しいもの</small>🎁 ${S.g.name}（${yen(S.g.amt)}）`;
+ const p=pos(),left=Math.max(0,S.g.amt-saved());$('rest').textContent=(S.g.n-p)+'マス';
+ $('prog').style.width=Math.min(100,saved()/S.g.amt*100)+'%';
+ build();paint(shown??p);requestAnimationFrame(()=>placePiece(shown??p));
+ $('msg').innerHTML=`貯金 <b style="color:var(--gold)">${yen(saved())}</b>　のこり ${yen(left)}　（1マス＝${yen(S.g.unit)}）`;
+ $('log').innerHTML=S.log.slice(-6).reverse().map(l=>`<li><span>${l.d.slice(5).replace('-','/')} ${l.dice?'🎲':''}</span><b>+${yen(l.a)}</b></li>`).join('')||'<li>まだ進んでいない</li>';
+}
+function move(amount,dice){const from=pos();S.log.push({d:today(),a:amount,dice:!!dice});save();const to=pos();
+ let i=from;shown=from;render();
+ const step=()=>{if(i>=to){shown=null;afterMove(from,to);return}i++;shown=i;paint(i);placePiece(i,true);if(navigator.vibrate)navigator.vibrate(15);setTimeout(step,260)};
+ setTimeout(step,200)}
+function afterMove(from,to){render();const n=S.g.n;
+ if(to>=n){setTimeout(win,400);return}
+ const hit=cps(n).filter(c=>c>from&&c<=to);
+ if(hit.length){const pct=Math.round(hit.at(-1)/n*100);$('msg').innerHTML=`⭐ チェックポイント！ <b style="color:var(--pink)">${pct}%</b> まで来た！`;burst(30)}
+ else if(to===from)$('msg').innerHTML=`あと ${yen(S.g.unit-(saved()%S.g.unit))} で次のマス！`;
+ else $('msg').innerHTML=`${to-from}マス進んだ！ ゴールまであと ${n-to}マス`;
+}
+function burst(k){const cs=['#ffc83d','#ff6fae','#5ec8ff','#4be08a','#fff'];for(let i=0;i<k;i++){const c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=cs[i%5];c.style.animationDuration=(1.5+Math.random()*1.8)+'s';c.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),4000)}}
+function win(){S.goals++;save();$('winimg').innerHTML=IMG['img/goal.webp']?'<img src="img/goal.webp" style="width:160px">':'🎁';
+ $('wintx').innerHTML=`🎁 ${S.g.name} の分が貯まった！<br>${S.log.length}回の貯金で ${yen(saved())}`;$('win').classList.add('on');burst(70)}
+// dice
+let dval=0;
+$('dice').onclick=()=>{$('dbox').classList.add('on');$('dbt').hidden=true;$('dtx').textContent='ころころ…';const d=$('die');d.classList.add('roll');
+ let k=0;const t=setInterval(()=>{d.textContent=1+Math.floor(Math.random()*6);if(++k>14){clearInterval(t);d.classList.remove('roll');dval=+d.textContent;
+  $('dtx').innerHTML=`今日の貯金は<br><b>${dval} × ${yen(S.g.unit)} ＝ ${yen(dval*S.g.unit)}</b><br>貯金したら ${dval}マス進む！`;$('dbt').hidden=false}},70)};
+$('dok').onclick=()=>{$('dbox').classList.remove('on');move(dval*S.g.unit,true)};
+$('dno').onclick=()=>$('dbox').classList.remove('on');
+$('saveb').onclick=()=>{$('saverow').hidden=!$('saverow').hidden;if(!$('saverow').hidden)$('amt').focus()};
+$('go').onclick=()=>{const a=Math.round(+$('amt').value);if(!(a>0))return;$('amt').value='';$('saverow').hidden=true;move(a)};
+$('unit').onclick=e=>{const b=e.target.closest('button');if(!b)return;unit=+b.dataset.u;document.querySelectorAll('#unit button').forEach(x=>x.classList.toggle('on',x===b));plan()};
+function plan(){const a=+$('gamt').value;if(!(a>0)){$('plan').textContent='値段を入れると、マスの数が出ます';return}
+ const n=Math.ceil(a/unit);$('plan').innerHTML=n>60?`マスが ${n}個 で多すぎるので、1マスの金額を大きくしてね`:`ゴールまで <b style="color:var(--gold);font-size:18px">${n}マス</b><br>⭐ 25%・50%・75% にチェックポイント`}
+$('gamt').oninput=plan;
+$('start').onclick=()=>{const amt=Math.round(+$('gamt').value),n=Math.ceil(amt/unit);if(!(amt>=unit)){alert('値段を入れてね');return}if(n>60){alert('マスが多すぎます。1マスの金額を大きくしてね');return}
+ S.g={name:$('gname').value.trim()||'欲しいもの',amt,unit,n};S.log=[];save();render();$('msg').textContent='START！ 貯金してコマを進めよう'};
+$('again').onclick=()=>{$('win').classList.remove('on');S.g=null;S.log=[];save();render()};
+$('reset').onclick=()=>{if(confirm('すごろくを作りなおしますか？（今の記録は消えます）')){S.g=null;S.log=[];save();render()}};
+addEventListener('resize',()=>S.g&&placePiece(shown??pos()));
+render();
+</script>
+</body>
+</html>

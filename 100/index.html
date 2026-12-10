@@ -22,6 +22,7 @@ a.app h2{font-size:17px}a.app small{color:#a99cc9;font-size:12px;line-height:1.6
 const APPS=[
  ['1','⚔️ 貯金ボス戦','欲しいものの値段がボスのHP。貯金でダメージ、使うと回復される。'],
  ['2','🗡️ 1日〇円生活クエスト','1日の予算内で過ごすとクエストクリア。余ったお金はゴールドに。'],
+ ['3','🎲 欲しいもの貯金すごろく','貯金するとコマが進む。サイコロで今日の貯金額を決めるモードも。'],
 ];
 document.getElementById('list').innerHTML=APPS.map(([d,t,s])=>`<a class="app" href="day${d.padStart(2,'0')}/"><div class="d">DAY<b>${d}</b></div><div><h2>${t}</h2><small>${s}</small></div></a>`).reverse().join('');
 document.getElementById('bar').style.width=APPS.length+'%';document.getElementById('cnt').textContent=APPS.length+' / 100';
