@@ -35,13 +35,15 @@ button.heal{background:transparent;color:var(--sub);box-shadow:none;border:2px d
 .hpbar b{position:absolute;inset:0;width:100%;background:#fff;opacity:.7;transition:width 1.1s .35s ease}
 .hptx{display:flex;justify-content:space-between;font-size:13px;margin-top:6px}
 .hptx .n{font-size:17px}
-.arena{position:relative;height:250px;margin-top:6px;display:grid;place-items:center}
-.boss{width:210px;height:210px;animation:float 2.4s ease-in-out infinite;transform-origin:50% 90%}
+.arena{position:relative;height:300px;margin-top:6px;display:grid;place-items:center}
+.boss{width:240px;height:240px;animation:float 2.4s ease-in-out infinite;transform-origin:50% 90%}
 .boss.hit{animation:hit .4s}
 .boss.rage .body{fill:#e0344f}
 .boss svg,.boss img{width:100%;height:100%;object-fit:contain;display:block}
-.boss.rage img{filter:drop-shadow(0 0 16px #ff2b4a) saturate(1.3)}
-.arena{background:center/cover no-repeat;border-radius:18px;overflow:hidden}
+.boss.rage img{animation:rage 1s ease-in-out infinite}
+@keyframes rage{0%,100%{filter:drop-shadow(0 0 10px #ff2b4a) sepia(.35) saturate(1.6) hue-rotate(-20deg)}50%{filter:drop-shadow(0 0 26px #ff2b4a) sepia(.55) saturate(2.2) hue-rotate(-30deg) brightness(1.1)}}
+.boss img{filter:drop-shadow(0 8px 10px rgba(0,0,0,.55))}
+.arena{background:center 62%/cover no-repeat;border-radius:18px;overflow:hidden}
 .arena.has-bg{box-shadow:inset 0 0 0 2px var(--line)}
 .boss.dead{animation:die 1.2s forwards}
 @keyframes float{50%{transform:translateY(-10px)}}
@@ -133,6 +135,7 @@ button.heal{background:transparent;color:var(--sub);box-shadow:none;border:2px d
 
 <div class="flash" id="flash"></div>
 <div class="win" id="win"><div>
+ <div id="winimg" style="width:150px;height:150px;margin:0 auto 6px;filter:grayscale(1) brightness(.7);opacity:.85"></div>
  <h2>撃破！</h2>
  <p id="wintx"></p>
  <div class="get" id="winget"></div>
@@ -162,11 +165,11 @@ const lv=()=>S.won.length+1;
 
 // Gemini などで作った画像があれば使う（img/boss1.png〜, img/boss1_rage.png, img/bg.png）。無ければ下の絵で表示
 const IMG={};function img(src,cb){if(src in IMG){if(IMG[src])cb&&cb();return IMG[src]}IMG[src]=false;const i=new Image();i.onload=()=>{IMG[src]=true;render()};i.src=src;return false}
-img('img/bg.png');
+img('img/bg.webp');for(let k=1;k<=5;k++)img(`img/boss${k}.webp`);
 function drawBoss(){const b=boss();const rage=hp()<=S.goal.amt/2;const k=S.won.length%BOSSES.length+1;
  $('boss').classList.toggle('rage',rage);
- $('arena').classList.toggle('has-bg',!!IMG['img/bg.png']);if(IMG['img/bg.png'])$('arena').style.backgroundImage="url('img/bg.png')";
- const rp=`img/boss${k}_rage.png`,np=`img/boss${k}.png`;img(rp);
+ $('arena').classList.toggle('has-bg',!!IMG['img/bg.webp']);if(IMG['img/bg.webp'])$('arena').style.backgroundImage="url('img/bg.webp')";
+ const rp=`img/boss${k}_rage.webp`,np=`img/boss${k}.webp`;img(rp);
  const use=rage&&img(rp)?rp:(img(np)?np:null);
  if(use){if(!$('boss').querySelector(`img[src="${use}"]`))$('boss').innerHTML=`<img src="${use}" alt="${b.n}">`;return}
  $('boss').innerHTML=`<svg viewBox="0 0 200 200">
@@ -218,7 +221,7 @@ function heal(){const v=prompt('いくら使った？（ボスが回復します
 function win(){const b=boss();$('boss').classList.add('dead');
  S.won.push({n:b.n,g:S.goal.name,d:ds(today())});save();
  $('wintx').innerHTML=`Lv.${lv()-1} ${b.n} をたおした！<br>${S.log.filter(l=>l.a>0).length}回の攻撃で ${yen(S.goal.amt)} 貯めた`;
- $('winget').textContent='🎁 '+S.goal.name+' GET！';$('win').classList.add('on');
+ $('winget').textContent='🎁 '+S.goal.name+' GET！';{const k=(S.won.length-1)%BOSSES.length+1;$('winimg').innerHTML=IMG[`img/boss${k}.webp`]?`<img src="img/boss${k}.webp" style="width:100%;height:100%;object-fit:contain;transform:rotate(-12deg)">`:''}$('win').classList.add('on');
  const cs=['#ffc83d','#ff3b5c','#3ddc84','#8a5cf6','#3aa0ff'];
  for(let i=0;i<70;i++){const c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=cs[i%5];c.style.animationDuration=(1.6+Math.random()*1.8)+'s';c.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),4200)}
 }
