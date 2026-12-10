@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>1日〇円生活クエスト｜節約がRPGになる家計アプリ</title>
+<meta name="description" content="1日の予算を決めて、使ったお金を記録するだけ。予算内で過ごすとクエストクリア、余ったお金はゴールドとしてたまる。">
+<meta name="theme-color" content="#0f1a14">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1a14;--card:#182a20;--line:#2c4a38;--tx:#f1fff6;--sub:#9cc2aa;--gold:#ffc83d;--red:#ff5a5a;--ok:#4be08a;--wood:#6b4423}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--tx);font-family:'Noto Sans JP',sans-serif}
+body{max-width:480px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 40px;min-height:100vh;overflow-x:hidden}
+.pix{font-family:'DotGothic16',monospace}
+h1{font-size:20px;text-align:center;letter-spacing:1px}
+h1 small{display:block;font-size:11px;color:var(--sub);font-weight:500}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+label{display:block;font-size:13px;color:var(--sub);margin:12px 0 6px;font-weight:700}
+input{width:100%;font:700 18px 'Noto Sans JP';padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:#0a120e;color:var(--tx);outline:none}
+input:focus{border-color:var(--gold)}
+button{font:900 16px 'Noto Sans JP';border:0;border-radius:14px;padding:14px;cursor:pointer;color:#1a1200;background:var(--gold);width:100%;box-shadow:0 4px 0 #b88a10}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a10}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button{background:#22392c;color:var(--tx);box-shadow:0 4px 0 #0c1611;font-size:15px}
+.seg button.on{background:var(--gold);color:#1a1200;box-shadow:0 4px 0 #b88a10}
+.hint{font-size:13px;color:var(--sub);margin-top:12px;line-height:1.7}
+/* hero */
+.hero{display:flex;gap:12px;align-items:center;margin-top:12px}
+.hero .av{width:86px;height:86px;border-radius:18px;background:#22392c center/cover;border:3px solid var(--gold);flex:none;display:grid;place-items:center;font-size:46px;overflow:hidden}
+.hero .av img{width:100%;height:100%;object-fit:cover}
+.hero .av.up{animation:lvup 1s}
+@keyframes lvup{30%{transform:scale(1.15) rotate(-6deg);box-shadow:0 0 30px var(--gold)}}
+.hero .info{flex:1}
+.hero .ttl{font-size:12px;color:var(--gold)}
+.hero .lv{font-size:20px}
+.xp{height:12px;background:#0a120e;border:2px solid #fff;border-radius:6px;overflow:hidden;margin-top:6px}
+.xp i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5ee8ff,#4be08a);transition:width .8s}
+.hero .gold{font-size:13px;margin-top:5px;color:var(--sub)}.hero .gold b{color:var(--gold);font-size:16px}
+/* budget */
+.bud{position:relative;border-radius:18px;overflow:hidden;margin-top:12px;border:2px solid var(--line);background:linear-gradient(#1d3326,#132219) center/cover}
+.bud .in{position:relative;padding:16px;background:linear-gradient(rgba(10,18,14,.25),rgba(10,18,14,.8))}
+.bud .t{font-size:13px;color:var(--sub)}
+.bud .n{font-size:46px;line-height:1.1;margin-top:4px}
+.bud .n.over{color:var(--red)}
+.bar{height:16px;border:3px solid #fff;border-radius:6px;background:#3a0d18;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:linear-gradient(#7dffb0,#29c46b);transition:width .6s}
+.bar i.low{background:linear-gradient(#ffd27a,#ff9a2a)}
+.bud .s{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:6px}
+.cats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.cats button{padding:10px 2px;font-size:12px;background:#22392c;color:var(--tx);box-shadow:0 3px 0 #0c1611;border-radius:12px;line-height:1.3}
+.cats button b{display:block;font-size:22px}
+.cats button.on{background:var(--gold);color:#1a1200;box-shadow:0 3px 0 #b88a10}
+.row{display:flex;gap:8px;margin-top:10px}.row input{flex:1}.row button{width:auto;padding:0 18px}
+.minus{position:absolute;right:16px;top:14px;font:900 34px 'DotGothic16';color:var(--red);text-shadow:0 3px 0 #000;animation:mn 1.1s forwards;pointer-events:none}
+@keyframes mn{0%{opacity:0;transform:translateY(10px)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
+/* quests */
+.qh{display:flex;justify-content:space-between;align-items:center}
+.qh b{font-size:16px}.qh span{font-size:12px;color:var(--sub)}
+.q{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:#0f1d15;margin-top:8px;border:2px solid transparent;transition:.3s}
+.q .ck{width:30px;height:30px;border-radius:8px;border:3px solid var(--sub);display:grid;place-items:center;font-weight:900;flex:none}
+.q.done{border-color:var(--ok);background:#14301f}.q.done .ck{background:var(--ok);border-color:var(--ok);color:#06351a}
+.q.fail{opacity:.55}.q.fail .ck{border-color:var(--red);color:var(--red)}
+.q .tx{flex:1;font-size:14px;font-weight:700;line-height:1.4}.q .tx small{display:block;font-size:11px;color:var(--sub);font-weight:500}
+.q .xpv{font-size:12px;color:#5ee8ff}
+.q.self{cursor:pointer}
+.q.pop{animation:qp .5s}
+@keyframes qp{40%{transform:scale(1.04)}}
+.chest{margin-top:12px;text-align:center}
+.chest .box{width:120px;height:120px;margin:0 auto;display:grid;place-items:center;font-size:80px;cursor:pointer;filter:grayscale(1) brightness(.5);transition:.4s}
+.chest .box img{width:100%;height:100%;object-fit:contain}
+.chest.ready .box{filter:none;animation:wob 1s infinite}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg) scale(1.05)}75%{transform:rotate(6deg) scale(1.05)}}
+.chest.open .box{filter:none;animation:none}
+.chest p{font-size:13px;color:var(--sub);margin-top:4px}
+.chest.ready p{color:var(--gold);font-weight:900}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px;text-align:center}
+.week div{background:#0f1d15;border-radius:10px;padding:8px 0;font-size:11px;color:var(--sub)}
+.week div b{display:block;font-size:18px;margin-top:2px}
+.week div.today{outline:2px solid var(--gold)}
+.log{list-style:none;padding:0;margin-top:6px;font-size:13px}
+.log li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);color:var(--sub)}
+.log li b{color:var(--tx)}
+.log li button{all:unset;color:var(--sub);font-size:12px;padding:0 4px;cursor:pointer}
+.fx{position:fixed;inset:0;display:none;place-items:center;background:rgba(5,12,8,.88);z-index:9;text-align:center;padding:24px}
+.fx.on{display:grid;animation:fi .4s}
+@keyframes fi{from{opacity:0}}
+.fx h2{font:400 46px 'DotGothic16';color:var(--gold);text-shadow:0 4px 0 #8a5a00;animation:zm .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes zm{from{transform:scale(3);opacity:0}}
+.fx .big{font-size:80px;margin:6px 0}
+.fx .big img{width:180px;height:180px;object-fit:contain}
+.fx p{font-size:16px;line-height:1.8;margin-top:8px}
+.fx button{margin-top:20px;max-width:300px}
+.cf{position:fixed;top:-20px;width:10px;height:14px;z-index:10;animation:cf linear forwards}
+@keyframes cf{to{transform:translateY(110vh) rotate(720deg)}}
+.foot{text-align:center;font-size:11px;color:var(--sub);margin-top:22px;line-height:1.8}
+.lnk{all:unset;display:block;text-align:center;font-size:12px;color:var(--sub);margin-top:14px;cursor:pointer;text-decoration:underline}
+</style>
+</head>
+<body>
+<h1 class="pix">🗡️ 1日〇円生活クエスト<small>予算内で1日を終えたらクエストクリア</small></h1>
+
+<section id="setup" hidden>
+ <div class="card">
+  <p style="font-size:15px;line-height:1.7">1日に使っていい金額を決めて、使ったら記録するだけ。<br><b style="color:var(--gold)">余ったお金はゴールド</b>になってたまります。</p>
+  <label>今月（この期間）に使えるお金</label>
+  <input id="total" type="number" inputmode="numeric" placeholder="例：30000">
+  <label>何日でやる？</label>
+  <div class="seg" id="days"><button data-d="7">7日</button><button data-d="14">14日</button><button data-d="30" class="on">30日</button></div>
+  <div class="hint" id="plan">金額を入れると、1日の予算が出ます</div>
+  <button id="start" style="margin-top:14px">冒険をはじめる</button>
+ </div>
+</section>
+
+<section id="main" hidden>
+ <div class="hero">
+  <div class="av" id="av">🧝</div>
+  <div class="info">
+   <div class="ttl pix" id="ttl"></div>
+   <div class="lv pix" id="lv"></div>
+   <div class="xp"><i id="xpi"></i></div>
+   <div class="gold">ためたゴールド <b class="pix" id="gold"></b></div>
+  </div>
+ </div>
+
+ <div class="bud" id="bud"><div class="in">
+  <div class="t" id="dayt"></div>
+  <div class="n pix" id="left"></div>
+  <div class="bar"><i id="bari"></i></div>
+  <div class="s"><span id="used"></span><span id="daily"></span></div>
+ </div></div>
+
+ <div class="card">
+  <b>使った！</b>
+  <div class="cats" id="cats">
+   <button data-c="食事" class="on"><b>🍙</b>食事</button><button data-c="飲み物"><b>🥤</b>飲み物</button><button data-c="おかし"><b>🍫</b>おかし</button><button data-c="遊び"><b>🎮</b>遊び</button><button data-c="その他"><b>🧾</b>その他</button>
+  </div>
+  <div class="row"><input id="amt" type="number" inputmode="numeric" placeholder="金額"><button id="add">記録</button></div>
+ </div>
+
+ <div class="card">
+  <div class="qh"><b>📜 今日のクエスト</b><span id="qc"></span></div>
+  <div id="quests"></div>
+  <div class="chest" id="chest"><div class="box" id="box">🧰</div><p id="chestp">3つクリアで宝箱がひらく</p></div>
+ </div>
+
+ <div class="card">
+  <b>今週の冒険</b>
+  <div class="week" id="week"></div>
+ </div>
+
+ <div class="card">
+  <b>今日の記録</b>
+  <ul class="log" id="log"></ul>
+ </div>
+ <button class="lnk" id="reset">予算を決めなおす</button>
+</section>
+
+<div class="foot">データはこのスマホの中だけに保存されます<br>Day 2/100｜AIで毎日アプリをつくるチャレンジ</div>
+
+<div class="fx" id="fx"><div>
+ <h2 id="fxh"></h2>
+ <div class="big" id="fxbig"></div>
+ <p id="fxp"></p>
+ <button id="fxok">つぎへ</button>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const K='yenquest_v1';
+let S=JSON.parse(localStorage.getItem(K)||'null')||{plan:null,log:[],q:{},xp:0,gold:0,opened:{},settled:{}};
+const save=()=>localStorage.setItem(K,JSON.stringify(S));
+const yen=n=>'¥'+Math.round(n).toLocaleString();
+const ds=d=>{const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,10)};
+const T=()=>ds(new Date());
+const TITLES=['見習い冒険者','節約のたまご','やりくり戦士','倹約の騎士','ゴールドハンター','節約の賢者','伝説のやりくり王'];
+const lvOf=xp=>{let l=1,need=100,x=xp;while(x>=need){x-=need;l++;need=Math.round(need*1.25)}return{l,x,need}};
+// 画像（Geminiで作ったもの）があれば使う
+const IMG={};function img(src){if(src in IMG)return IMG[src];IMG[src]=false;const i=new Image();i.onload=()=>{IMG[src]=true;render()};i.src=src;return false}
+['img/hero.webp','img/bg.webp','img/chest.webp','img/chest_open.webp'].forEach(img);
+
+const spent=d=>S.log.filter(l=>l.d===d).reduce((a,l)=>a+l.a,0);
+const QUESTS=[
+ {id:'budget',t:'予算内で1日を終える',s:'記録して、予算内ならクリア',xp:50,auto:d=>spent(d)<=S.plan.daily&&S.log.some(l=>l.d===d)},
+ {id:'snack',t:'おかし・ジュースを買わない',s:'「おかし」「飲み物」が0円',xp:30,auto:d=>S.log.some(l=>l.d===d)&&!S.log.some(l=>l.d===d&&(l.c==='おかし'||l.c==='飲み物'))},
+ {id:'cook',t:'自炊 or 水筒を使った',s:'タップして自分でチェック',xp:30,self:1},
+];
+function qState(d){const r={};for(const q of QUESTS)r[q.id]=q.self?!!(S.q[d]&&S.q[d][q.id]):q.auto(d);return r}
+
+function settle(){ // 過ぎた日の残りをゴールドに
+ if(!S.plan)return;const t=T();let d=new Date(S.plan.start+'T00:00:00');
+ while(ds(d)<t){const k=ds(d);if(!S.settled[k]){const left=S.plan.daily-spent(k);if(left>0)S.gold+=left;S.settled[k]=1}d.setDate(d.getDate()+1)}
+ save()}
+function dayNo(){return Math.floor((new Date(T()+'T00:00:00')-new Date(S.plan.start+'T00:00:00'))/864e5)+1}
+
+let cat='食事',days=30;
+function render(){
+ if(!S.plan){$('setup').hidden=false;$('main').hidden=true;return}
+ $('setup').hidden=true;$('main').hidden=false;
+ const t=T(),u=spent(t),left=S.plan.daily-u,L=lvOf(S.xp);
+ $('ttl').textContent=TITLES[Math.min(L.l-1,TITLES.length-1)];$('lv').textContent='Lv.'+L.l;$('xpi').style.width=(L.x/L.need*100)+'%';
+ $('gold').textContent=Math.round(S.gold+(left>0?0:0)).toLocaleString()+' G';
+ if(IMG['img/hero.webp'])$('av').innerHTML='<img src="img/hero.webp" alt="">';
+ if(IMG['img/bg.webp'])$('bud').style.backgroundImage="url('img/bg.webp')";
+ const dn=dayNo();$('dayt').textContent=`DAY ${Math.min(dn,S.plan.days)} / ${S.plan.days}　今日あと使えるお金`;
+ $('left').textContent=(left<0?'-':'')+yen(Math.abs(left));$('left').classList.toggle('over',left<0);
+ const p=Math.max(0,left/S.plan.daily*100);$('bari').style.width=p+'%';$('bari').classList.toggle('low',p<30);
+ $('used').textContent='使った '+yen(u);$('daily').textContent='1日の予算 '+yen(S.plan.daily);
+ // quests
+ const st=qState(t);let n=0;
+ $('quests').innerHTML=QUESTS.map(q=>{const ok=st[q.id];if(ok)n++;const fail=q.id==='budget'&&left<0;
+  return `<div class="q ${ok?'done':''} ${fail?'fail':''} ${q.self?'self':''}" data-q="${q.id}"><div class="ck">${ok?'✓':fail?'×':''}</div><div class="tx">${q.t}<small>${q.s}</small></div><div class="xpv pix">+${q.xp}XP</div></div>`}).join('');
+ $('qc').textContent=n+' / 3';
+ const opened=S.opened[t];const ch=$('chest');ch.classList.toggle('ready',n===3&&!opened);ch.classList.toggle('open',!!opened);
+ const cimg=opened?(IMG['img/chest_open.webp']?'<img src="img/chest_open.webp">':'🎁'):(IMG['img/chest.webp']?'<img src="img/chest.webp">':'🧰');
+ if($('box').dataset.k!==cimg){$('box').innerHTML=cimg;$('box').dataset.k=cimg}
+ $('chestp').textContent=opened?'今日の宝箱はゲット済み！':n===3?'タップして宝箱をあける！':'3つクリアで宝箱がひらく';
+ document.querySelectorAll('.q.self').forEach(e=>e.onclick=()=>{S.q[t]=S.q[t]||{};S.q[t][e.dataset.q]=!S.q[t][e.dataset.q];save();render();if(S.q[t][e.dataset.q]){const x=$('quests').querySelector(`[data-q="${e.dataset.q}"]`);x.classList.add('pop')}});
+ // week
+ let w='';const base=new Date();base.setDate(base.getDate()-6);
+ for(let i=0;i<7;i++){const d=new Date(base);d.setDate(base.getDate()+i);const k=ds(d);const has=S.log.some(l=>l.d===k);const inP=k>=S.plan.start;
+  const m=!inP||(!has&&k!==t)?'・':k===t?(spent(k)<=S.plan.daily?'⚔️':'💥'):(spent(k)<=S.plan.daily?'⭐':'💥');
+  w+=`<div class="${k===t?'today':''}">${'日月火水木金土'[d.getDay()]}<b>${m}</b></div>`}
+ $('week').innerHTML=w;
+ $('log').innerHTML=S.log.map((l,i)=>[l,i]).filter(([l])=>l.d===t).reverse().map(([l,i])=>`<li><span>${l.c}</span><b>${yen(l.a)} <button data-i="${i}">消す</button></b></li>`).join('')||'<li>まだ記録がない</li>';
+ document.querySelectorAll('#log button').forEach(b=>b.onclick=()=>{S.log.splice(+b.dataset.i,1);save();render()});
+}
+function add(){const a=Math.round(+$('amt').value);if(!(a>0))return;const before=qState(T());
+ S.log.push({d:T(),a,c:cat});save();$('amt').value='';
+ const m=document.createElement('div');m.className='minus';m.textContent='-'+a.toLocaleString();$('bud').appendChild(m);setTimeout(()=>m.remove(),1100);
+ render();
+}
+function openChest(){const t=T();if(S.opened[t]||Object.values(qState(t)).filter(Boolean).length<3)return;
+ const before=lvOf(S.xp).l;const gain=QUESTS.reduce((a,q)=>a+q.xp,0)+20;const g=10+Math.floor(Math.random()*5)*10;
+ S.xp+=gain;S.gold+=g;S.opened[t]=1;save();
+ const after=lvOf(S.xp).l;render();
+ $('fxh').textContent=after>before?'LEVEL UP!':'クエストクリア！';
+ $('fxbig').innerHTML=IMG['img/chest_open.webp']?'<img src="img/chest_open.webp">':'🎁';
+ $('fxp').innerHTML=`宝箱から <b style="color:var(--gold)">${g} G</b>　経験値 <b style="color:#5ee8ff">+${gain} XP</b>`+(after>before?`<br>Lv.${after}「${TITLES[Math.min(after-1,TITLES.length-1)]}」になった！`:'');
+ $('fx').classList.add('on');if(after>before){$('av').classList.remove('up');void $('av').offsetWidth;$('av').classList.add('up')}
+ const cs=['#ffc83d','#4be08a','#5ee8ff','#ff5a5a','#fff'];for(let i=0;i<60;i++){const c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=cs[i%5];c.style.animationDuration=(1.5+Math.random()*1.8)+'s';c.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),4000)}
+}
+$('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;days=+b.dataset.d;document.querySelectorAll('#days button').forEach(x=>x.classList.toggle('on',x===b));plan()};
+function plan(){const t=+$('total').value;$('plan').innerHTML=t>0?`1日の予算は <b style="color:var(--gold);font-size:18px">${yen(Math.floor(t/days))}</b>（${days}日）<br>余った分は毎日ゴールドとしてたまる`:'金額を入れると、1日の予算が出ます'}
+$('total').oninput=plan;
+$('start').onclick=()=>{const t=Math.round(+$('total').value);if(!(t>=days*10)){alert('金額を入れてね');return}
+ S={plan:{total:t,days,daily:Math.floor(t/days),start:T()},log:[],q:{},xp:S.xp||0,gold:S.gold||0,opened:{},settled:{}};save();render()};
+$('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;document.querySelectorAll('#cats button').forEach(x=>x.classList.toggle('on',x===b))};
+$('add').onclick=add;$('amt').onkeydown=e=>{if(e.key==='Enter')add()};
+$('box').onclick=openChest;$('fxok').onclick=()=>$('fx').classList.remove('on');
+$('reset').onclick=()=>{if(confirm('予算を決めなおしますか？（レベルとゴールドは残ります）')){S.plan=null;save();render()}};
+settle();render();
+</script>
+</body>
+</html>
