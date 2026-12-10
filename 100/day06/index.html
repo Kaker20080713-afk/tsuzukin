@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>テスト逆算ボス戦｜テスト範囲がボスになる勉強計画アプリ</title>
+<meta name="description" content="テスト日と範囲を入れると、毎日のノルマを自動で逆算。勉強するたびに教科のボスにダメージ。遅れても毎日組み直してくれる。">
+<meta name="theme-color" content="#14101f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14101f;--card:#1f1930;--line:#382d55;--tx:#f6f2ff;--sub:#ab9fcf;--gold:#ffc83d;--hp:#ff3b5c;--ok:#4be08a;--sky:#5ec8ff}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--tx);font-family:'Noto Sans JP',sans-serif}
+body{max-width:480px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 40px;min-height:100vh;overflow-x:hidden}
+.pix{font-family:'DotGothic16',monospace}
+h1{font-size:20px;text-align:center}h1 small{display:block;font-size:11px;color:var(--sub);font-weight:500}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+label{display:block;font-size:13px;color:var(--sub);margin:10px 0 6px;font-weight:700}
+input{width:100%;font:700 16px 'Noto Sans JP';padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:#0f0b18;color:var(--tx);outline:none}
+input:focus{border-color:var(--gold)}
+button{font:900 16px 'Noto Sans JP';border:0;border-radius:14px;padding:13px;cursor:pointer;color:#1a1200;background:var(--gold);width:100%;box-shadow:0 4px 0 #b88a10}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a10}
+button.sub{background:#2c2347;color:var(--tx);box-shadow:0 4px 0 #120d22}
+.subj{display:grid;grid-template-columns:1fr 92px 34px;gap:6px;margin-top:6px}
+.subj button{padding:0;background:transparent;color:var(--sub);box-shadow:none;font-size:18px}
+.hint{font-size:12px;color:var(--sub);margin-top:8px;line-height:1.6}
+.tg{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px}
+.tg input{width:22px;height:22px;accent-color:var(--gold)}
+/* boss */
+.arena{position:relative;margin-top:12px;border-radius:18px;overflow:hidden;border:2px solid var(--line);background:radial-gradient(circle at 50% 30%,#3a2463,#14101f 75%) center/cover}
+.arena .in{padding:14px;background:linear-gradient(rgba(20,16,31,.15),rgba(20,16,31,.75))}
+.bt{display:flex;justify-content:space-between;align-items:baseline}
+.bt b{font:400 22px 'DotGothic16'}.bt span{font-size:13px;color:var(--gold);font-weight:900}
+.hpbar{height:20px;border:3px solid #fff;border-radius:6px;background:#3a0d18;overflow:hidden;margin-top:8px}
+.hpbar i{display:block;height:100%;background:linear-gradient(#ff6b82,var(--hp));transition:width .6s}
+.hptx{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:4px}
+.boss{height:170px;display:grid;place-items:center;font-size:96px;margin-top:4px;animation:fl 2.4s ease-in-out infinite}
+.boss img{height:100%;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
+.boss.hit{animation:hit .4s}
+@keyframes fl{50%{transform:translateY(-8px)}}
+@keyframes hit{20%{transform:translateX(-12px) rotate(-5deg);filter:brightness(3)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}}
+.pace{text-align:center;font-size:13px;font-weight:900;margin-top:6px}
+.pace.ok{color:var(--ok)}.pace.ng{color:var(--hp)}
+/* quota */
+.qh{display:flex;justify-content:space-between;align-items:center}.qh small{font-size:12px;color:var(--sub)}
+.mob{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;padding:10px;border-radius:12px;background:#15101f;margin-top:8px;border:2px solid transparent;position:relative}
+.mob.clear{border-color:var(--ok);background:#13261c}
+.mob.dead{opacity:.5}
+.mob .ic{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-size:26px;background:#2c2347}
+.mob .ic img{width:100%;height:100%;object-fit:contain}
+.mob .nm{display:flex;justify-content:space-between;font-weight:900;font-size:15px}
+.mob .nm small{font-size:12px;color:var(--gold)}
+.mob .mini{height:8px;background:#3a0d18;border-radius:99px;overflow:hidden;margin-top:5px}.mob .mini i{display:block;height:100%;background:var(--hp);transition:width .5s}
+.mob .ac{display:flex;gap:6px;margin-top:7px}
+.mob .ac button{padding:6px 0;font-size:13px;border-radius:9px;box-shadow:0 3px 0 #b88a10}
+.mob .ac button.g{background:#2c2347;color:var(--tx);box-shadow:0 3px 0 #120d22}
+.mob .tx{font-size:11px;color:var(--sub);margin-top:4px}
+.dmg{position:absolute;right:14px;top:6px;font:400 30px 'DotGothic16';color:#fff;text-shadow:0 3px 0 var(--hp);animation:pop 1s forwards;pointer-events:none}
+@keyframes pop{0%{opacity:0;transform:translateY(8px)}20%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-30px)}}
+.timer{display:flex;gap:10px;align-items:center;margin-top:10px}
+.timer .t{font:400 36px 'DotGothic16';flex:1;text-align:center}
+.timer button{width:auto;padding:12px 16px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px;text-align:center}
+.cal div{background:#15101f;border-radius:8px;padding:6px 0;font-size:10px;color:var(--sub)}.cal div b{display:block;font-size:15px;margin-top:2px}
+.cal div.t{outline:2px solid var(--gold)}.cal div.x{background:#3a1220;color:#fff}
+.fx{position:fixed;inset:0;display:none;place-items:center;background:rgba(8,5,15,.9);z-index:9;text-align:center;padding:24px}
+.fx.on{display:grid;animation:fi .4s}@keyframes fi{from{opacity:0}}
+.fx h2{font:400 48px 'DotGothic16';color:var(--gold);text-shadow:0 4px 0 #8a5a00;animation:zm .6s cubic-bezier(.2,1.6,.4,1)}@keyframes zm{from{transform:scale(3);opacity:0}}
+.fx .im{font-size:84px}.fx .im img{width:160px;height:160px;object-fit:contain;filter:grayscale(1);transform:rotate(-12deg)}
+.fx p{font-size:16px;line-height:1.8;margin-top:8px}.fx button{margin-top:18px;max-width:280px}
+.cf{position:fixed;top:-20px;width:10px;height:14px;z-index:10;animation:cf linear forwards}@keyframes cf{to{transform:translateY(110vh) rotate(720deg)}}
+.foot{text-align:center;font-size:11px;color:var(--sub);margin-top:22px;line-height:1.8}
+.lnk{all:unset;display:block;text-align:center;font-size:12px;color:var(--sub);margin-top:14px;cursor:pointer;text-decoration:underline}
+</style>
+</head>
+<body>
+<h1 class="pix">📚 テスト逆算ボス戦<small>テスト範囲がボス。毎日のノルマは自動で逆算</small></h1>
+
+<section id="setup" hidden>
+ <div class="card">
+  <label for="tname">テストの名前</label><input id="tname" placeholder="例：期末テスト" maxlength="16">
+  <label for="tdate">テストの日</label><input id="tdate" type="date">
+  <label>教科と範囲（ページ数・問題数など）</label>
+  <div id="subjs"></div>
+  <button class="sub" id="addsub" style="margin-top:8px;font-size:14px;padding:10px">＋ 教科を追加</button>
+  <div class="tg"><input type="checkbox" id="review" checked><label for="review" style="margin:0;color:var(--tx)">テストの前日は「見直しの日」にする</label></div>
+  <div class="hint" id="plan"></div>
+  <button id="start" style="margin-top:14px">ボス戦をはじめる</button>
+ </div>
+</section>
+
+<section id="main" hidden>
+ <div class="arena" id="arena"><div class="in">
+  <div class="bt"><b id="bname"></b><span id="dleft"></span></div>
+  <div class="hpbar"><i id="hpi"></i></div>
+  <div class="hptx"><span id="hpt"></span><span id="pct"></span></div>
+  <div class="boss" id="boss">👹</div>
+  <div class="pace" id="pace"></div>
+ </div></div>
+
+ <div class="card">
+  <div class="qh"><b>⚔️ 今日のノルマ</b><small id="qd"></small></div>
+  <div id="mobs"></div>
+  <div class="hint">遅れても大丈夫。のこりの範囲と日数から、毎日ノルマを組み直します</div>
+ </div>
+
+ <div class="card">
+  <b>⏱ 集中タイマー</b>
+  <div class="timer"><button class="sub" id="tm25">25分</button><div class="t" id="tt">25:00</div><button id="tgo">スタート</button></div>
+  <div class="hint" id="tlog"></div>
+ </div>
+
+ <div class="card">
+  <b>テストまでのカレンダー</b>
+  <div class="cal" id="cal"></div>
+ </div>
+ <button class="lnk" id="reset">テストを作りなおす</button>
+</section>
+
+<div class="foot">データはこのスマホの中だけに保存されます<br>Day 6/100｜AIで毎日アプリをつくるチャレンジ</div>
+
+<div class="fx" id="fx"><div>
+ <div class="im" id="fxim"></div>
+ <h2 id="fxh"></h2>
+ <p id="fxp"></p>
+ <button id="fxok">つぎへ</button>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const K='testboss_v1';
+let S=JSON.parse(localStorage.getItem(K)||'null')||{t:null,log:[],focus:{}};
+const save=()=>localStorage.setItem(K,JSON.stringify(S));
+const ds=d=>{const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,10)};
+const T=()=>ds(new Date());
+const dd=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
+const ICONS=['📐','📖','🧪','🌏','🔤','🎵','💻','✏️'];
+const IMG={};function img(src){if(src in IMG)return IMG[src];IMG[src]=false;const i=new Image();i.onload=()=>{IMG[src]=true;render()};i.src=src;return false}
+['img/boss.webp','img/mob.webp','img/bg.webp'].forEach(img);
+// setup rows
+function row(n='',v=''){const d=document.createElement('div');d.className='subj';d.innerHTML=`<input placeholder="教科（例：数学）" value="${n}" maxlength="8"><input type="number" inputmode="numeric" placeholder="ページ" value="${v}"><button title="消す">✕</button>`;d.querySelector('button').onclick=()=>{d.remove();plan()};d.querySelectorAll('input').forEach(i=>i.oninput=plan);$('subjs').appendChild(d)}
+function readSubs(){return[...document.querySelectorAll('#subjs .subj')].map(r=>{const [a,b]=r.querySelectorAll('input');return{n:a.value.trim(),u:Math.round(+b.value)}}).filter(s=>s.n&&s.u>0)}
+function studyDays(t){let n=dd(T(),t.date);if(t.review)n-=1;return Math.max(1,n)}
+function plan(){const subs=readSubs(),d=$('tdate').value;if(!subs.length||!d){$('plan').textContent='教科と範囲、テストの日を入れると、1日のノルマが出ます';return}
+ const n=studyDays({date:d,review:$('review').checked});const tot=subs.reduce((a,s)=>a+s.u,0);
+ $('plan').innerHTML=`勉強できる日は <b style="color:var(--gold)">${n}日</b>　→　1日 <b style="color:var(--gold)">約${Math.ceil(tot/n)}</b>ずつ<br>`+subs.map(s=>`${s.n} 1日${Math.ceil(s.u/n)}`).join('・')}
+const done=i=>S.log.filter(l=>l.s===i).reduce((a,l)=>a+l.u,0);
+const doneBefore=(i,d)=>S.log.filter(l=>l.s===i&&l.d<d).reduce((a,l)=>a+l.u,0);
+const doneOn=(i,d)=>S.log.filter(l=>l.s===i&&l.d===d).reduce((a,l)=>a+l.u,0);
+function quota(i){const t=S.t,s=t.subs[i];const rest=s.u-doneBefore(i,T());if(rest<=0)return 0;
+ let n=dd(T(),t.date);if(t.review)n-=1;if(n<=0)return rest;return Math.ceil(rest/n)}
+function render(){
+ if(!S.t){$('setup').hidden=false;$('main').hidden=true;if(!$('subjs').children.length){row('数学','');row('英語','');row('理科','')}
+  if(!$('tdate').value){const d=new Date();d.setDate(d.getDate()+14);$('tdate').value=ds(d)}plan();return}
+ $('setup').hidden=true;$('main').hidden=false;const t=S.t;
+ if(IMG['img/bg.webp'])$('arena').style.backgroundImage="url('img/bg.webp')";
+ if(IMG['img/boss.webp']&&!$('boss').querySelector('img'))$('boss').innerHTML='<img src="img/boss.webp">';
+ const tot=t.subs.reduce((a,s)=>a+s.u,0),dn=t.subs.reduce((a,s,i)=>a+Math.min(s.u,done(i)),0),hp=tot-dn;
+ $('bname').textContent=`${t.name}の魔王`;const dl=dd(T(),t.date);$('dleft').textContent=dl>0?`テストまで あと${dl}日`:dl===0?'今日がテスト！':'テスト終了';
+ $('hpi').style.width=(hp/tot*100)+'%';$('hpt').textContent=`HP ${hp} / ${tot}`;$('pct').textContent=`${Math.round(dn/tot*100)}% 撃破`;
+ // pace
+ const all=Math.max(1,dd(t.start,t.date)-(t.review?1:0)),el=Math.min(all,dd(t.start,T())+1),exp=tot*el/all;
+ const pc=$('pace');pc.className='pace '+(dn>=exp-0.01?'ok':'ng');pc.textContent=hp<=0?'🎉 範囲ぜんぶ終わった！あとは見直し':dn>=exp-0.01?'👍 計画どおり進んでる':`⚠️ 計画より ${Math.ceil(exp-dn)} おくれ → ノルマを組み直したよ`;
+ const isRev=t.review&&dl===1;$('qd').textContent=isRev?'今日は見直しの日':T().slice(5).replace('-','/');
+ $('mobs').innerHTML=t.subs.map((s,i)=>{const q=quota(i),today=doneOn(i,T()),left=s.u-done(i),dead=left<=0,clear=!dead&&q>0&&today>=q;
+  const ic=IMG['img/mob.webp']?'<img src="img/mob.webp">':ICONS[i%ICONS.length];
+  return `<div class="mob ${clear?'clear':''} ${dead?'dead':''}" data-i="${i}"><div class="ic">${ic}</div><div><div class="nm"><span>${s.n}</span><small>${dead?'撃破！':clear?'今日のノルマ達成 ✓':`今日 ${today}/${q}`}</small></div>
+   <div class="mini"><i style="width:${Math.max(0,left)/s.u*100}%"></i></div><div class="tx">のこり ${Math.max(0,left)} / ${s.u}</div>
+   ${dead?'':`<div class="ac"><button data-a="1" data-i="${i}">+1</button><button data-a="3" data-i="${i}">+3</button><button data-a="${Math.max(1,q-today)}" data-i="${i}" class="g">ノルマ分</button><button data-a="-1" data-i="${i}" class="g">−1</button></div>`}</div></div>`}).join('');
+ document.querySelectorAll('.mob [data-a]').forEach(b=>b.onclick=()=>hit(+b.dataset.i,+b.dataset.a));
+ // calendar
+ let c='';const st=new Date(T()+'T00:00:00');const end=new Date(t.date+'T00:00:00');const days=Math.min(14,Math.max(0,dd(T(),t.date))+1);
+ for(let k=0;k<days;k++){const d=new Date(st);d.setDate(st.getDate()+k);const key=ds(d);const isT=key===t.date,isR=t.review&&dd(key,t.date)===1;
+  c+=`<div class="${k===0?'t':''} ${isT?'x':''}">${d.getMonth()+1}/${d.getDate()}<b>${isT?'👹':isR?'🔁':k===0?'⚔️':'・'}</b></div>`}
+ $('cal').innerHTML=c;
+ const fm=S.focus[T()]||0;$('tlog').textContent=fm?`今日の集中 ${fm}分`:'25分集中して、終わったら5分休もう';
+}
+function hit(i,a){const s=S.t.subs[i];const before=done(i);if(a<0&&doneOn(i,T())<=0)return;
+ S.log.push({d:T(),s:i,u:a});save();
+ if(a>0){const b=$('boss');b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');if(navigator.vibrate)navigator.vibrate(30)}
+ render();
+ if(a>0){const m=document.querySelector(`.mob[data-i="${i}"]`);const e=document.createElement('div');e.className='dmg';e.textContent='-'+a;m.appendChild(e);setTimeout(()=>e.remove(),1000)}
+ const tot=S.t.subs.reduce((x,s)=>x+s.u,0),dn=S.t.subs.reduce((x,s,k)=>x+Math.min(s.u,done(k)),0);
+ if(before<s.u&&done(i)>=s.u){if(dn>=tot)fx('撃破！',`${S.t.name}の範囲をぜんぶ倒した！<br>あとは見直しで仕上げよう`,true);else fx(`${s.n} 撃破！`,`${s.n}の範囲が終わった！<br>のこり ${tot-dn}`)}
+ else if(a>0&&quota(i)>0&&doneOn(i,T())>=quota(i)&&doneOn(i,T())-a<quota(i))fx('ノルマ達成！',`${s.n} 今日の分クリア ✓`)}
+function fx(h,p,big){$('fxh').textContent=h;$('fxp').innerHTML=p;$('fxim').innerHTML=big?(IMG['img/boss.webp']?'<img src="img/boss.webp">':'👹'):'⭐';$('fx').classList.add('on');
+ const cs=['#ffc83d','#ff3b5c','#4be08a','#5ec8ff','#fff'];for(let k=0;k<(big?80:40);k++){const c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=cs[k%5];c.style.animationDuration=(1.5+Math.random()*1.8)+'s';c.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),4000)}}
+// timer
+let tmLen=25*60,tmLeft=tmLen,tmId=null;
+const tshow=()=>$('tt').textContent=`${String(Math.floor(tmLeft/60)).padStart(2,'0')}:${String(tmLeft%60).padStart(2,'0')}`;
+$('tm25').onclick=()=>{if(tmId)return;tmLen=tmLen===25*60?50*60:tmLen===50*60?15*60:25*60;tmLeft=tmLen;$('tm25').textContent=tmLen/60+'分';tshow()};
+$('tgo').onclick=()=>{if(tmId){clearInterval(tmId);tmId=null;$('tgo').textContent='スタート';return}
+ const end=Date.now()+tmLeft*1000;$('tgo').textContent='ストップ';
+ tmId=setInterval(()=>{tmLeft=Math.max(0,Math.round((end-Date.now())/1000));tshow();if(!tmLeft){clearInterval(tmId);tmId=null;$('tgo').textContent='スタート';S.focus[T()]=(S.focus[T()]||0)+tmLen/60;save();tmLeft=tmLen;tshow();render();if(navigator.vibrate)navigator.vibrate([200,100,200]);fx('集中おわり！',`${tmLen/60}分がんばった！5分休もう`)}},250)};
+$('addsub').onclick=()=>{if($('subjs').children.length<8)row()};
+$('tdate').oninput=$('review').onchange=plan;
+$('start').onclick=()=>{const subs=readSubs(),date=$('tdate').value;if(!subs.length){alert('教科と範囲を入れてね');return}if(!date||dd(T(),date)<1){alert('テストの日は明日以降にしてね');return}
+ S={t:{name:$('tname').value.trim()||'テスト',date,subs,review:$('review').checked,start:T()},log:[],focus:S.focus||{}};save();render()};
+$('fxok').onclick=()=>$('fx').classList.remove('on');
+$('reset').onclick=()=>{if(confirm('テストを作りなおしますか？（記録は消えます）')){S.t=null;S.log=[];save();$('subjs').innerHTML='';render()}};
+render();
+</script>
+</body>
+</html>

@@ -25,6 +25,7 @@ const APPS=[
  ['3','🎲 欲しいもの貯金すごろく','貯金するとコマが進む。サイコロで今日の貯金額を決めるモードも。'],
  ['4','💼 バイト代レベルアップ','シフトを入れるとバイト代を自動計算。働いた時間が経験値に。'],
  ['5','👾 サブスク整理バッジ','1年でいくら払ってるか一瞬でわかる。使ってないサブスクを退治。'],
+ ['6','📚 テスト逆算ボス戦','テスト日から毎日のノルマを逆算。勉強するとテストの魔王にダメージ。'],
 ];
 document.getElementById('list').innerHTML=APPS.map(([d,t,s])=>`<a class="app" href="day${d.padStart(2,'0')}/"><div class="d">DAY<b>${d}</b></div><div><h2>${t}</h2><small>${s}</small></div></a>`).reverse().join('');
 document.getElementById('bar').style.width=APPS.length+'%';document.getElementById('cnt').textContent=APPS.length+' / 100';
