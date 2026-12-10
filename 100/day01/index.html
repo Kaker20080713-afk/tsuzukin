@@ -156,7 +156,7 @@ const hp=()=>Math.max(0,S.goal.amt-saved());
 const boss=()=>BOSSES[S.won.length%BOSSES.length];
 const lv=()=>S.won.length+1;
 
-function drawBoss(){const b=boss();const rage=hp()<S.goal.amt/2;
+function drawBoss(){const b=boss();const rage=hp()<=S.goal.amt/2;
  $('boss').classList.toggle('rage',rage);
  $('boss').innerHTML=`
  <ellipse cx="100" cy="185" rx="62" ry="9" fill="#000" opacity=".35"/>
@@ -189,7 +189,7 @@ function render(){
 function say(t){$('msg').textContent='';let i=0;clearInterval(say.t);say.t=setInterval(()=>{$('msg').textContent=t.slice(0,++i);if(i>=t.length)clearInterval(say.t)},28)}
 function pop(txt,cls){const e=document.createElement('div');e.className='dmg '+cls;e.textContent=txt;e.style.left=(30+Math.random()*40)+'%';e.style.top='35%';$('arena').appendChild(e);setTimeout(()=>e.remove(),1100)}
 function attack(a){a=Math.round(+a);if(!(a>0))return;const before=hp();if(!before)return;
- const wasRage=before<S.goal.amt/2;const crit=a>=perDay()*2&&a>=500;
+ const wasRage=before<=S.goal.amt/2;const crit=a>=perDay()*2&&a>=500;
  S.log.push({d:ds(today()),a});save();
  const bs=$('boss');bs.classList.remove('hit');void bs.offsetWidth;bs.classList.add('hit');
  $('flash').classList.remove('on');void $('flash').offsetWidth;$('flash').classList.add('on');
@@ -199,7 +199,7 @@ function attack(a){a=Math.round(+a);if(!(a>0))return;const before=hp();if(!befor
  render();
  const h=hp();
  if(h<=0){say(`${boss().n}に ${a.toLocaleString()} のダメージ！ ${boss().n}をたおした！`);setTimeout(win,900);return}
- if(!wasRage&&h<S.goal.amt/2)say(`${boss().n}が怒った！ あと半分だ！`);
+ if(!wasRage&&h<=S.goal.amt/2)say(`${boss().n}が怒った！ あと半分だ！`);
  else say(crit?`会心の一撃！ ${a.toLocaleString()} のダメージ！`:`${a.toLocaleString()} のダメージ！ のこりHP ${h.toLocaleString()}`);
 }
 function heal(){const v=prompt('いくら使った？（ボスが回復します）');const a=Math.round(+v);if(!(a>0))return;
