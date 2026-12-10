@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>貯金ボス戦｜目標額をボスにして倒す貯金アプリ</title>
+<meta name="description" content="欲しいものの値段がボスのHP。貯金するたびにダメージ。期限から1日いくら貯めればいいかも自動で計算。">
+<meta name="theme-color" content="#120d1f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120d1f;--card:#1e1732;--line:#342a52;--tx:#f3efff;--sub:#a99cc9;--hp:#ff3b5c;--gold:#ffc83d;--ok:#3ddc84}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--tx);font-family:'Noto Sans JP',sans-serif}
+body{max-width:480px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 40px;min-height:100vh;overflow-x:hidden}
+.pix{font-family:'DotGothic16',monospace}
+h1{font-size:20px;text-align:center;letter-spacing:2px}
+h1 small{display:block;font-size:11px;color:var(--sub);letter-spacing:1px;font-weight:500}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+label{display:block;font-size:13px;color:var(--sub);margin:12px 0 6px;font-weight:700}
+input{width:100%;font:700 18px 'Noto Sans JP';padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:#0f0a1c;color:var(--tx);outline:none}
+input:focus{border-color:var(--gold)}
+button{font:900 16px 'Noto Sans JP';border:0;border-radius:14px;padding:14px;cursor:pointer;color:#1a1200;background:var(--gold);width:100%;box-shadow:0 4px 0 #b88a10;transition:transform .05s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a10}
+button.sub{background:#2c2347;color:var(--tx);box-shadow:0 4px 0 #17112a}
+button.heal{background:transparent;color:var(--sub);box-shadow:none;border:2px dashed var(--line);font-size:13px;padding:10px}
+.hint{font-size:12px;color:var(--sub);margin-top:10px;line-height:1.6}
+/* battle */
+.top{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px;color:var(--sub)}
+.bname{font-size:22px;text-align:center;margin-top:6px}
+.bname .lv{color:var(--gold);font-size:14px;margin-right:6px}
+.hpwrap{margin-top:10px}
+.hpbar{height:20px;border:3px solid #fff;border-radius:6px;background:#3a0d18;overflow:hidden;position:relative}
+.hpbar i{position:absolute;inset:0;width:100%;background:linear-gradient(#ff6b82,var(--hp));transition:width .6s cubic-bezier(.2,.9,.3,1)}
+.hpbar b{position:absolute;inset:0;width:100%;background:#fff;opacity:.7;transition:width 1.1s .35s ease}
+.hptx{display:flex;justify-content:space-between;font-size:13px;margin-top:6px}
+.hptx .n{font-size:17px}
+.arena{position:relative;height:250px;margin-top:6px;display:grid;place-items:center}
+.boss{width:210px;height:210px;animation:float 2.4s ease-in-out infinite;transform-origin:50% 90%}
+.boss.hit{animation:hit .4s}
+.boss.rage .body{fill:#e0344f}
+.boss.dead{animation:die 1.2s forwards}
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes hit{0%,100%{transform:translateX(0)}20%{transform:translateX(-14px) rotate(-6deg);filter:brightness(3)}40%{transform:translateX(12px) rotate(5deg)}60%{transform:translateX(-8px)}80%{transform:translateX(5px)}}
+@keyframes die{0%{filter:brightness(1)}20%{filter:brightness(4);transform:scale(1.1)}100%{transform:scale(.2) rotate(30deg);opacity:0;filter:brightness(4)}}
+.dmg{position:absolute;font:900 40px 'DotGothic16';color:#fff;text-shadow:0 3px 0 var(--hp),0 0 18px var(--hp);pointer-events:none;animation:pop 1.1s forwards}
+.dmg.crit{color:var(--gold);font-size:52px;text-shadow:0 3px 0 #a0520f,0 0 22px var(--gold)}
+.dmg.heal{color:var(--ok);text-shadow:0 3px 0 #146b3c}
+@keyframes pop{0%{transform:translateY(10px) scale(.5);opacity:0}15%{transform:translateY(-10px) scale(1.2);opacity:1}70%{opacity:1}100%{transform:translateY(-70px);opacity:0}}
+.msg{min-height:44px;background:#000;border:3px solid #fff;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.st{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.st b{display:block;font-size:18px}.st small{font-size:11px;color:var(--sub)}
+.atk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.atk button{padding:12px 4px;font-size:15px}
+.row{display:flex;gap:8px;margin-top:8px}.row input{flex:1}.row button{width:auto;padding:0 18px}
+.log{list-style:none;padding:0;margin-top:8px;font-size:13px}
+.log li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);color:var(--sub)}
+.log li b{color:var(--tx)}.log li b.h{color:var(--ok)}
+.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9}
+.flash.on{animation:fl .35s}
+@keyframes fl{0%{opacity:.8}100%{opacity:0}}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translate(-6px,3px)}50%{transform:translate(5px,-4px)}75%{transform:translate(-3px,2px)}}
+.win{position:fixed;inset:0;background:rgba(10,6,20,.92);display:none;place-items:center;z-index:8;text-align:center;padding:24px}
+.win.on{display:grid;animation:fi .5s}
+@keyframes fi{from{opacity:0}}
+.win h2{font:900 54px 'DotGothic16';color:var(--gold);text-shadow:0 4px 0 #a0520f;letter-spacing:4px;animation:zoom .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes zoom{from{transform:scale(3);opacity:0}}
+.win p{margin-top:12px;font-size:16px;line-height:1.7}
+.win .get{margin:18px auto 0;background:var(--card);border:2px solid var(--gold);border-radius:14px;padding:14px 18px;font-size:20px;font-weight:900}
+.win button{margin-top:22px;max-width:320px}
+.cf{position:fixed;top:-20px;width:10px;height:14px;z-index:9;animation:cf linear forwards}
+@keyframes cf{to{transform:translateY(110vh) rotate(720deg)}}
+.foot{text-align:center;font-size:11px;color:var(--sub);margin-top:22px;line-height:1.8}
+.foot a{color:var(--sub)}
+.trophy{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.trophy span{font-size:12px;background:#2c2347;border-radius:99px;padding:4px 10px}
+</style>
+</head>
+<body>
+<h1 class="pix">⚔️ 貯金ボス戦 ⚔️<small>目標額＝ボスのHP。貯金でたおせ。</small></h1>
+
+<section id="setup" hidden>
+ <div class="card">
+  <p style="font-size:15px;line-height:1.7">欲しいものの値段が<b style="color:var(--hp)">ボスのHP</b>になります。<br>貯金するたびにダメージ。期限までに倒そう。</p>
+  <label for="gname">欲しいもの</label>
+  <input id="gname" placeholder="例：ワイヤレスイヤホン" maxlength="20">
+  <label for="gamt">値段（円）</label>
+  <input id="gamt" type="number" inputmode="numeric" placeholder="例：30000" min="100">
+  <label for="gdate">いつまでに？</label>
+  <input id="gdate" type="date">
+  <div id="plan" class="hint"></div>
+  <button id="start" style="margin-top:16px">戦いをはじめる</button>
+ </div>
+ <div id="trophy0" class="trophy"></div>
+</section>
+
+<section id="battle" hidden>
+ <div class="top"><span id="goalname"></span><span id="defeated"></span></div>
+ <div class="bname pix"><span class="lv" id="blv"></span><span id="bname"></span></div>
+ <div class="hpwrap">
+  <div class="hpbar"><b id="hpw"></b><i id="hpi"></i></div>
+  <div class="hptx pix"><span>HP</span><span class="n" id="hptx"></span></div>
+ </div>
+ <div class="arena" id="arena"><svg class="boss" id="boss" viewBox="0 0 200 200"></svg></div>
+ <div class="msg pix" id="msg"></div>
+ <div class="stats">
+  <div class="st"><b id="sday"></b><small>期限まで</small></div>
+  <div class="st"><b id="sper"></b><small>1日あたり</small></div>
+  <div class="st"><b id="sfire"></b><small>連続で攻撃</small></div>
+ </div>
+ <div class="card">
+  <div style="font-weight:900">貯金した！（＝攻撃）</div>
+  <div class="atk">
+   <button data-a="100">100円</button><button data-a="500">500円</button><button data-a="1000">1000円</button>
+  </div>
+  <div class="row"><input id="amt" type="number" inputmode="numeric" placeholder="金額を入れる"><button id="go">攻撃</button></div>
+  <button class="heal" id="spent" style="margin-top:12px">使っちゃった…（ボスが回復する）</button>
+ </div>
+ <div class="card">
+  <div style="font-weight:900">たたかいの記録</div>
+  <ul class="log" id="log"></ul>
+  <button class="sub" id="reset" style="margin-top:14px;font-size:13px;padding:10px">目標を変える（いまのボスから逃げる）</button>
+ </div>
+</section>
+
+<div class="foot">データはこのスマホの中だけに保存されます<br>Day 1/100｜AIで毎日アプリをつくるチャレンジ</div>
+
+<div class="flash" id="flash"></div>
+<div class="win" id="win"><div>
+ <h2>撃破！</h2>
+ <p id="wintx"></p>
+ <div class="get" id="winget"></div>
+ <button id="next">次のボスへ</button>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const K='savingboss_v1';
+const BOSSES=[
+ {n:'ムダヅカイン',c:'#8a5cf6',e:'#ffd23f'},
+ {n:'コンビニゴーレム',c:'#3aa0ff',e:'#fff'},
+ {n:'サブスクラーケン',c:'#1fbf8f',e:'#ff3b5c'},
+ {n:'セールの魔女',c:'#ff7ab6',e:'#fff'},
+ {n:'衝動買いドラゴン',c:'#ff8a1f',e:'#fff'},
+];
+let S=JSON.parse(localStorage.getItem(K)||'null')||{goal:null,log:[],won:[]};
+const save=()=>localStorage.setItem(K,JSON.stringify(S));
+const yen=n=>'¥'+Math.round(n).toLocaleString();
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const ds=d=>d.toISOString().slice(0,10);
+const daysLeft=()=>Math.max(0,Math.ceil((new Date(S.goal.date+'T00:00:00')-today())/864e5));
+const saved=()=>S.log.reduce((a,l)=>a+l.a,0);
+const hp=()=>Math.max(0,S.goal.amt-saved());
+const boss=()=>BOSSES[S.won.length%BOSSES.length];
+const lv=()=>S.won.length+1;
+
+function drawBoss(){const b=boss();const rage=hp()<S.goal.amt/2;
+ $('boss').classList.toggle('rage',rage);
+ $('boss').innerHTML=`
+ <ellipse cx="100" cy="185" rx="62" ry="9" fill="#000" opacity=".35"/>
+ <path class="body" fill="${b.c}" d="M30 170 Q20 110 50 70 Q75 35 100 34 Q125 35 150 70 Q180 110 170 170 Q150 182 100 182 Q50 182 30 170Z"/>
+ <path d="M60 42 L70 12 L84 36 L100 6 L116 36 L130 12 L140 42Z" fill="#ffc83d" stroke="#a0520f" stroke-width="3"/>
+ <circle cx="100" cy="22" r="5" fill="#ff3b5c"/>
+ <ellipse cx="72" cy="100" rx="17" ry="${rage?13:19}" fill="#fff"/><ellipse cx="128" cy="100" rx="17" ry="${rage?13:19}" fill="#fff"/>
+ <circle cx="75" cy="103" r="10" fill="${b.e}" stroke="#000" stroke-width="2"/><circle cx="125" cy="103" r="10" fill="${b.e}" stroke="#000" stroke-width="2"/>
+ <text x="75" y="108" font-size="13" text-anchor="middle" font-weight="900" fill="#000">¥</text><text x="125" y="108" font-size="13" text-anchor="middle" font-weight="900" fill="#000">¥</text>
+ ${rage?'<path d="M52 78 L90 90 M148 78 L110 90" stroke="#000" stroke-width="6" stroke-linecap="round"/>':''}
+ <path d="${rage?'M74 145 Q100 128 126 145':'M74 138 Q100 158 126 138'}" stroke="#000" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <path d="M86 ${rage?140:146} l5 9 l5 -8 M104 ${rage?140:147} l5 8 l5 -9" fill="#fff"/>
+ <circle cx="40" cy="150" r="14" fill="${b.c}"/><circle cx="160" cy="150" r="14" fill="${b.c}"/>`;
+}
+function streak(){const days=[...new Set(S.log.filter(l=>l.a>0).map(l=>l.d))].sort().reverse();if(!days.length)return 0;
+ let n=0,d=today();if(days[0]!==ds(d)){d.setDate(d.getDate()-1);if(days[0]!==ds(d))return 0}
+ for(const x of days){if(x===ds(d)){n++;d.setDate(d.getDate()-1)}else break}return n}
+function perDay(){const dl=daysLeft();return dl?Math.ceil(hp()/dl):hp()}
+function render(){
+ if(!S.goal){$('setup').hidden=false;$('battle').hidden=true;$('trophy0').innerHTML=S.won.map(w=>`<span>🏆 ${w.n}（${w.g}）</span>`).join('');return}
+ $('setup').hidden=true;$('battle').hidden=false;
+ const b=boss(),h=hp(),p=h/S.goal.amt*100;
+ $('goalname').textContent='🎁 '+S.goal.name;$('defeated').textContent=S.won.length?`撃破 ${S.won.length}体`:'';
+ $('blv').textContent='Lv.'+lv();$('bname').textContent=b.n;
+ $('hpi').style.width=p+'%';$('hpw').style.width=p+'%';$('hptx').textContent=`${yen(h)} / ${yen(S.goal.amt)}`;
+ $('sday').textContent=daysLeft()+'日';$('sper').textContent=yen(perDay());const s=streak();$('sfire').textContent=(s?'🔥':'')+s+'日';
+ $('log').innerHTML=S.log.slice(-6).reverse().map(l=>`<li><span>${l.d.slice(5).replace('-','/')}</span><b class="${l.a<0?'h':''}">${l.a<0?'回復 +'+yen(-l.a):'ダメージ '+yen(l.a)}</b></li>`).join('')||'<li>まだ攻撃していない</li>';
+ drawBoss();
+}
+function say(t){$('msg').textContent='';let i=0;clearInterval(say.t);say.t=setInterval(()=>{$('msg').textContent=t.slice(0,++i);if(i>=t.length)clearInterval(say.t)},28)}
+function pop(txt,cls){const e=document.createElement('div');e.className='dmg '+cls;e.textContent=txt;e.style.left=(30+Math.random()*40)+'%';e.style.top='35%';$('arena').appendChild(e);setTimeout(()=>e.remove(),1100)}
+function attack(a){a=Math.round(+a);if(!(a>0))return;const before=hp();if(!before)return;
+ const wasRage=before<S.goal.amt/2;const crit=a>=perDay()*2&&a>=500;
+ S.log.push({d:ds(today()),a});save();
+ const bs=$('boss');bs.classList.remove('hit');void bs.offsetWidth;bs.classList.add('hit');
+ $('flash').classList.remove('on');void $('flash').offsetWidth;$('flash').classList.add('on');
+ document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake');
+ pop((crit?'会心！ ':'')+a.toLocaleString(),crit?'crit':'');
+ if(navigator.vibrate)navigator.vibrate(crit?[40,40,80]:40);
+ render();
+ const h=hp();
+ if(h<=0){say(`${boss().n}に ${a.toLocaleString()} のダメージ！ ${boss().n}をたおした！`);setTimeout(win,900);return}
+ if(!wasRage&&h<S.goal.amt/2)say(`${boss().n}が怒った！ あと半分だ！`);
+ else say(crit?`会心の一撃！ ${a.toLocaleString()} のダメージ！`:`${a.toLocaleString()} のダメージ！ のこりHP ${h.toLocaleString()}`);
+}
+function heal(){const v=prompt('いくら使った？（ボスが回復します）');const a=Math.round(+v);if(!(a>0))return;
+ S.log.push({d:ds(today()),a:-a});save();pop('+'+a.toLocaleString(),'heal');render();say(`${boss().n}は ${a.toLocaleString()} 回復した… でも、まだ戦える！`)}
+function win(){const b=boss();$('boss').classList.add('dead');
+ S.won.push({n:b.n,g:S.goal.name,d:ds(today())});save();
+ $('wintx').innerHTML=`Lv.${lv()-1} ${b.n} をたおした！<br>${S.log.filter(l=>l.a>0).length}回の攻撃で ${yen(S.goal.amt)} 貯めた`;
+ $('winget').textContent='🎁 '+S.goal.name+' GET！';$('win').classList.add('on');
+ const cs=['#ffc83d','#ff3b5c','#3ddc84','#8a5cf6','#3aa0ff'];
+ for(let i=0;i<70;i++){const c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=cs[i%5];c.style.animationDuration=(1.6+Math.random()*1.8)+'s';c.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),4200)}
+}
+function planTxt(){const a=+$('gamt').value,d=$('gdate').value;if(!(a>0)||!d){$('plan').textContent='';return}
+ const dl=Math.max(1,Math.ceil((new Date(d+'T00:00:00')-today())/864e5));
+ $('plan').innerHTML=`📅 ${dl}日で倒す計画<br>1日 <b>${yen(a/dl)}</b>　／　1週間 <b>${yen(a/dl*7)}</b> ずつ攻撃すればOK`}
+$('gamt').oninput=$('gdate').oninput=planTxt;
+{const d=today();d.setDate(d.getDate()+30);$('gdate').value=ds(d)}
+$('start').onclick=()=>{const name=$('gname').value.trim()||'欲しいもの',amt=Math.round(+$('gamt').value),date=$('gdate').value;
+ if(!(amt>=100)){alert('値段を入れてね（100円以上）');return}if(!date||new Date(date+'T00:00:00')<today()){alert('今日より先の日にちを選んでね');return}
+ S.goal={name,amt,date};S.log=[];save();render();say(`Lv.${lv()} ${boss().n} があらわれた！ HPは ${amt.toLocaleString()}！`)};
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>attack(b.dataset.a));
+$('go').onclick=()=>{attack($('amt').value);$('amt').value=''};
+$('spent').onclick=heal;
+$('reset').onclick=()=>{if(confirm('いまのボスから逃げて、目標を変えますか？（記録は消えます）')){S.goal=null;S.log=[];save();render()}};
+$('next').onclick=()=>{$('win').classList.remove('on');$('boss').classList.remove('dead');S.goal=null;S.log=[];save();render()};
+render();if(S.goal)say(hp()?`${boss().n}が待っている… 今日も攻撃しよう！`:'');
+</script>
+</body>
+</html>
